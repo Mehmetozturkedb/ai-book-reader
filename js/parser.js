@@ -1,0 +1,178 @@
+(function () {
+  if (window.pdfjsLib) {
+    window.pdfjsLib.GlobalWorkerOptions.workerSrc =
+      "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+  }
+
+  function cleanText(text) {
+    return (text || "")
+      .replace(/\r\n/g, "\n")
+      .replace(/\u00a0/g, " ")
+      .replace(/[ \t]+/g, " ")
+      .trim();
+  }
+
+  function splitParagraphs(rawText) {
+    const cleaned = cleanText(rawText);
+    if (!cleaned) return [];
+    const blocks = cleaned
+      .split(/\n{2,}/)
+      .map((b) => b.replace(/\n+/g, " ").trim())
+      .filter((b) => b.length > 0);
+
+    if (blocks.length > 1) return blocks;
+
+    // Tek blok uzun metinlerde cümleleri makul paragraflara böl
+    const sentences = cleaned.split(/(?<=[.!?…])\s+/);
+    const result = [];
+    let buffer = "";
+    for (const s of sentences) {
+      if ((buffer + " " + s).trim().length > 420) {
+        if (buffer) result.push(buffer.trim());
+        buffer = s;
+      } else {
+        buffer = (buffer + " " + s).trim();
+      }
+    }
+    if (buffer) result.push(buffer.trim());
+    return result;
+  }
+
+  async function parseTXT(file) {
+    const text = await file.text();
+    const paragraphs = splitParagraphs(text);
+    return {
+      title: file.name.replace(/\.txt$/i, ""),
+      chapters: [
+        {
+          title: "Tam Metin",
+          paragraphs: paragraphs.length ? paragraphs : ["(Dosya boş görünüyor)"]
+        }
+      ]
+    };
+  }
+
+  async function parsePDF(file) {
+    const buffer = await file.arrayBuffer();
+    const pdf = await window.pdfjsLib.getDocument({ data: buffer }).promise;
+    const chapters = [];
+
+    for (let p = 1; p <= pdf.numPages; p++) {
+      const page = await pdf.getPage(p);
+      const content = await page.getTextContent();
+      const lines = [];
+      let lastY = null;
+      let currentLine = "";
+
+      for (const item of content.items) {
+        const y = item.transform ? Math.round(item.transform[5]) : null;
+        if (lastY !== null && y !== null && Math.abs(y - lastY) > 6) {
+          if (currentLine.trim()) lines.push(currentLine.trim());
+          currentLine = item.str || "";
+        } else {
+          currentLine += (currentLine ? " " : "") + (item.str || "");
+        }
+        lastY = y;
+      }
+      if (currentLine.trim()) lines.push(currentLine.trim());
+
+      const pageText = lines.join("\n\n");
+      const paragraphs = splitParagraphs(pageText);
+      if (paragraphs.length > 0) {
+        chapters.push({
+          title: `Sayfa ${p}`,
+          paragraphs
+        });
+      }
+    }
+
+    return {
+      title: file.name.replace(/\.pdf$/i, ""),
+      chapters: chapters.length
+        ? chapters
+        : [{ title: "Sayfa 1", paragraphs: ["(PDF içinde okunabilir metin bulunamadı. Taranmış görsel olabilir.)"] }]
+    };
+  }
+
+  async function parseEPUB(file) {
+    const buffer = await file.arrayBuffer();
+    const zip = await window.JSZip.loadAsync(buffer);
+    const parser = new DOMParser();
+
+    const containerFile = zip.file("META-INF/container.xml");
+    if (!containerFile) throw new Error("Geçerli bir EPUB değil (container.xml bulunamadı).");
+
+    const containerXml = await containerFile.async("text");
+    const containerDoc = parser.parseFromString(containerXml, "application/xml");
+    const rootfileEl = containerDoc.querySelector("rootfile");
+    const opfPath = rootfileEl ? rootfileEl.getAttribute("full-path") : null;
+    if (!opfPath) throw new Error("EPUB paket dosyası (OPF) bulunamadı.");
+
+    const opfDir = opfPath.includes("/") ? opfPath.slice(0, opfPath.lastIndexOf("/") + 1) : "";
+    const opfFile = zip.file(opfPath);
+    if (!opfFile) throw new Error("OPF dosyası okunamadı.");
+
+    const opfXml = await opfFile.async("text");
+    const opfDoc = parser.parseFromString(opfXml, "application/xml");
+
+    const titleEl = opfDoc.querySelector("metadata > title, title");
+    const bookTitle = (titleEl && titleEl.textContent.trim()) || file.name.replace(/\.epub$/i, "");
+
+    const manifest = {};
+    opfDoc.querySelectorAll("manifest > item").forEach((item) => {
+      manifest[item.getAttribute("id")] = item.getAttribute("href");
+    });
+
+    const spineIds = Array.from(opfDoc.querySelectorAll("spine > itemref")).map((ref) =>
+      ref.getAttribute("idref")
+    );
+
+    const chapters = [];
+    let chapterIndex = 1;
+
+    for (const id of spineIds) {
+      const href = manifest[id];
+      if (!href) continue;
+      const fullPath = opfDir + href.split("#")[0];
+      const chapterFile = zip.file(decodeURIComponent(fullPath)) || zip.file(fullPath);
+      if (!chapterFile) continue;
+
+      const html = await chapterFile.async("text");
+      const doc = parser.parseFromString(html, "text/html");
+      doc.querySelectorAll("script, style").forEach((el) => el.remove());
+
+      const heading = doc.querySelector("h1, h2, h3");
+      const chapterTitle =
+        (heading && heading.textContent.trim()) || `Bölüm ${chapterIndex}`;
+
+      const paragraphs = Array.from(doc.querySelectorAll("p, li, blockquote"))
+        .map((el) => cleanText(el.textContent))
+        .filter((t) => t.length > 0);
+
+      if (paragraphs.length === 0) {
+        const fallback = splitParagraphs(doc.body ? doc.body.textContent : "");
+        if (fallback.length) chapters.push({ title: chapterTitle, paragraphs: fallback });
+      } else {
+        chapters.push({ title: chapterTitle, paragraphs });
+      }
+      chapterIndex++;
+    }
+
+    return {
+      title: bookTitle,
+      chapters: chapters.length
+        ? chapters
+        : [{ title: "İçerik", paragraphs: ["(EPUB içinde okunabilir metin bulunamadı.)"] }]
+    };
+  }
+
+  window.BookParser = {
+    async parseFile(file) {
+      const name = (file.name || "").toLowerCase();
+      if (name.endsWith(".pdf")) return parsePDF(file);
+      if (name.endsWith(".epub")) return parseEPUB(file);
+      if (name.endsWith(".txt")) return parseTXT(file);
+      throw new Error("Desteklenmeyen dosya formatı. Lütfen PDF, EPUB veya TXT seç.");
+    }
+  };
+})();
