@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Book Reader</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#0b0d10" />
+  <link rel="stylesheet" href="css/style.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+</head>
+<body class="theme-amoled blur-on">
+  <div id="ambientBg" class="ambient-bg" aria-hidden="true"></div>
+
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-title">AI Book Reader</span>
+        <span id="statusText" class="brand-status">Hazır</span>
+      </div>
+      <div class="top-actions">
+        <label class="btn btn-ghost" for="fileInput">Dosya Aç</label>
+        <input id="fileInput" type="file" accept=".pdf,.epub,.txt" hidden />
+        <button id="toggleViewBtn" class="btn btn-ghost" type="button">Metin Modu</button>
+        <button id="toggleSettingsBtn" class="btn btn-ghost" type="button">Ayarlar</button>
+      </div>
+    </header>
+
+    <main class="main-stage">
+      <section id="playerView" class="player-view active">
+        <div class="cover-card">
+          <div id="coverArt" class="cover-art">
+            <span id="coverInitials">AI</span>
+          </div>
+          <h1 id="bookTitle" class="book-title">Kitap Seçilmedi</h1>
+          <p id="bookMeta" class="book-meta">PDF, EPUB veya TXT yükleyerek başla</p>
+        </div>
+
+        <div class="seek-area">
+          <div id="waveformBar" class="waveform-bar" title="İlerleme"></div>
+          <input id="seekRange" type="range" min="0" max="100" value="0" step="1" />
+          <div class="seek-meta">
+            <span id="currentPosLabel">0 / 0</span>
+            <span id="percentLabel">%0</span>
+          </div>
+        </div>
+
+        <div class="transport-controls">
+          <button id="prevBtn" class="icon-btn" type="button" title="Önceki Bölüm">⏮</button>
+          <button id="rewBtn" class="icon-btn" type="button" title="Geri Paragraf">⏪</button>
+          <button id="playBtn" class="play-btn" type="button" title="Oynat / Duraklat">▶</button>
+          <button id="fwdBtn" class="icon-btn" type="button" title="İleri Paragraf">⏩</button>
+          <button id="nextBtn" class="icon-btn" type="button" title="Sonraki Bölüm">⏭</button>
+        </div>
+
+        <div class="quick-strip">
+          <label class="mini-control">
+            <span>Hız</span>
+            <select id="rateSelect">
+              <option value="0.75">0.75x</option>
+              <option value="0.9">0.9x</option>
+              <option value="1" selected>1.0x</option>
+              <option value="1.15">1.15x</option>
+              <option value="1.3">1.3x</option>
+              <option value="1.5">1.5x</option>
+            </select>
+          </label>
+
+          <label class="mini-control">
+            <span>Ses</span>
+            <select id="voiceSelect">
+              <option value="">Varsayılan Ses</option>
+            </select>
+          </label>
+
+          <label class="mini-control">
+            <span>Uyku</span>
+            <select id="sleepSelect">
+              <option value="0">Kapalı</option>
+              <option value="15">15 dk</option>
+              <option value="30">30 dk</option>
+              <option value="60">60 dk</option>
+            </select>
+          </label>
+        </div>
+      </section>
+
+      <section id="readerView" class="reader-view">
+        <div class="reader-header">
+          <select id="chapterSelect"></select>
+        </div>
+        <article id="readerContent" class="reader-content">
+          <p class="placeholder">Okumak için yukarıdan bir PDF, EPUB veya TXT dosyası seç.</p>
+        </article>
+      </section>
+    </main>
+
+    <aside id="settingsDrawer" class="settings-drawer" aria-hidden="true">
+      <div class="drawer-header">
+        <h2>Kişiselleştirme</h2>
+        <button id="closeSettingsBtn" class="btn btn-ghost" type="button">Kapat</button>
+      </div>
+
+      <div class="setting-row">
+        <label for="themeSelect">Tema</label>
+        <select id="themeSelect">
+          <option value="theme-amoled">Siyah (AMOLED)</option>
+          <option value="theme-slate">Koyu Gri</option>
+          <option value="theme-sepia">Sepya</option>
+          <option value="theme-light">Açık Minimal</option>
+        </select>
+      </div>
+
+      <div class="setting-row">
+        <label for="accentInput">Vurgu Rengi</label>
+        <input id="accentInput" type="color" value="#e11d48" />
+      </div>
+
+      <div class="setting-row">
+        <label for="blurToggle">Arka Plan Bulanıklığı</label>
+        <input id="blurToggle" type="checkbox" checked />
+      </div>
+
+      <div class="setting-row">
+        <label for="waveformToggle">Dalga Formu Seekbar</label>
+        <input id="waveformToggle" type="checkbox" checked />
+      </div>
+
+      <div class="setting-row">
+        <label for="fontFamilySelect">Yazı Tipi</label>
+        <select id="fontFamilySelect">
+          <option value="serif">Klasik (Serif)</option>
+          <option value="sans">Modern (Sans)</option>
+          <option value="mono">Daktilo (Mono)</option>
+        </select>
+      </div>
+
+      <div class="setting-row">
+        <label for="fontSizeRange">Yazı Boyutu</label>
+        <input id="fontSizeRange" type="range" min="15" max="28" value="19" />
+      </div>
+
+      <div class="setting-row">
+        <label for="pauseRange">Paragraf Arası Bekleme (ms)</label>
+        <input id="pauseRange" type="range" min="0" max="1500" step="100" value="300" />
+      </div>
+    </aside>
+  </div>
+
+  <script src="js/parser.js"></script>
+  <script src="js/tts.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
