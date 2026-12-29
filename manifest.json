@@ -1,0 +1,11 @@
+{
+  "name": "AI Book Reader",
+  "short_name": "Book Reader",
+  "description": "PDF, EPUB ve TXT destekli yapay zeka sesli kitap okuyucu",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#0b0d10",
+  "theme_color": "#0b0d10",
+  "orientation": "portrait-primary",
+  "icons": []
+}
