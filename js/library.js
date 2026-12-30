@@ -68,14 +68,38 @@
     get(id) {
       return request("readonly", store => store.get(id));
     },
-    updateProgress(id, chapterIndex, paragraphIndex) {
-      return this.get(id).then(record => {
-        if (!record) return;
-        record.chapterIndex = Math.max(0, Number(chapterIndex) || 0);
-        record.paragraphIndex = Math.max(0, Number(paragraphIndex) || 0);
-        record.updatedAt = Date.now();
-        return this.save(record);
-      });
+    updateProgress(id, chapterIndex, paragraphIndex, completed) {
+      return openDatabase().then(db => new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE, "readwrite");
+        const store = tx.objectStore(STORE);
+        let updated = false;
+        let settled = false;
+        const fail = error => {
+          if (settled) return;
+          settled = true;
+          reject(error || new Error("Okuma konumu kaydedilemedi."));
+        };
+        const getRequest = store.get(id);
+        getRequest.onsuccess = () => {
+          const record = getRequest.result;
+          if (!record) return;
+          record.chapterIndex = Math.max(0, Number(chapterIndex) || 0);
+          record.paragraphIndex = Math.max(0, Number(paragraphIndex) || 0);
+          record.completed = Boolean(completed);
+          record.updatedAt = Date.now();
+          updated = true;
+          const putRequest = store.put(record);
+          putRequest.onerror = () => fail(putRequest.error);
+        };
+        getRequest.onerror = () => fail(getRequest.error);
+        tx.oncomplete = () => {
+          if (settled) return;
+          settled = true;
+          resolve(updated);
+        };
+        tx.onerror = () => fail(tx.error);
+        tx.onabort = () => fail(tx.error || new Error("Okuma konumu işlemi iptal edildi."));
+      }));
     },
     remove(id) {
       return request("readwrite", store => store.delete(id));
