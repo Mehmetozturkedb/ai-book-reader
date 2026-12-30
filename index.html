@@ -24,8 +24,15 @@
         <input id="fileInput" type="file" accept=".pdf,.epub,.txt" hidden />
         <button id="toggleViewBtn" class="btn btn-ghost" type="button">Metin Modu</button>
         <button id="toggleSettingsBtn" class="btn btn-ghost" type="button">Ayarlar</button>
+        <button id="toggleLibraryBtn" class="btn btn-ghost" type="button">Kitaplığım</button>
       </div>
     </header>
+
+    <section id="libraryPanel" class="library-panel" hidden aria-label="Cihazımdaki kitaplar">
+      <div class="library-heading"><h2>Kitaplığım</h2><button id="closeLibraryBtn" class="btn btn-ghost" type="button">Kapat</button></div>
+      <p class="library-note">Kitaplar yalnızca bu cihazın tarayıcısında saklanır.</p>
+      <div id="libraryList" class="library-list"><p class="placeholder">Kayıtlı kitaplar yükleniyor…</p></div>
+    </section>
 
     <main class="main-stage">
       <section id="playerView" class="player-view active">
@@ -150,6 +157,7 @@
 
   <script src="js/parser.js"></script>
   <script src="js/tts.js"></script>
+  <script src="js/library.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>
