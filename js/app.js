@@ -5,7 +5,7 @@
   const el = {
     status: $("statusText"), file: $("fileInput"), title: $("bookTitle"), meta: $("bookMeta"),
     initials: $("coverInitials"), play: $("playBtn"), seek: $("seekRange"), current: $("currentPosLabel"),
-    percent: $("percentLabel"), reader: $("readerContent"), chapter: $("chapterSelect"),
+    percent: $("percentLabel"), reader: $("readerContent"), chapter: $("chapterSelect"), bookmark: $("bookmarkBtn"),
     voice: $("voiceSelect"), rate: $("rateSelect"), sleep: $("sleepSelect"),
     player: $("playerView"), readerView: $("readerView"), settings: $("settingsDrawer"), library: $("libraryPanel"), libraryList: $("libraryList")
   };
@@ -70,6 +70,17 @@
     if (!state.bookId || !window.BookLibrary) return;
     window.BookLibrary.updateProgress(state.bookId, state.chapterIndex, state.paragraphIndex, state.completed).catch((error) => { console.warn(error); status("Okuma konumu kaydedilemedi", true); });
   }
+  async function saveBookmark() {
+    if (!state.bookId || !window.BookLibrary || !state.book) return;
+    try {
+      await window.BookLibrary.updateBookmark(state.bookId, state.chapterIndex, state.paragraphIndex);
+      status("Renkli kurdele yer imi bu konuma kaydedildi");
+      await refreshLibrary();
+    } catch (error) {
+      console.warn(error);
+      status("Yer imi kaydedilemedi", true);
+    }
+  }
   function setPosition(ci, pi, completed) {
     if (!state.book || !state.book.chapters[ci]) return;
     state.chapterIndex = ci;
@@ -86,6 +97,7 @@
     if (el.meta) el.meta.textContent = state.book.chapters.length + " bölüm · " + flatParagraphs().length + " paragraf";
     if (el.initials) el.initials.textContent = state.book.title.trim().slice(0, 2).toLocaleUpperCase("tr-TR") || "AI";
     renderChapterSelect(); renderChapter(); updateProgress();
+    if (el.bookmark) el.bookmark.disabled = !state.bookId;
     status("Kitap hazır");
   }
   function moveParagraph(delta) {
@@ -229,6 +241,14 @@
         const item = document.createElement("div"); item.className = "library-item";
         item.dataset.bookId = book.id;
         item.dataset.completed = book.completed ? "true" : "false";
+        if (book.bookmark && Number.isInteger(book.bookmark.chapterIndex) && Number.isInteger(book.bookmark.paragraphIndex)) {
+          item.dataset.bookmark = "true";
+          const ribbon = document.createElement("span");
+          ribbon.className = "bookmark-ribbon";
+          ribbon.textContent = "🔖 Yer imi";
+          ribbon.setAttribute("aria-label", "Kaydedilmiş yer imi var");
+          item.appendChild(ribbon);
+        }
         if (book.coverBlob instanceof Blob && book.coverBlob.size > 0) {
           const cover = document.createElement("img");
           cover.className = "book-card-cover-image";
@@ -264,6 +284,26 @@
             await refreshLibrary(); status("Kitap cihazdan silindi");
           } catch (error) { status(error.message || "Kitap silinemedi", true); }
         });
+        if (book.bookmark && Number.isInteger(book.bookmark.chapterIndex) && Number.isInteger(book.bookmark.paragraphIndex)) {
+          const jump = document.createElement("button");
+          jump.type = "button"; jump.className = "btn bookmark-return";
+          jump.textContent = "🔖 Yer imine dön";
+          jump.addEventListener("click", async () => {
+            try {
+              const record = await window.BookLibrary.get(book.id);
+              if (!record || !record.blob || !record.bookmark) throw new Error("Bu kitap için kayıtlı yer imi bulunamadı.");
+              const file = new File([record.blob], record.fileName, { type: record.mimeType || record.blob.type || "" });
+              await openBook(file, record);
+              if (state.bookId === record.id) {
+                setPosition(record.bookmark.chapterIndex, record.bookmark.paragraphIndex, false);
+                showView("reader");
+                status("Yer imine dönüldü");
+              }
+              if (el.library) el.library.hidden = true;
+            } catch (error) { status(error.message || "Yer imine dönülemedi", true); }
+          });
+          actions.appendChild(jump);
+        }
         actions.append(open, remove); item.append(info, actions); el.libraryList.appendChild(item);
       });
     } catch (error) {
@@ -314,6 +354,7 @@
       if (item) setPosition(item.ci, item.pi);
     });
     if (el.chapter) el.chapter.addEventListener("change", () => { stop(); setPosition(Number(el.chapter.value), 0); });
+    if (el.bookmark) el.bookmark.addEventListener("click", saveBookmark);
     if ($("toggleViewBtn")) $("toggleViewBtn").addEventListener("click", () => showView(state.view === "player" ? "reader" : "player"));
     if ($("toggleSettingsBtn")) $("toggleSettingsBtn").addEventListener("click", () => openSettings(true));
     if ($("toggleLibraryBtn")) $("toggleLibraryBtn").addEventListener("click", async () => { if (el.library) el.library.hidden = false; await refreshLibrary(); });

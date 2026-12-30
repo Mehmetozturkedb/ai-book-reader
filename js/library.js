@@ -101,6 +101,38 @@
         tx.onabort = () => fail(tx.error || new Error("Okuma konumu işlemi iptal edildi."));
       }));
     },
+    updateBookmark(id, chapterIndex, paragraphIndex) {
+      return openDatabase().then(db => new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE, "readwrite");
+        const store = tx.objectStore(STORE);
+        let settled = false;
+        const fail = error => {
+          if (settled) return;
+          settled = true;
+          reject(error || new Error("Yer imi kaydedilemedi."));
+        };
+        const getRequest = store.get(id);
+        getRequest.onsuccess = () => {
+          const record = getRequest.result;
+          if (!record) return;
+          record.bookmark = {
+            chapterIndex: Math.max(0, Number(chapterIndex) || 0),
+            paragraphIndex: Math.max(0, Number(paragraphIndex) || 0),
+            savedAt: Date.now()
+          };
+          const putRequest = store.put(record);
+          putRequest.onerror = () => fail(putRequest.error);
+        };
+        getRequest.onerror = () => fail(getRequest.error);
+        tx.oncomplete = () => {
+          if (settled) return;
+          settled = true;
+          resolve(true);
+        };
+        tx.onerror = () => fail(tx.error);
+        tx.onabort = () => fail(tx.error || new Error("Yer imi işlemi iptal edildi."));
+      }));
+    },
     remove(id) {
       return request("readwrite", store => store.delete(id));
     }
