@@ -12,8 +12,8 @@ for (const item of ["index.html", "manifest.json", "service-worker.js", "css", "
 }
 const htmlPath = path.join(out, "index.html");
 let html = await readFile(htmlPath, "utf8");
-html = html.replace('  <script src="js/parser.js"></script>', '  <script type="module" src="js/native-tts.js"></script>\
-  <script src="js/parser.js"></script>');
+const nativeScript = '  <script type="module" src="js/native-tts.js"></script>';
+html = html.replace('  <script src="js/parser.js"></script>', [nativeScript, '  <script src="js/parser.js"></script>'].join("\n"));
 await writeFile(htmlPath, html);
 const dist = path.join(root, "node_modules", "@capacitor", "core", "dist");
 if (!existsSync(path.join(dist, "index.js"))) throw new Error("Capacitor runtime is missing; run npm install first.");
