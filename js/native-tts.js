@@ -1,3 +1,5 @@
-import { Capacitor, registerPlugin } from "../vendor/capacitor-core/index.js";\n\nwindow.Capacitor = Capacitor;
+import { Capacitor, registerPlugin } from "../vendor/capacitor-core/index.js";
+
+window.Capacitor = Capacitor;
 
 window.NativeTts = registerPlugin("NativeTts");
