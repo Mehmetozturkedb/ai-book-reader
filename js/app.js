@@ -1,0 +1,259 @@
+(function () {
+  "use strict";
+  const $ = (id) => document.getElementById(id);
+  const state = { book: null, chapterIndex: 0, paragraphIndex: 0, isPlaying: false, view: "player", sleepTimer: null, engine: null };
+  const el = {
+    status: $("statusText"), file: $("fileInput"), title: $("bookTitle"), meta: $("bookMeta"),
+    initials: $("coverInitials"), play: $("playBtn"), seek: $("seekRange"), current: $("currentPosLabel"),
+    percent: $("percentLabel"), reader: $("readerContent"), chapter: $("chapterSelect"),
+    voice: $("voiceSelect"), rate: $("rateSelect"), sleep: $("sleepSelect"),
+    player: $("playerView"), readerView: $("readerView"), settings: $("settingsDrawer")
+  };
+  function status(message, error) {
+    if (!el.status) return;
+    el.status.textContent = message;
+    el.status.style.color = error ? "#f87171" : "";
+  }
+  function flatParagraphs() {
+    if (!state.book) return [];
+    return state.book.chapters.flatMap((chapter, ci) => chapter.paragraphs.map((text, pi) => ({ ci, pi, text })));
+  }
+  function position() {
+    if (!state.book) return 0;
+    let n = state.paragraphIndex;
+    for (let i = 0; i < state.chapterIndex; i++) n += state.book.chapters[i].paragraphs.length;
+    return n;
+  }
+  function currentChapter() { return state.book && state.book.chapters[state.chapterIndex]; }
+  function currentText() { const c = currentChapter(); return c && c.paragraphs[state.paragraphIndex]; }
+  function updateButton() { if (el.play) el.play.textContent = state.isPlaying ? "Ⅱ" : "▶"; }
+  function stop() {
+    if (state.engine) state.engine.stop();
+    if (window.speechSynthesis) window.speechSynthesis.cancel();
+    state.isPlaying = false;
+    updateButton();
+  }
+  function updateProgress() {
+    const all = flatParagraphs(), total = all.length, pos = position();
+    if (el.seek) { el.seek.max = String(Math.max(0, total - 1)); el.seek.value = String(total ? pos : 0); }
+    if (el.current) el.current.textContent = total ? (pos + 1) + " / " + total + " paragraf" : "0 / 0";
+    if (el.percent) el.percent.textContent = "%" + (total ? Math.round(((pos + 1) / total) * 100) : 0);
+  }
+  function renderChapter() {
+    const chapter = currentChapter();
+    if (!chapter || !el.reader) return;
+    const fragment = document.createDocumentFragment();
+    chapter.paragraphs.forEach((text, index) => {
+      const p = document.createElement("p");
+      p.textContent = text;
+      if (index === state.paragraphIndex) p.classList.add("active-para");
+      p.addEventListener("click", () => { stop(); state.paragraphIndex = index; renderChapter(); updateProgress(); });
+      fragment.appendChild(p);
+    });
+    el.reader.replaceChildren(fragment);
+    const active = el.reader.querySelector(".active-para");
+    if (active) active.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  }
+  function renderChapterSelect() {
+    if (!el.chapter || !state.book) return;
+    el.chapter.replaceChildren();
+    state.book.chapters.forEach((chapter, i) => {
+      const option = document.createElement("option");
+      option.value = String(i);
+      option.textContent = chapter.title || ("Bölüm " + (i + 1));
+      el.chapter.appendChild(option);
+    });
+    el.chapter.value = String(state.chapterIndex);
+  }
+  function setPosition(ci, pi) {
+    if (!state.book || !state.book.chapters[ci]) return;
+    state.chapterIndex = ci;
+    state.paragraphIndex = Math.max(0, Math.min(pi, state.book.chapters[ci].paragraphs.length - 1));
+    if (el.chapter) el.chapter.value = String(ci);
+    renderChapter();
+    updateProgress();
+  }
+  function renderBook() {
+    if (!state.book) return;
+    if (el.title) el.title.textContent = state.book.title;
+    if (el.meta) el.meta.textContent = state.book.chapters.length + " bölüm · " + flatParagraphs().length + " paragraf";
+    if (el.initials) el.initials.textContent = state.book.title.trim().slice(0, 2).toLocaleUpperCase("tr-TR") || "AI";
+    renderChapterSelect(); renderChapter(); updateProgress();
+    status("Kitap hazır");
+  }
+  function moveParagraph(delta) {
+    if (!state.book) return;
+    stop();
+    const all = flatParagraphs(), target = all[Math.max(0, Math.min(all.length - 1, position() + delta))];
+    if (target) setPosition(target.ci, target.pi);
+  }
+  function speakCurrent() {
+    const text = currentText();
+    if (!text || !state.engine) return;
+    state.engine.rate = Number(el.rate && el.rate.value) || 1;
+    state.engine.voiceURI = el.voice ? el.voice.value : "";
+    state.isPlaying = true; updateButton(); renderChapter(); updateProgress();
+    state.engine.speakParagraph(text, () => {
+      if (!state.isPlaying) return;
+      const next = flatParagraphs()[position() + 1];
+      if (next) {
+        state.chapterIndex = next.ci; state.paragraphIndex = next.pi;
+        if (el.chapter) el.chapter.value = String(next.ci);
+        renderChapter(); updateProgress(); speakCurrent();
+      } else {
+        state.isPlaying = false; updateButton(); updateProgress(); status("Kitap tamamlandı");
+      }
+    });
+  }
+  function togglePlayback() {
+    if (!state.book) { status("Önce bir kitap dosyası açın", true); return; }
+    const synth = window.speechSynthesis;
+    if (state.isPlaying) {
+      if (synth && synth.speaking) synth.pause();
+      state.isPlaying = false; updateButton(); status("Duraklatıldı"); return;
+    }
+    if (synth && synth.paused && synth.speaking) {
+      synth.resume(); state.isPlaying = true; updateButton(); status("Okunuyor"); return;
+    }
+    speakCurrent(); status("Okunuyor");
+  }
+  function populateVoices() {
+    if (!el.voice || !state.engine) return;
+    const selected = el.voice.value, voices = state.engine.getVoices();
+    el.voice.replaceChildren();
+    const automatic = document.createElement("option");
+    automatic.value = ""; automatic.textContent = "Türkçe otomatik / Varsayılan"; el.voice.appendChild(automatic);
+    voices.forEach((voice) => {
+      const option = document.createElement("option");
+      option.value = voice.voiceURI; option.textContent = voice.name + " (" + voice.lang + ")";
+      el.voice.appendChild(option);
+    });
+    if (voices.some((v) => v.voiceURI === selected)) el.voice.value = selected;
+    else {
+      const tr = voices.find((v) => /^tr([_-]|$)/i.test(v.lang));
+      if (tr) el.voice.value = tr.voiceURI;
+    }
+  }
+  function showView(view) {
+    state.view = view;
+    if (el.player) el.player.classList.toggle("active", view === "player");
+    if (el.readerView) el.readerView.classList.toggle("active", view === "reader");
+    const button = $("toggleViewBtn");
+    if (button) button.textContent = view === "reader" ? "Ses Modu" : "Metin Modu";
+  }
+  function openSettings(open) {
+    if (!el.settings) return;
+    el.settings.classList.toggle("open", open);
+    el.settings.setAttribute("aria-hidden", String(!open));
+  }
+  function saveSettings() {
+    const get = (id) => $(id);
+    const data = {
+      theme: get("themeSelect") ? get("themeSelect").value : "theme-amoled",
+      accent: get("accentInput") ? get("accentInput").value : "#e11d48",
+      fontSize: get("fontSizeRange") ? Number(get("fontSizeRange").value) : 19,
+      fontFamily: get("fontFamilySelect") ? get("fontFamilySelect").value : "serif",
+      blur: get("blurToggle") ? get("blurToggle").checked : true,
+      waveform: get("waveformToggle") ? get("waveformToggle").checked : true
+    };
+    try { localStorage.setItem("aiBookReaderSettings", JSON.stringify(data)); } catch (e) { console.warn(e); }
+  }
+  function applySettings() {
+    const theme = $("themeSelect"), accent = $("accentInput"), size = $("fontSizeRange");
+    const family = $("fontFamilySelect"), blur = $("blurToggle"), wave = $("waveformToggle");
+    if (theme) {
+      document.body.classList.remove("theme-amoled", "theme-slate", "theme-sepia", "theme-light");
+      document.body.classList.add(theme.value);
+    }
+    if (accent) document.documentElement.style.setProperty("--accent", accent.value);
+    if (size) document.documentElement.style.setProperty("--reader-size", size.value + "px");
+    if (family) {
+      const fonts = { serif: 'Georgia, "Times New Roman", serif', sans: "system-ui, sans-serif", mono: "ui-monospace, monospace" };
+      document.documentElement.style.setProperty("--reader-font", fonts[family.value] || fonts.serif);
+    }
+    if (blur) document.body.classList.toggle("blur-on", blur.checked);
+    if (wave) document.body.classList.toggle("no-waveform", !wave.checked);
+    saveSettings();
+  }
+  function loadSettings() {
+    try {
+      const data = JSON.parse(localStorage.getItem("aiBookReaderSettings") || "{}");
+      if (data.theme) { document.body.classList.remove("theme-amoled", "theme-slate", "theme-sepia", "theme-light"); document.body.classList.add(data.theme); if ($("themeSelect")) $("themeSelect").value = data.theme; }
+      if (data.accent && /^#[0-9a-f]{6}$/i.test(data.accent)) { document.documentElement.style.setProperty("--accent", data.accent); if ($("accentInput")) $("accentInput").value = data.accent; }
+      if (data.fontSize) { document.documentElement.style.setProperty("--reader-size", data.fontSize + "px"); if ($("fontSizeRange")) $("fontSizeRange").value = String(data.fontSize); }
+      if (data.fontFamily && $("fontFamilySelect")) $("fontFamilySelect").value = data.fontFamily;
+      if (data.blur === false) document.body.classList.remove("blur-on");
+      if (data.waveform === false) document.body.classList.add("no-waveform");
+      if ($("blurToggle")) $("blurToggle").checked = data.blur !== false;
+      if ($("waveformToggle")) $("waveformToggle").checked = data.waveform !== false;
+      applySettings();
+    } catch (e) { console.warn("Ayarlar yüklenemedi", e); }
+  }
+  function setSleepTimer(minutes) {
+    if (state.sleepTimer) clearTimeout(state.sleepTimer);
+    state.sleepTimer = null;
+    if (minutes > 0) {
+      state.sleepTimer = setTimeout(() => {
+        stop(); status("Uyku zamanlayıcısı: okuma durduruldu");
+        if (el.sleep) el.sleep.value = "0";
+      }, minutes * 60000);
+      status("Uyku zamanlayıcısı: " + minutes + " dakika");
+    }
+  }
+  async function openBook(file) {
+    if (!file || !window.BookParser) return;
+    stop(); status(file.name + " yükleniyor…");
+    try {
+      const parsed = await window.BookParser.parseFile(file);
+      if (!parsed.chapters || !parsed.chapters.length) throw new Error("Dosyada okunabilir bölüm bulunamadı.");
+      parsed.chapters = parsed.chapters.map((chapter) => ({
+        title: chapter.title || "Bölüm",
+        paragraphs: (chapter.paragraphs || []).filter((p) => typeof p === "string" && p.trim())
+      })).filter((chapter) => chapter.paragraphs.length);
+      if (!parsed.chapters.length) throw new Error("Dosyada okunabilir metin bulunamadı.");
+      state.book = parsed; state.chapterIndex = 0; state.paragraphIndex = 0;
+      renderBook(); showView("player");
+    } catch (error) {
+      console.error(error); status(error && error.message ? error.message : "Dosya açılamadı", true);
+    } finally { if (el.file) el.file.value = ""; }
+  }
+  function bindEvents() {
+    if (el.file) el.file.addEventListener("change", (event) => openBook(event.target.files && event.target.files[0]));
+    if (el.play) el.play.addEventListener("click", togglePlayback);
+    if (el.seek) el.seek.addEventListener("change", () => {
+      if (!state.book) return; stop();
+      const item = flatParagraphs()[Number(el.seek.value)];
+      if (item) setPosition(item.ci, item.pi);
+    });
+    if (el.chapter) el.chapter.addEventListener("change", () => { stop(); setPosition(Number(el.chapter.value), 0); });
+    if ($("toggleViewBtn")) $("toggleViewBtn").addEventListener("click", () => showView(state.view === "player" ? "reader" : "player"));
+    if ($("toggleSettingsBtn")) $("toggleSettingsBtn").addEventListener("click", () => openSettings(true));
+    if ($("closeSettingsBtn")) $("closeSettingsBtn").addEventListener("click", () => openSettings(false));
+    if ($("prevBtn")) $("prevBtn").addEventListener("click", () => { if (state.book) { stop(); setPosition(Math.max(0, state.chapterIndex - 1), 0); } });
+    if ($("nextBtn")) $("nextBtn").addEventListener("click", () => { if (state.book) { stop(); setPosition(Math.min(state.book.chapters.length - 1, state.chapterIndex + 1), 0); } });
+    if ($("rewBtn")) $("rewBtn").addEventListener("click", () => moveParagraph(-1));
+    if ($("fwdBtn")) $("fwdBtn").addEventListener("click", () => moveParagraph(1));
+    if (el.rate) el.rate.addEventListener("change", () => { if (state.engine) state.engine.rate = Number(el.rate.value) || 1; });
+    if (el.voice) el.voice.addEventListener("change", () => { if (state.engine) state.engine.voiceURI = el.voice.value; });
+    if (el.sleep) el.sleep.addEventListener("change", () => setSleepTimer(Number(el.sleep.value)));
+    ["themeSelect", "accentInput", "fontSizeRange", "fontFamilySelect", "blurToggle", "waveformToggle"].forEach((id) => {
+      const node = $(id); if (node) { node.addEventListener("input", applySettings); node.addEventListener("change", applySettings); }
+    });
+    document.addEventListener("keydown", (event) => {
+      if (event.target && ["INPUT", "SELECT", "TEXTAREA"].includes(event.target.tagName)) return;
+      if (event.code === "Space" && state.book) { event.preventDefault(); togglePlayback(); }
+    });
+    window.addEventListener("beforeunload", () => { stop(); if (state.sleepTimer) clearTimeout(state.sleepTimer); });
+  }
+  function init() {
+    if (!window.TTSEngine || !window.BookParser) { status("Kitap veya ses modülü yüklenemedi", true); return; }
+    state.engine = new window.TTSEngine();
+    state.engine.onError = (error) => { state.isPlaying = false; updateButton(); status(error && error.message ? error.message : "Seslendirme hatası", true); };
+    state.engine.onStart = () => status("Okunuyor");
+    loadSettings(); bindEvents(); populateVoices();
+    if (window.speechSynthesis) window.speechSynthesis.onvoiceschanged = populateVoices;
+    status("Hazır · PDF, EPUB veya TXT açabilirsiniz");
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
+  else init();
+})();
