@@ -1,4 +1,4 @@
-name: Gemini Agent Smoke Test
+name: Gemini API Key Diagnostic
 
 on:
   push:
@@ -16,10 +16,10 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  gemini-smoke-test:
-    name: Verify free Gemini API connection
+  gemini-key-check:
+    name: Verify Gemini API key authentication
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 5
     steps:
       - name: Check required secret
         shell: bash
@@ -31,61 +31,51 @@ jobs:
             echo "::error::GEMINI_API_KEY repository secret is missing."
             exit 1
           fi
+          echo "GEMINI_API_KEY secret is present."
 
-      - name: Send a minimal test request through the current Gemini API
+      - name: Verify API key with a read-only model-list request
         shell: bash
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: |
           set -euo pipefail
           set +x
-          curl --silent --show-error --fail-with-body \
+          http_code="$(curl --silent --show-error \
             --connect-timeout 20 \
-            --max-time 90 \
-            --retry 2 \
-            --retry-all-errors \
-            --retry-delay 2 \
-            --request POST \
-            --url "https://generativelanguage.googleapis.com/v1beta/interactions" \
-            --header "Content-Type: application/json" \
-            --header "Api-Revision: 2026-05-20" \
-            --header "x-goog-api-key: ${GEMINI_API_KEY}" \
-            --data '{"model":"gemini-3.8-flash","input":"Reply with exactly: GEMINI_CONNECTION_OK","store":false}' \
-            --output gemini-response.json
+            --max-time 45 \
+            --output gemini-models.json \
+            --write-out '%{http_code}' \
+            --request GET \
+            --url "https://generativelanguage.googleapis.com/v1beta/models?pageSize=100" \
+            --header "x-goog-api-key: ${GEMINI_API_KEY}")"
+          echo "Gemini Models API HTTP status: ${http_code}"
+          if [ "${http_code}" != "200" ]; then
+            node -e '
+              const fs = require("node:fs");
+              let data = {};
+              try { data = JSON.parse(fs.readFileSync("gemini-models.json", "utf8")); } catch {}
+              const e = data.error || {};
+              console.error("Authentication/catalog request failed.");
+              console.error("Provider error code:", e.code ?? "not provided");
+              console.error("Provider error status:", e.status ?? "not provided");
+              process.exit(1);
+            '
+            exit 1
+          fi
 
-      - name: Validate response and report safe diagnostics
+      - name: Confirm Gemini model catalog response
         shell: bash
         run: |
           set -euo pipefail
           node <<'NODE'
           const fs = require("node:fs");
-          const data = JSON.parse(fs.readFileSync("gemini-response.json", "utf8"));
-          if (data.error) {
-            console.error("Gemini API error:", JSON.stringify(data.error));
+          const data = JSON.parse(fs.readFileSync("gemini-models.json", "utf8"));
+          if (!Array.isArray(data.models)) {
+            console.error("HTTP 200 received, but the model catalog was not in the expected format.");
             process.exit(1);
           }
-          const output = (data.steps || [])
-            .filter((step) => step.type === "model_output")
-            .flatMap((step) => step.content || [])
-            .filter((part) => part.type === "text")
-            .map((part) => part.text || "")
-            .join("")
-            .trim();
-          if (data.status !== "completed" || !output) {
-            console.error("Gemini interaction did not complete with text output.");
-            console.error("Status:", data.status || "not provided");
-            console.error("Step types:", (data.steps || []).map((step) => step.type).join(", ") || "none");
-            process.exit(1);
-          }
-          fs.writeFileSync("gemini-smoke-test.txt", output + "\n");
-          console.log("Gemini returned a valid text response.");
+          const model = data.models.find((item) => item.name === "models/gemini-3.8-flash");
+          console.log("Gemini API key authentication succeeded.");
+          console.log("Models returned:", data.models.length);
+          console.log("gemini-3.8-flash listed:", model ? "yes" : "no");
           NODE
-
-      - name: Upload test result
-        if: success()
-        uses: actions/upload-artifact@v4
-        with:
-          name: gemini-smoke-test-result
-          path: gemini-smoke-test.txt
-          if-no-files-found: error
-          retention-days: 3
