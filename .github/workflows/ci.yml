@@ -1,0 +1,56 @@
+name: AI Book Reader CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches:
+      - "automation/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ai-book-reader-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    name: JavaScript and project validation
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Check JavaScript syntax
+        shell: bash
+        run: |
+          set -euo pipefail
+          mapfile -t files < <(find js -type f -name '*.js' -print | sort)
+          if [ "${#files[@]}" -eq 0 ]; then
+            echo "No JavaScript files found under js/"
+            exit 1
+          fi
+          for file in "${files[@]}"; do
+            echo "Checking: $file"
+            node --check "$file"
+          done
+
+      - name: Validate web app manifest JSON
+        run: node -e "JSON.parse(require('fs').readFileSync('manifest.json', 'utf8')); console.log('manifest.json is valid JSON')"
+
+      - name: Verify required project files
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -f index.html
+          test -f js/parser.js
+          test -f js/tts.js
+          test -f css/style.css
+          echo "Required project files are present."
