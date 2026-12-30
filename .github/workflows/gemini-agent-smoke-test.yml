@@ -72,7 +72,7 @@ jobs:
           const fs = require("node:fs");
           const data = JSON.parse(fs.readFileSync("gemini-models.json", "utf8"));
           const models = data.models || [];
-          const preferred = ["models/gemini-2.5-flash", "models/gemini-2.0-flash", "models/gemini-2.5-flash-lite"];
+          const preferred = ["models/gemini-3.5-flash-lite", "models/gemini-3.5-flash", "models/gemini-2.5-flash"];
           const usable = models.filter(m =>
             Array.isArray(m.supportedGenerationMethods) &&
             m.supportedGenerationMethods.includes("generateContent")
