@@ -512,7 +512,10 @@
       const item = flatParagraphs()[Number(el.seek.value)];
       if (item) setPosition(item.ci, item.pi);
     });
-    if (el.chapter) el.chapter.addEventListener("change", () => { stop(); setPosition(Number(el.chapter.value), 0); });\n    if (el.searchInput) el.searchInput.addEventListener("input", () => { state.activeSearchIndex = 0; updateBookSearch(); });\n    if (el.searchPrev) el.searchPrev.addEventListener("click", () => goToSearchResult(-1));\n    if (el.searchNext) el.searchNext.addEventListener("click", () => goToSearchResult(1));
+    if (el.chapter) el.chapter.addEventListener("change", () => { stop(); setPosition(Number(el.chapter.value), 0); });
+    if (el.searchInput) el.searchInput.addEventListener("input", () => { state.activeSearchIndex = 0; updateBookSearch(); });
+    if (el.searchPrev) el.searchPrev.addEventListener("click", () => goToSearchResult(-1));
+    if (el.searchNext) el.searchNext.addEventListener("click", () => goToSearchResult(1));
     if ($("toggleViewBtn")) $("toggleViewBtn").addEventListener("click", () => showView(state.view === "player" ? "reader" : "player"));
     if ($("toggleSettingsBtn")) $("toggleSettingsBtn").addEventListener("click", () => openSettings(true));
     if ($("toggleLibraryBtn")) $("toggleLibraryBtn").addEventListener("click", async () => { if (el.library) el.library.hidden = false; await refreshLibrary(); });
