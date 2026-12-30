@@ -81,7 +81,7 @@ jobs:
             --header "x-goog-api-key: ${GEMINI_API_KEY}" \
             --data '{"model":"gemini-3.8-flash","input":"Reply with exactly: GEMINI_CONNECTION_OK","store":false}')"
           echo "Gemini Interactions API HTTP status: ${http_code}"
-          node -e '
+          HTTP_CODE="${http_code}" node -e '
             const fs = require("node:fs");
             let data = {};
             try { data = JSON.parse(fs.readFileSync("gemini-interaction.json", "utf8")); } catch {}
@@ -107,7 +107,7 @@ jobs:
             }
             console.log("Gemini generation succeeded.");
             console.log("Model response:", output);
-          ' HTTP_CODE="${http_code}"
+          '
 
       - name: Confirm Gemini model catalog response
         shell: bash
