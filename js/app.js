@@ -48,7 +48,7 @@
       const p = document.createElement("p");
       p.textContent = text;
       if (index === state.paragraphIndex) p.classList.add("active-para");
-      p.addEventListener("click", () => { stop(); state.paragraphIndex = index; renderChapter(); updateProgress(); });
+      p.addEventListener("click", () => { stop(); state.paragraphIndex = index; renderChapter(); updateProgress(); saveProgress(); });
       fragment.appendChild(p);
     });
     el.reader.replaceChildren(fragment);
