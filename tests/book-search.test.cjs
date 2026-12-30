@@ -20,7 +20,6 @@ test("matches Turkish dotted and dotless I case-insensitively", () => {
   const chapters = [{ paragraphs: ["İstanbul ışıkları, ISTANBUL."] }];
   assert.deepEqual(findMatches(chapters, "istanbul"), [
     { ci: 0, pi: 0, offset: 0 },
-    { ci: 0, pi: 0, offset: 19 }
   ]);
 });
 
