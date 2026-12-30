@@ -16,8 +16,12 @@
       this._nativeDone = null;
       this.native = window.Capacitor && typeof window.Capacitor.isNativePlatform === "function" && window.Capacitor.isNativePlatform() && window.NativeTts ? window.NativeTts : null;
       if (this.native && typeof this.native.addListener === "function") {
-        this.native.addListener("playbackEvent", ({ event }) => {
-          if (event === "finished") {
+        this.native.addListener("playbackEvent", (payload) => {\n          const event = payload && payload.event;
+          if (event === "started") {
+            if (this.onStart) this.onStart();
+          } else if (event === "paragraphFinished") {
+            if (this._nativeProgress) this._nativeProgress(Number(payload.completedCount) || 0);
+          } else if (event === "finished") {
             this.isPlaying = false;
             this.isPaused = false;
             const done = this._nativeDone;
@@ -88,15 +92,63 @@
       }
     }
 
+    async speakQueue(paragraphs, onProgress, onDone) {
+      if (!this.native) throw new Error("Yerel Android ses motoru kullanılamıyor.");
+      this._activeToken++;
+      const token = this._activeToken;
+      this.isPlaying = true;
+      this.isPaused = false;
+      this._nativeDone = () => {
+        if (token !== this._activeToken) return;
+        this._nativeProgress = null;
+        if (onDone) onDone();
+      };
+      this._nativeProgress = (count) => {
+        if (token === this._activeToken && onProgress) onProgress(count);
+      };
+      const batches = [];
+      let batch = [];
+      let bytes = 0;
+      const maxBatchBytes = 96 * 1024;
+      for (const paragraph of paragraphs) {
+        const value = String(paragraph || "");
+        const size = new TextEncoder().encode(value).length + 16;
+        if (batch.length && bytes + size > maxBatchBytes) {
+          batches.push(batch);
+          batch = [];
+          bytes = 0;
+        }
+        if (size > maxBatchBytes) {
+          for (let offset = 0; offset < value.length; offset += 70000) {
+            const part = value.slice(offset, offset + 70000);
+            if (batch.length) { batches.push(batch); batch = []; bytes = 0; }
+            batches.push([part]);
+          }
+        } else {
+          batch.push(value);
+          bytes += size;
+        }
+      }
+      if (batch.length) batches.push(batch);
+      try {
+        for (const values of batches) {
+          if (token !== this._activeToken) return;
+          await this.native.speakQueue({ paragraphs: values, rate: Number(this.rate) || 1.0, language: "tr-TR" });
+        }
+      } catch (error) {
+        if (token === this._activeToken) {
+          this.isPlaying = false;
+          this._nativeDone = null;
+          this._nativeProgress = null;
+          if (this.onError) this.onError(error);
+        }
+        throw error;
+      }
+    }
+
     speakParagraph(text, onDone) {
       if (!text || !text.trim()) {
         if (onDone) onDone();
-        return;
-      }
-
-      if (!synth) {
-        this.isPlaying = false;
-        if (this.onError) this.onError(new Error("Bu tarayıcı seslendirmeyi desteklemiyor."));
         return;
       }
 
@@ -120,6 +172,11 @@
         return;
       }
 
+      if (!synth) {
+        this.isPlaying = false;
+        if (this.onError) this.onError(new Error("Bu tarayıcı seslendirmeyi desteklemiyor."));
+        return;
+      }
       this.stop();
       token = this._activeToken;
       this.isPlaying = true;
