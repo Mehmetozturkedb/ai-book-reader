@@ -60,6 +60,7 @@ public class NativeTtsService extends Service implements TextToSpeech.OnInitList
         super.onCreate();
         createChannel();
         mediaSession = new MediaSessionCompat(this, "AI Book Reader");
+        mediaSession.setFlags(MediaSessionCompat.FLAG_HANDLES_MEDIA_BUTTONS | MediaSessionCompat.FLAG_HANDLES_TRANSPORT_CONTROLS);
         mediaSession.setCallback(new MediaSessionCompat.Callback() {
             @Override public void onPlay() { resumeSpeech(); }
             @Override public void onPause() { pauseSpeech(); }
