@@ -158,10 +158,14 @@ jobs:
               fs.writeFileSync(file.path, file.content, "utf8");
             }
 
-            for (const file of result.files) {
-              if (file.path.endsWith(".js")) {
-                cp.execFileSync("node", ["--check", file.path], { stdio: "inherit" });
-              }
+            const jsFiles = cp.execFileSync("bash", ["-lc", "find js -type f -name '*.js' -print | sort"], { encoding: "utf8" }).trim().split("\\n").filter(Boolean);
+            if (!jsFiles.length) throw new Error("No JavaScript source files were found.");
+            for (const file of jsFiles) {
+              cp.execFileSync("node", ["--check", file], { stdio: "inherit" });
+            }
+            JSON.parse(fs.readFileSync("manifest.json", "utf8"));
+            for (const required of ["index.html", "js/parser.js", "js/tts.js", "css/style.css"]) {
+              if (!fs.existsSync(required)) throw new Error("Missing required project file: " + required);
             }
             cp.execFileSync("git", ["diff", "--check"], { stdio: "inherit" });
 
