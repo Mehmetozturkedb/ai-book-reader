@@ -96,7 +96,10 @@
 
       <section id="readerView" class="reader-view">
         <div class="reader-header">
-          <select id="chapterSelect" aria-label="Bölüm seç"></select>
+          <div class="chapter-navigation">
+            <select id="chapterSelect" aria-label="Bölüm seç"></select>
+            <button id="chapterListBtn" class="btn btn-ghost" type="button" aria-expanded="false" aria-controls="chapterListPanel">☷ Bölüm listesi</button>
+          </div>
           <div class="bookmark-tools" aria-label="Yer imleri">
             <select id="bookmarkColor" aria-label="Yer imi rengi">
               <option value="red">Kırmızı</option><option value="blue">Mavi</option><option value="green">Yeşil</option><option value="yellow">Sarı</option><option value="purple">Mor</option>
@@ -111,6 +114,13 @@
             <span id="bookSearchStatus" role="status" aria-live="polite">Kitapta ara</span>
           </div>
         </div>
+        <section id="chapterListPanel" class="chapter-list-panel" hidden aria-label="Kitaptaki bölümler">
+          <div class="chapter-list-heading">
+            <h3>Bölümler</h3>
+            <button id="closeChapterListBtn" class="btn btn-ghost" type="button">Kapat</button>
+          </div>
+          <div id="chapterList" class="chapter-list"></div>
+        </section>
         <article id="readerContent" class="reader-content">
           <p class="placeholder">Okumak için yukarıdan bir PDF, EPUB veya TXT dosyası seç.</p>
         </article>
