@@ -43,6 +43,23 @@ body.theme-light {
   --border: rgba(17, 24, 39, 0.12);
 }
 
+body.theme-ocean {
+  --bg: #0b1925; --surface: rgba(18, 43, 61, 0.92); --surface-2: rgba(29, 63, 84, 0.95);
+  --text: #e7f5fb; --muted: #a5c4d3; --border: rgba(174, 220, 240, 0.14); --accent: #38bdf8;
+}
+body.theme-forest {
+  --bg: #101b16; --surface: rgba(25, 43, 33, 0.92); --surface-2: rgba(39, 62, 46, 0.95);
+  --text: #edf5e9; --muted: #b3c7b0; --border: rgba(206, 230, 198, 0.13); --accent: #86b96b;
+}
+body.theme-rose {
+  --bg: #24171d; --surface: rgba(55, 35, 44, 0.92); --surface-2: rgba(75, 48, 60, 0.95);
+  --text: #fff0f3; --muted: #d4b5bf; --border: rgba(255, 220, 230, 0.14); --accent: #e78aa6;
+}
+body.theme-paper {
+  --bg: #eee8dc; --surface: rgba(255, 252, 245, 0.94); --surface-2: rgba(231, 222, 205, 0.96);
+  --text: #352d24; --muted: #776b5c; --border: rgba(75, 59, 39, 0.15); --accent: #9b6b3d;
+}
+
 * {
   box-sizing: border-box;
   -webkit-tap-highlight-color: transparent;
