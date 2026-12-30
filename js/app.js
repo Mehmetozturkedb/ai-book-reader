@@ -388,7 +388,7 @@
   function init() {
     if (!window.TTSEngine || !window.BookParser) { status("Kitap veya ses modülü yüklenemedi", true); return; }
     state.engine = new window.TTSEngine();
-    state.engine.onError = (error) => { state.isPlaying = false; releaseScreenWakeLock(); updateButton(); status(error && error.message ? error.message : "Seslendirme hatası", true); };
+    state.engine.onError = (error) => { state.isPlaying = false; state.nativeQueueActive = false; releaseScreenWakeLock(); updateButton(); status(error && error.message ? error.message : "Seslendirme hatası", true); };
     state.engine.onStart = () => status("Okunuyor");
     loadSettings(); bindEvents(); populateVoices(); refreshLibrary();
     if (window.speechSynthesis) window.speechSynthesis.onvoiceschanged = populateVoices;
