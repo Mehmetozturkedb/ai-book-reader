@@ -58,6 +58,7 @@ jobs:
           test -f js/tts.js
           test -f js/app.js
           test -f js/library.js
+          test -f js/bookmarks.js
           test -f css/style.css
           echo "Required project files are present."
 
