@@ -39,6 +39,8 @@ public class MainActivity extends BridgeActivity {
 
 const gradlePath = path.join(app, "build.gradle");
 let gradle = await readFile(gradlePath, "utf8");
+gradle = gradle.replace('namespace "com.getcapacitor.myapp"', 'namespace "com.mehmetozturk.aibookreader"');
+gradle = gradle.replace('applicationId "com.getcapacitor.app"', 'applicationId "com.mehmetozturk.aibookreader"');
 if (!gradle.includes("androidx.media:media")) {
   gradle = gradle.replace(/dependencies\s*\{/, 'dependencies {\n    implementation "androidx.media:media:1.7.0"');
 }
