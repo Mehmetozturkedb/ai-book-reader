@@ -197,7 +197,7 @@ public class NativeTtsService extends Service implements TextToSpeech.OnInitList
     }
 
     private void pauseSpeech() {
-        if (tts != null && !paused && !currentText.isEmpty()) {
+        if (tts != null && !paused && (!currentText.isEmpty() || !queue.isEmpty())) {
             paused = true;
             tts.stop();
             broadcast("paused", completedCount);
