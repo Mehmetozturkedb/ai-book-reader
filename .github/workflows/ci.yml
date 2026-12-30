@@ -43,6 +43,9 @@ jobs:
             node --check "$file"
           done
 
+      - name: Run dependency-free unit tests
+        run: node --test tests/*.test.cjs
+
       - name: Validate web app manifest JSON
         run: node -e "JSON.parse(require('fs').readFileSync('manifest.json', 'utf8')); console.log('manifest.json is valid JSON')"
 
