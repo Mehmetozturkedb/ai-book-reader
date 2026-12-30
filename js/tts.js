@@ -97,8 +97,6 @@
       if (!this.native) throw new Error("Yerel Android ses motoru kullanılamıyor.");
       this._activeToken++;
       const token = this._activeToken;
-      await this.native.stop().catch(() => {});
-      if (token !== this._activeToken) return;
       this.isPlaying = true;
       this.isPaused = false;
       this._nativeDone = () => {
@@ -134,9 +132,9 @@
       }
       if (batch.length) batches.push(batch);
       try {
-        for (const values of batches) {
+        for (let index = 0; index < batches.length; index++) {
           if (token !== this._activeToken) return;
-          await this.native.speakQueue({ paragraphs: values, rate: Number(this.rate) || 1.0, language: "tr-TR" });
+          await this.native.speakQueue({ paragraphs: batches[index], rate: Number(this.rate) || 1.0, language: "tr-TR", reset: index === 0 });
         }
         if (token === this._activeToken) await this.native.finishQueue();
       } catch (error) {
