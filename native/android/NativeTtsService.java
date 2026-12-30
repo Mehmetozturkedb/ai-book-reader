@@ -25,7 +25,7 @@ import java.util.Locale;
 
 public class NativeTtsService extends Service implements TextToSpeech.OnInitListener {
     public static final String ACTION_SPEAK = "com.mehmetozturk.aibookreader.SPEAK";
-    public static final String ACTION_QUEUE = "com.mehmetozturk.aibookreader.QUEUE";
+    public static final String ACTION_QUEUE = "com.mehmetozturk.aibookreader.QUEUE";\n    public static final String ACTION_QUEUE_COMPLETE = "com.mehmetozturk.aibookreader.QUEUE_COMPLETE";
     public static final String ACTION_PAUSE = "com.mehmetozturk.aibookreader.PAUSE";
     public static final String ACTION_RESUME = "com.mehmetozturk.aibookreader.RESUME";
     public static final String ACTION_STOP = "com.mehmetozturk.aibookreader.STOP";
@@ -36,7 +36,7 @@ public class NativeTtsService extends Service implements TextToSpeech.OnInitList
     private final ArrayDeque<String> queue = new ArrayDeque<>();
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final Runnable finishWhenQueueEmpty = () -> {
-        if (queue.isEmpty() && currentText.isEmpty()) finishPlayback();
+        if (queueComplete && queue.isEmpty() && currentText.isEmpty()) finishPlayback();
     };
 
     private TextToSpeech tts;
@@ -51,7 +51,7 @@ public class NativeTtsService extends Service implements TextToSpeech.OnInitList
     private int completedCount = 0;
     private boolean ready = false;
     private boolean paused = false;
-    private boolean stopAfterInit = false;
+    private boolean stopAfterInit = false;\n    private boolean queueComplete = false;
 
     @Override
     public void onCreate() {
@@ -111,7 +111,7 @@ public class NativeTtsService extends Service implements TextToSpeech.OnInitList
             handler.removeCallbacks(finishWhenQueueEmpty);
             startForegroundCompat();
             if (ready) speakFromOffset();
-        } else if (ACTION_QUEUE.equals(action)) {
+        } else if (ACTION_QUEUE.equals(action)) {\n            queueComplete = false;
             ArrayList<String> incoming = intent.getStringArrayListExtra("paragraphs");
             if (incoming != null) {
                 for (String paragraph : incoming) if (paragraph != null && !paragraph.trim().isEmpty()) queue.addLast(paragraph);
