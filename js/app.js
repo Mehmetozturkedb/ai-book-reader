@@ -1,11 +1,11 @@
 (function () {
   "use strict";
   const $ = (id) => document.getElementById(id);
-  const state = { book: null, flat: null, bookId: null, chapterIndex: 0, paragraphIndex: 0, isPlaying: false, completed: false, view: "player", sleepTimer: null, engine: null, wakeLock: null, nativeQueueActive: false };
+  const state = { book: null, flat: null, bookId: null, chapterIndex: 0, paragraphIndex: 0, isPlaying: false, completed: false, view: "player", sleepTimer: null, engine: null, wakeLock: null, nativeQueueActive: false, elapsedMs: 0, elapsedStartedAt: 0, elapsedTimer: null, sentenceOffset: 0 };
   const el = {
     status: $("statusText"), file: $("fileInput"), title: $("bookTitle"), meta: $("bookMeta"),
     initials: $("coverInitials"), play: $("playBtn"), seek: $("seekRange"), current: $("currentPosLabel"),
-    percent: $("percentLabel"), reader: $("readerContent"), chapter: $("chapterSelect"),
+    percent: $("percentLabel"), time: $("readingTimeLabel"), reader: $("readerContent"), chapter: $("chapterSelect"),
     voice: $("voiceSelect"), rate: $("rateSelect"), sleep: $("sleepSelect"),
     player: $("playerView"), readerView: $("readerView"), settings: $("settingsDrawer"), library: $("libraryPanel"), libraryList: $("libraryList")
   };
@@ -57,8 +57,43 @@
     if (state.engine) state.engine.stop();
     if (window.speechSynthesis) window.speechSynthesis.cancel();
     state.isPlaying = false;
+    pauseElapsedClock();
     releaseScreenWakeLock();
     updateButton();
+  }
+  function formatClock(seconds) {
+    const value = Math.max(0, Math.floor(seconds));
+    const hours = Math.floor(value / 3600);
+    const minutes = Math.floor((value % 3600) / 60);
+    const secs = value % 60;
+    return hours ? String(hours).padStart(2, "0") + ":" + String(minutes).padStart(2, "0") + ":" + String(secs).padStart(2, "0") : String(minutes).padStart(2, "0") + ":" + String(secs).padStart(2, "0");
+  }
+  function wordCount(value) { return (String(value || "").match(/\S+/g) || []).length; }
+  function updateReadingTime() {
+    if (!el.time) return;
+    const elapsed = state.elapsedMs + (state.isPlaying && state.elapsedStartedAt ? Date.now() - state.elapsedStartedAt : 0);
+    const all = flatParagraphs();
+    let remainingWords = 0;
+    if (state.book && all.length) {
+      const pos = Math.min(position(), all.length - 1);
+      const current = all[pos];
+      if (current) remainingWords += wordCount(current.text.slice(Math.max(0, state.sentenceOffset)));
+      for (let i = pos + 1; i < all.length; i++) remainingWords += wordCount(all[i].text);
+    }
+    const rate = Number(el.rate && el.rate.value) || 1;
+    const remainingSeconds = remainingWords / (150 * rate) * 60;
+    el.time.textContent = "Geçen " + formatClock(elapsed / 1000) + " · Kalan ~" + formatClock(remainingSeconds);
+  }
+  function startElapsedClock() {
+    if (!state.elapsedStartedAt) state.elapsedStartedAt = Date.now();
+    if (!state.elapsedTimer) state.elapsedTimer = setInterval(updateReadingTime, 1000);
+    updateReadingTime();
+  }
+  function pauseElapsedClock() {
+    if (state.elapsedStartedAt) state.elapsedMs += Date.now() - state.elapsedStartedAt;
+    state.elapsedStartedAt = 0;
+    if (state.elapsedTimer) { clearInterval(state.elapsedTimer); state.elapsedTimer = null; }
+    updateReadingTime();
   }
   function updateProgress() {
     const all = flatParagraphs(), total = all.length, pos = state.completed ? total : position();
@@ -66,15 +101,56 @@
     if (el.current) el.current.textContent = total ? pos + " / " + total + " paragraf" : "0 / 0";
     if (el.percent) el.percent.textContent = "%" + (total ? Math.round((pos / total) * 100) : 0);
   }
+  function sentenceParts(text) {
+    const parts = [];
+    const pattern = /[^.!?…]+[.!?…]+["'’”»)]*|[^.!?…]+$/g;
+    let match;
+    while ((match = pattern.exec(text)) !== null) {
+      if (match[0]) parts.push({ text: match[0], start: match.index, end: match.index + match[0].length });
+    }
+    if (!parts.length && text) parts.push({ text, start: 0, end: text.length });
+    return parts;
+  }
+  function updateSentenceHighlight(ci, pi, charOffset) {
+    if (!state.book || !state.book.chapters[ci]) return;
+    const chapterChanged = ci !== state.chapterIndex;
+    state.chapterIndex = ci;
+    state.paragraphIndex = pi;
+    state.sentenceOffset = Math.max(0, Number(charOffset) || 0);
+    if (el.chapter) el.chapter.value = String(ci);
+    if (chapterChanged) renderChapter();
+    const paragraph = el.reader && el.reader.querySelectorAll("p")[pi];
+    if (paragraph) {
+      paragraph.querySelectorAll(".active-sentence").forEach((node) => node.classList.remove("active-sentence"));
+      const spans = paragraph.querySelectorAll("[data-sentence-start]");
+      let selected = null;
+      spans.forEach((span) => {
+        const start = Number(span.dataset.sentenceStart);
+        const end = Number(span.dataset.sentenceEnd);
+        if (state.sentenceOffset >= start && state.sentenceOffset < end && !selected) selected = span;
+      });
+      if (!selected && spans.length) selected = spans[spans.length - 1];
+      if (selected) selected.classList.add("active-sentence");
+    }
+    updateProgress();
+    updateReadingTime();
+  }
   function renderChapter() {
     const chapter = currentChapter();
     if (!chapter || !el.reader) return;
     const fragment = document.createDocumentFragment();
     chapter.paragraphs.forEach((text, index) => {
       const p = document.createElement("p");
-      p.textContent = text;
+      sentenceParts(text).forEach((part) => {
+        const span = document.createElement("span");
+        span.textContent = part.text;
+        span.dataset.sentenceStart = String(part.start);
+        span.dataset.sentenceEnd = String(part.end);
+        if (index === state.paragraphIndex && state.sentenceOffset >= part.start && state.sentenceOffset < part.end) span.classList.add("active-sentence");
+        p.appendChild(span);
+      });
       if (index === state.paragraphIndex) p.classList.add("active-para");
-      p.addEventListener("click", () => { stop(); state.paragraphIndex = index; renderChapter(); updateProgress(); saveProgress(); });
+      p.addEventListener("click", () => { stop(); state.paragraphIndex = index; state.sentenceOffset = 0; renderChapter(); updateProgress(); updateReadingTime(); saveProgress(); });
       fragment.appendChild(p);
     });
     el.reader.replaceChildren(fragment);
@@ -100,10 +176,12 @@
     if (!state.book || !state.book.chapters[ci]) return;
     state.chapterIndex = ci;
     state.paragraphIndex = Math.max(0, Math.min(pi, state.book.chapters[ci].paragraphs.length - 1));
+    state.sentenceOffset = 0;
     state.completed = Boolean(completed);
     if (el.chapter) el.chapter.value = String(ci);
     renderChapter();
     updateProgress();
+    updateReadingTime();
     saveProgress();
   }
   function renderBook() {
@@ -126,7 +204,7 @@
     state.completed = false;
     state.engine.rate = Number(el.rate && el.rate.value) || 1;
     state.engine.voiceURI = el.voice ? el.voice.value : "";
-    state.isPlaying = true; requestScreenWakeLock(); updateButton(); renderChapter(); updateProgress();
+    state.isPlaying = true; startElapsedClock(); requestScreenWakeLock(); updateButton(); renderChapter(); updateProgress();
     if (state.engine.native && !state.nativeQueueActive) {
       const startPosition = position();
       const queueItems = [];
@@ -150,8 +228,10 @@
       };
       flatParagraphs().slice(startPosition).forEach((item) => {
         const value = String(item.text || "");
+        let chunkOffset = 0;
         splitUtf8(value, 32 * 1024).forEach((part) => {
-          queueItems.push({ ci: item.ci, pi: item.pi, text: part });
+          queueItems.push({ ci: item.ci, pi: item.pi, text: part, offset: chunkOffset });
+          chunkOffset += part.length;
         });
       });
       state.nativeQueueActive = true;
@@ -161,13 +241,18 @@
         if (!item) return;
         state.chapterIndex = item.ci;
         state.paragraphIndex = item.pi;
+        state.sentenceOffset = 0;
         if (el.chapter) el.chapter.value = String(item.ci);
-        renderChapter(); updateProgress(); saveProgress();
+        renderChapter(); updateProgress(); updateReadingTime(); saveProgress();
       }, () => {
         state.nativeQueueActive = false;
         state.isPlaying = false;
+        pauseElapsedClock();
         state.completed = true;
         releaseScreenWakeLock(); updateButton(); updateProgress(); saveProgress(); status("Kitap tamamlandı");
+      }, (completedCount, start, end) => {
+        const item = queueItems[Math.min(Number(completedCount) || 0, queueItems.length - 1)];
+        if (item) updateSentenceHighlight(item.ci, item.pi, item.offset + start);
       }).catch((error) => {
         state.nativeQueueActive = false;
         state.isPlaying = false;
@@ -179,11 +264,11 @@
       if (!state.isPlaying) return;
       const next = flatParagraphs()[position() + 1];
       if (next) {
-        state.chapterIndex = next.ci; state.paragraphIndex = next.pi;
+        state.chapterIndex = next.ci; state.paragraphIndex = next.pi; state.sentenceOffset = 0;
         if (el.chapter) el.chapter.value = String(next.ci);
-        renderChapter(); updateProgress(); saveProgress(); speakCurrent();
+        renderChapter(); updateProgress(); updateReadingTime(); saveProgress(); speakCurrent();
       } else {
-        state.isPlaying = false; state.completed = true; releaseScreenWakeLock(); updateButton(); updateProgress(); saveProgress(); status("Kitap tamamlandı");
+        state.isPlaying = false; pauseElapsedClock(); state.completed = true; releaseScreenWakeLock(); updateButton(); updateProgress(); saveProgress(); status("Kitap tamamlandı");
       }
     });
   }
@@ -193,13 +278,13 @@
     if (state.isPlaying) {
       if (state.engine) state.engine.pause();
       else if (synth && synth.speaking) synth.pause();
-      state.isPlaying = false; releaseScreenWakeLock(); updateButton(); status("Duraklatıldı"); return;
+      state.isPlaying = false; pauseElapsedClock(); releaseScreenWakeLock(); updateButton(); status("Duraklatıldı"); return;
     }
     if (state.engine && state.engine.isPaused) {
-      state.engine.resume(); state.isPlaying = true; requestScreenWakeLock(); updateButton(); status("Okunuyor"); return;
+      state.engine.resume(); state.isPlaying = true; startElapsedClock(); requestScreenWakeLock(); updateButton(); status("Okunuyor"); return;
     }
     if (synth && synth.paused && synth.speaking) {
-      synth.resume(); state.isPlaying = true; requestScreenWakeLock(); updateButton(); status("Okunuyor"); return;
+      synth.resume(); state.isPlaying = true; startElapsedClock(); requestScreenWakeLock(); updateButton(); status("Okunuyor"); return;
     }
     speakCurrent(); status("Okunuyor");
   }
@@ -348,7 +433,7 @@
         paragraphs: (chapter.paragraphs || []).filter((p) => typeof p === "string" && p.trim())
       })).filter((chapter) => chapter.paragraphs.length);
       if (!parsed.chapters.length) throw new Error("Dosyada okunabilir metin bulunamadı.");
-      state.book = parsed; state.flat = null; state.chapterIndex = 0; state.paragraphIndex = 0; state.completed = false;
+      state.book = parsed; state.flat = null; state.chapterIndex = 0; state.paragraphIndex = 0; state.sentenceOffset = 0; state.completed = false; state.elapsedMs = 0; state.elapsedStartedAt = 0; updateReadingTime();
       state.bookId = savedRecord ? savedRecord.id : makeBookId();
       renderBook(); showView("player");
       if (!savedRecord && window.BookLibrary) {
@@ -387,7 +472,7 @@
     if ($("nextBtn")) $("nextBtn").addEventListener("click", () => { if (state.book) { stop(); setPosition(Math.min(state.book.chapters.length - 1, state.chapterIndex + 1), 0); } });
     if ($("rewBtn")) $("rewBtn").addEventListener("click", () => moveParagraph(-1));
     if ($("fwdBtn")) $("fwdBtn").addEventListener("click", () => moveParagraph(1));
-    if (el.rate) el.rate.addEventListener("change", () => { if (state.engine) state.engine.rate = Number(el.rate.value) || 1; });
+    if (el.rate) el.rate.addEventListener("change", () => { if (state.engine) state.engine.rate = Number(el.rate.value) || 1; updateReadingTime(); });
     if (el.voice) el.voice.addEventListener("change", () => { if (state.engine) state.engine.voiceURI = el.voice.value; });
     if (el.sleep) el.sleep.addEventListener("change", () => setSleepTimer(Number(el.sleep.value)));
     if ($("pauseRange") && state.engine) {
@@ -406,9 +491,35 @@
   function init() {
     if (!window.TTSEngine || !window.BookParser) { status("Kitap veya ses modülü yüklenemedi", true); return; }
     state.engine = new window.TTSEngine();
-    state.engine.onError = (error) => { state.isPlaying = false; state.nativeQueueActive = false; releaseScreenWakeLock(); updateButton(); status(error && error.message ? error.message : "Seslendirme hatası", true); };
+    state.engine.onError = (error) => { state.isPlaying = false; pauseElapsedClock(); state.nativeQueueActive = false; releaseScreenWakeLock(); updateButton(); status(error && error.message ? error.message : "Seslendirme hatası", true); };
     state.engine.onStart = () => status("Okunuyor");
-    loadSettings(); bindEvents(); populateVoices(); refreshLibrary();
+    state.engine.onNativePause = () => {
+      if (!state.isPlaying) return;
+      state.isPlaying = false;
+      pauseElapsedClock();
+      releaseScreenWakeLock();
+      updateButton();
+      status("Bildirimden duraklatıldı");
+    };
+    state.engine.onNativeResume = () => {
+      if (state.isPlaying) return;
+      state.isPlaying = true;
+      startElapsedClock();
+      requestScreenWakeLock();
+      updateButton();
+      status("Okunuyor");
+    };
+    state.engine.onNativeStop = () => {
+      if (!state.isPlaying) return;
+      state.isPlaying = false;
+      state.nativeQueueActive = false;
+      pauseElapsedClock();
+      releaseScreenWakeLock();
+      updateButton();
+      status("Bildirimden durduruldu");
+    };
+    state.engine.onBoundary = (charIndex) => updateSentenceHighlight(state.chapterIndex, state.paragraphIndex, charIndex);
+    loadSettings(); bindEvents(); populateVoices(); refreshLibrary(); updateReadingTime();
     if (window.speechSynthesis) window.speechSynthesis.onvoiceschanged = populateVoices;
     document.addEventListener("visibilitychange", () => {
       if (document.visibilityState === "visible" && state.isPlaying) requestScreenWakeLock();
