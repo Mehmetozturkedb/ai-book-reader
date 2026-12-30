@@ -64,13 +64,13 @@ For an optional expressive engine, introduce an engine boundary rather than repl
 2. `AndroidSystemSpeechEngine`: adapter around the current Android `TextToSpeech` implementation; must retain existing behavior.
 3. `SedaOnnxSpeechEngine`: separate native implementation using ONNX Runtime Android Java API and the SEDA model files. It must not depend on Python, a server, or a WebView audio context.
 4. `SeslenOnnxSpeechEngine` (later comparison): separate optional implementation for the Ege/Serdar/Hasan and other multi-voice catalogue. Do not download its optional `denetim.onnx` unless on-device pronunciation self-check is explicitly implemented and needed.
-4. Keep all synthesis and playback inside the existing foreground `NativeTtsService`, so the notification controls, screen-off playback and media session remain authoritative.
-5. Use a bounded producer/consumer queue: synthesize the next short segment while the current PCM segment plays. Never synthesize an entire book into RAM.
-6. For SEDA, normalize text and split at sentence boundaries into pieces no longer than the model's documented 120-character limit. Preserve original paragraph/sentence offsets for the reader UI.
-7. Feed generated mono PCM to a native audio output path (e.g. `AudioTrack`) with correct buffering, sample rate, audio focus, pause/resume and stop semantics. Do not route the final audio through browser `speechSynthesis`.
-8. Start with sentence-level highlighting based on segment playback. Exact word-level timing requires a separately verified alignment source; do not pretend generated waveform duration alone provides word timestamps.
-9. Download model assets only after the user chooses the optional engine, show exact size and storage needs, verify checksums, keep the download resumable, and allow deletion. The system TTS fallback must work without model files or internet.
-10. Do not add model files to the APK or Git repository. Model license and attribution must be shown in an in-app credits screen before release.
+5. Keep all synthesis and playback inside the existing foreground `NativeTtsService`, so the notification controls, screen-off playback and media session remain authoritative.
+6. Use a bounded producer/consumer queue: synthesize the next short segment while the current PCM segment plays. Never synthesize an entire book into RAM.
+7. For SEDA, normalize text and split at sentence boundaries into pieces no longer than the model's documented 120-character limit. Preserve original paragraph/sentence offsets for the reader UI.
+8. Feed generated mono PCM to a native audio output path (e.g. `AudioTrack`) with correct buffering, sample rate, audio focus, pause/resume and stop semantics. Do not route the final audio through browser `speechSynthesis`.
+9. Start with sentence-level highlighting based on segment playback. Exact word-level timing requires a separately verified alignment source; do not pretend generated waveform duration alone provides word timestamps.
+10. Download model assets only after the user chooses the optional engine, show exact size and storage needs, verify checksums, keep the download resumable, and allow deletion. The system TTS fallback must work without model files or internet.
+11. Do not add model files to the APK or Git repository. Model license and attribution must be shown in an in-app credits screen before release.
 
 ## SEDA ONNX contract inspection (source-code review)
 
@@ -86,6 +86,20 @@ The upstream implementation was inspected at `src/sedalib/tts.py`. This confirms
 - Sentence splitting keeps pieces at or below 120 characters, groups short sentences where possible, and inserts a short pause after sentence-ending punctuation. We should preserve source offsets before normalization so the app can highlight the original book text.
 
 **Implementation implication:** The first proof-of-concept should be a native Android test harness that loads only the three ONNX sessions and a small local test corpus, synthesizes a few short sentences, and writes/plays PCM. It should not yet alter the production reader service. Compare Java tensor outputs against upstream Python reference WAVs on the same exact text, speaker, emotion and seed before attempting foreground-service integration.
+
+## Android runtime feasibility (official ONNX Runtime guidance)
+
+The Android integration path is supported by ONNX Runtime's official Java/Kotlin package; it is not limited to Python or desktop runtimes.
+
+- The official mobile guide identifies `onnxruntime-android` for Android Java/C/C++ and says CPU is available on all targets. Android additionally offers NNAPI and XNNPACK execution providers.
+- The compatibility page lists Android API 28 as tested and API 21+ as potentially compatible. The target Huawei Android 10 device is API 29, so the OS version is within the documented compatibility range; this does not establish performance for this particular model/device.
+- NNAPI requires Android 8.1 (API 27) or newer, so Android 10 meets the OS requirement. Actual acceleration depends on the model's operators and the device's available NNAPI drivers; unsupported nodes may fall back and can reduce performance.
+- Start the proof-of-concept with the CPU execution provider for the most predictable correctness comparison. Then measure XNNPACK, which is included in the Android package, and NNAPI as separate experiments. Do not assume NNAPI is faster.
+- SEDA's upstream Python implementation creates three independent ONNX sessions (BERT, acoustic encoder, decoder) and sets one intra-op thread plus one inter-op thread. The Android port must reproduce this bounded-thread baseline and compare outputs against the upstream reference before audio quality/performance tuning.
+- The model's 194 MB disk footprint is not its peak RAM requirement. Loading three sessions, tokenizer data, intermediate tensors and audio buffers can consume substantially more memory. Measure actual peak memory on the phone; do not infer it from download size or the upstream Python process.
+- The current app's Android plugin installation script generates the Android project and copies native Java sources. Any ONNX dependency for the first experiment must live in a separate experimental build/branch, not in the production install script or stable reader APK until the model is proven.
+
+**POC order:** (1) verify ONNX Runtime Android can load each SEDA model file on API 29; (2) verify tokenizer/normalizer parity using a small fixed Turkish corpus; (3) compare BERT/encoder/decoder tensors or final waveform against upstream Python outputs; (4) synthesize one short sentence to PCM; (5) measure cold/warm initialization, peak RAM, real-time factor, CPU and thermal behavior. Only after these gates pass should we integrate the engine boundary with the foreground playback service.
 
 ## Required Huawei P20 Pro / Android 10 test gate
 
@@ -118,3 +132,5 @@ Proceed with a small SEDA Android proof-of-concept first, but only after inspect
 - Hasan sample: https://huggingface.co/seslen-tr/seslen-tts/resolve/main/ornekler/hasan.wav
 - ONNX Runtime Android mobile guidance: https://onnxruntime.ai/docs/tutorials/mobile/
 - ONNX Runtime Android NNAPI guidance: https://onnxruntime.ai/docs/execution-providers/NNAPI-ExecutionProvider.html
+- ONNX Runtime Android XNNPACK guidance: https://onnxruntime.ai/docs/execution-providers/Xnnpack-ExecutionProvider.html
+- ONNX Runtime Android compatibility: https://onnxruntime.ai/docs/reference/compatibility
