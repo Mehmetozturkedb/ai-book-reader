@@ -225,6 +225,7 @@
       }
       books.forEach((book) => {
         const item = document.createElement("div"); item.className = "library-item";
+        item.dataset.bookId = book.id;
         const info = document.createElement("div"); info.className = "library-item-info";
         const title = document.createElement("strong"); title.textContent = book.title || book.fileName || "Adsız kitap";
         const meta = document.createElement("span");

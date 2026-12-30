@@ -1,0 +1,123 @@
+(function () {
+  "use strict";
+  const list = document.getElementById("libraryList");
+  if (!list) return;
+  const GENRES_KEY = "aiBookReaderGenres";
+  const BOOK_GENRES_KEY = "aiBookReaderBookGenres";
+  const SETTINGS_KEY = "aiBookReaderShelfSettings";
+  const defaults = ["Dram", "Gerilim", "Biyografi", "Distopya", "Fantastik", "Bilim kurgu", "Tarih", "Şiir"];
+  let rendering = false;
+  const $ = (id) => document.getElementById(id);
+  function read(key, fallback) {
+    try { const value = JSON.parse(localStorage.getItem(key) || "null"); return value == null ? fallback : value; }
+    catch (_) { return fallback; }
+  }
+  function write(key, value) {
+    try { localStorage.setItem(key, JSON.stringify(value)); } catch (_) { /* Storage may be unavailable. */ }
+  }
+  function genres() {
+    const stored = read(GENRES_KEY, defaults);
+    return Array.isArray(stored) ? stored.filter((v) => typeof v === "string" && v.trim()).slice(0, 40) : defaults.slice();
+  }
+  function bookGenres() { return read(BOOK_GENRES_KEY, {}); }
+  function settings() { return read(SETTINGS_KEY, { shelves: 5, perShelf: 4 }); }
+  function fillGenreFilter() {
+    const filter = $("bookshelfGenreFilter");
+    if (!filter) return;
+    const selected = filter.value || "all";
+    filter.replaceChildren();
+    [["all", "Tüm kitaplar"], ["read", "Okuduklarım"]].concat(genres().map((g) => [g, g])).forEach(([value, label]) => {
+      const option = document.createElement("option"); option.value = value; option.textContent = label; filter.appendChild(option);
+    });
+    filter.value = Array.from(filter.options).some((o) => o.value === selected) ? selected : "all";
+  }
+  function coverInitials(title) {
+    const words = String(title || "AI").trim().split(/\\s+/).filter(Boolean);
+    return (words.length > 1 ? words[0][0] + words[1][0] : words[0].slice(0, 2)).toLocaleUpperCase("tr-TR");
+  }
+  function applyGenresToCards(cards) {
+    const mapping = bookGenres(), options = genres();
+    cards.forEach((card) => {
+      if (card.querySelector(".book-card-genre")) return;
+      const info = card.querySelector(".library-item-info");
+      const title = info && info.querySelector("strong");
+      const cover = document.createElement("div"); cover.className = "book-card-cover";
+      cover.textContent = coverInitials(title ? title.textContent : "");
+      const hash = Array.from(String(title ? title.textContent : "book")).reduce((n, ch) => (n * 31 + ch.charCodeAt(0)) >>> 0, 7);
+      cover.style.setProperty("--book-cover-a", "hsl(" + (hash % 360) + " 35% 42%)");
+      cover.style.setProperty("--book-cover-b", "hsl(" + ((hash + 47) % 360) + " 28% 22%)");
+      card.prepend(cover);
+      const select = document.createElement("select"); select.className = "book-card-genre"; select.setAttribute("aria-label", "Kitap türü");
+      const empty = document.createElement("option"); empty.value = ""; empty.textContent = "Tür seç"; select.appendChild(empty);
+      options.forEach((genre) => { const option = document.createElement("option"); option.value = genre; option.textContent = genre; select.appendChild(option); });
+      select.value = mapping[card.dataset.bookId] || "";
+      select.addEventListener("change", () => {
+        const next = bookGenres();
+        if (select.value) next[card.dataset.bookId] = select.value; else delete next[card.dataset.bookId];
+        write(BOOK_GENRES_KEY, next);
+        render();
+      });
+      const actions = card.querySelector(".library-item-actions");
+      if (actions) card.insertBefore(select, actions); else card.appendChild(select);
+      card.classList.add("book-card");
+    });
+  }
+  function render() {
+    if (rendering) return;
+    const cards = Array.from(list.querySelectorAll(":scope > .library-item"));
+    if (!cards.length) return;
+    rendering = true;
+    try {
+      applyGenresToCards(cards);
+      const mapping = bookGenres(), filter = $("bookshelfGenreFilter");
+      const selected = filter ? filter.value : "all";
+      const visible = cards.filter((card) => selected === "all" || mapping[card.dataset.bookId] === selected);
+      const controls = settings();
+      const perShelf = Math.max(1, Math.min(12, Number($("booksPerShelf") && $("booksPerShelf").value) || controls.perShelf || 4));
+      const requestedShelves = Math.max(1, Math.min(20, Number($("bookshelfCount") && $("bookshelfCount").value) || controls.shelves || 5));
+      const shelfCount = Math.max(requestedShelves, Math.ceil(visible.length / perShelf));
+      const fragment = document.createDocumentFragment();
+      for (let shelfIndex = 0; shelfIndex < shelfCount; shelfIndex++) {
+        const shelf = document.createElement("section"); shelf.className = "bookshelf-shelf";
+        const heading = document.createElement("div"); heading.className = "bookshelf-shelf-title";
+        heading.textContent = "Raf " + (shelfIndex + 1); shelf.appendChild(heading);
+        visible.slice(shelfIndex * perShelf, (shelfIndex + 1) * perShelf).forEach((card) => shelf.appendChild(card));
+        fragment.appendChild(shelf);
+      }
+      list.classList.add("bookshelf-layout");
+      list.replaceChildren(fragment);
+    } finally { rendering = false; }
+  }
+  function addGenre() {
+    const input = $("newGenreInput");
+    const value = input && input.value.trim();
+    if (!value) return;
+    const next = genres();
+    if (next.some((g) => g.toLocaleLowerCase("tr-TR") === value.toLocaleLowerCase("tr-TR"))) { input.value = ""; return; }
+    if (next.length >= 40) { input.value = ""; return; }
+    next.push(value); write(GENRES_KEY, next); input.value = ""; fillGenreFilter(); render();
+  }
+  function init() {
+    const cfg = settings();
+    if ($("bookshelfCount")) $("bookshelfCount").value = String(cfg.shelves || 5);
+    if ($("booksPerShelf")) $("booksPerShelf").value = String(cfg.perShelf || 4);
+    fillGenreFilter();
+    if ($("addGenreBtn")) $("addGenreBtn").addEventListener("click", addGenre);
+    if ($("newGenreInput")) $("newGenreInput").addEventListener("keydown", (event) => { if (event.key === "Enter") addGenre(); });
+    if ($("bookshelfGenreFilter")) $("bookshelfGenreFilter").addEventListener("change", render);
+    ["bookshelfCount", "booksPerShelf"].forEach((id) => {
+      const input = $(id);
+      if (input) input.addEventListener("change", () => {
+        const next = settings(); next[id === "bookshelfCount" ? "shelves" : "perShelf"] = Number(input.value) || (id === "bookshelfCount" ? 5 : 4);
+        write(SETTINGS_KEY, next); render();
+      });
+    });
+    const observer = new MutationObserver(() => {
+      if (!rendering && list.querySelector(":scope > .library-item")) render();
+    });
+    observer.observe(list, { childList: true });
+    render();
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
+  else init();
+})();

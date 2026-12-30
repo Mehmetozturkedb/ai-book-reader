@@ -31,6 +31,18 @@
     <section id="libraryPanel" class="library-panel" hidden aria-label="Cihazımdaki kitaplar">
       <div class="library-heading"><h2>Kitaplığım</h2><button id="closeLibraryBtn" class="btn btn-ghost" type="button">Kapat</button></div>
       <p class="library-note">Kitaplar yalnızca bu cihazın tarayıcısında saklanır.</p>
+      <div class="bookshelf-toolbar" aria-label="Kitaplık görünüm ayarları">
+        <label>Tür
+          <select id="bookshelfGenreFilter"><option value="all">Tüm kitaplar</option></select>
+        </label>
+        <label>Raf sayısı <input id="bookshelfCount" type="number" min="1" max="20" value="5" /></label>
+        <label>Raf başına kitap <input id="booksPerShelf" type="number" min="1" max="12" value="4" /></label>
+        <div class="bookshelf-add-genre">
+          <input id="newGenreInput" type="text" maxlength="24" placeholder="Yeni tür ekle" aria-label="Yeni kitap türü" />
+          <button id="addGenreBtn" class="btn" type="button">Tür ekle</button>
+        </div>
+      </div>
+      <p class="bookshelf-hint">Kitapları türlerine ayırabilir, raf düzenini değiştirebilirsiniz. Varsayılan görünüm 5 raf × 4 kitaptır.</p>
       <div id="libraryList" class="library-list"><p class="placeholder">Kayıtlı kitaplar yükleniyor…</p></div>
     </section>
 
@@ -159,5 +171,6 @@
   <script src="js/tts.js"></script>
   <script src="js/library.js"></script>
   <script src="js/app.js"></script>
+  <script src="js/bookshelf-ui.js"></script>
 </body>
 </html>
