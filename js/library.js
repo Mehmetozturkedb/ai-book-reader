@@ -34,11 +34,24 @@
       const tx = db.transaction(STORE, mode);
       const store = tx.objectStore(STORE);
       let req;
+      let result;
+      let settled = false;
+      const fail = (error) => {
+        if (settled) return;
+        settled = true;
+        reject(error || new Error("Kitaplık işlemi başarısız."));
+      };
       try { req = action(store); }
-      catch (error) { reject(error); return; }
-      req.onsuccess = () => resolve(req.result);
-      req.onerror = () => reject(req.error || new Error("Kitaplık işlemi başarısız."));
-      tx.onabort = () => reject(tx.error || new Error("Kitaplık işlemi iptal edildi."));
+      catch (error) { fail(error); return; }
+      req.onsuccess = () => { result = req.result; };
+      req.onerror = () => fail(req.error);
+      tx.oncomplete = () => {
+        if (settled) return;
+        settled = true;
+        resolve(result);
+      };
+      tx.onerror = () => fail(tx.error);
+      tx.onabort = () => fail(tx.error || new Error("Kitaplık işlemi iptal edildi."));
     });
   }
 
