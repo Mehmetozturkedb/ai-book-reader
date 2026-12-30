@@ -63,6 +63,52 @@ jobs:
             exit 1
           fi
 
+      - name: Run one minimal Gemini generation request
+        shell: bash
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          set -euo pipefail
+          set +x
+          http_code="$(curl --silent --show-error \
+            --connect-timeout 20 \
+            --max-time 60 \
+            --output gemini-interaction.json \
+            --write-out '%{http_code}' \
+            --request POST \
+            --url "https://generativelanguage.googleapis.com/v1beta/interactions" \
+            --header "Content-Type: application/json" \
+            --header "x-goog-api-key: ${GEMINI_API_KEY}" \
+            --data '{"model":"gemini-3.8-flash","input":"Reply with exactly: GEMINI_CONNECTION_OK","store":false}')"
+          echo "Gemini Interactions API HTTP status: ${http_code}"
+          node -e '
+            const fs = require("node:fs");
+            let data = {};
+            try { data = JSON.parse(fs.readFileSync("gemini-interaction.json", "utf8")); } catch {}
+            if (process.env.HTTP_CODE !== "200") {
+              const e = data.error || {};
+              console.error("Gemini generation request did not succeed.");
+              console.error("Provider error code:", e.code ?? "not provided");
+              console.error("Provider error status:", e.status ?? "not provided");
+              console.error("Provider message:", e.message ?? "not provided");
+              process.exit(1);
+            }
+            const output = (data.steps || [])
+              .filter(step => step.type === "model_output")
+              .flatMap(step => step.content || [])
+              .filter(part => part.type === "text")
+              .map(part => part.text || "")
+              .join("")
+              .trim();
+            if (data.status !== "completed" || !output) {
+              console.error("HTTP 200 received, but no completed text output was returned.");
+              console.error("Interaction status:", data.status ?? "not provided");
+              process.exit(1);
+            }
+            console.log("Gemini generation succeeded.");
+            console.log("Model response:", output);
+          ' HTTP_CODE="${http_code}"
+
       - name: Confirm Gemini model catalog response
         shell: bash
         run: |
