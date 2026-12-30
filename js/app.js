@@ -1,7 +1,7 @@
 (function () {
   "use strict";
   const $ = (id) => document.getElementById(id);
-  const state = { book: null, flat: null, bookId: null, chapterIndex: 0, paragraphIndex: 0, isPlaying: false, completed: false, view: "player", sleepTimer: null, engine: null, wakeLock: null };
+  const state = { book: null, flat: null, bookId: null, chapterIndex: 0, paragraphIndex: 0, isPlaying: false, completed: false, view: "player", sleepTimer: null, engine: null, wakeLock: null, nativeQueueActive: false };
   const el = {
     status: $("statusText"), file: $("fileInput"), title: $("bookTitle"), meta: $("bookMeta"),
     initials: $("coverInitials"), play: $("playBtn"), seek: $("seekRange"), current: $("currentPosLabel"),
@@ -53,6 +53,7 @@
     if (lock && !lock.released) lock.release().catch(() => {});
   }
   function stop() {
+    state.nativeQueueActive = false;
     if (state.engine) state.engine.stop();
     if (window.speechSynthesis) window.speechSynthesis.cancel();
     state.isPlaying = false;
@@ -126,6 +127,36 @@
     state.engine.rate = Number(el.rate && el.rate.value) || 1;
     state.engine.voiceURI = el.voice ? el.voice.value : "";
     state.isPlaying = true; requestScreenWakeLock(); updateButton(); renderChapter(); updateProgress();
+    if (state.engine.native && !state.nativeQueueActive) {
+      const startPosition = position();
+      const queueItems = [];
+      flatParagraphs().slice(startPosition).forEach((item) => {
+        const value = String(item.text || "");
+        for (let offset = 0; offset < value.length; offset += 70000) {
+          queueItems.push({ ci: item.ci, pi: item.pi, text: value.slice(offset, offset + 70000) });
+        }
+      });
+      state.nativeQueueActive = true;
+      state.engine.speakQueue(queueItems.map((item) => item.text), (completedCount) => {
+        if (!state.isPlaying || completedCount < 1) return;
+        const item = queueItems[Math.min(completedCount - 1, queueItems.length - 1)];
+        if (!item) return;
+        state.chapterIndex = item.ci;
+        state.paragraphIndex = item.pi;
+        if (el.chapter) el.chapter.value = String(item.ci);
+        renderChapter(); updateProgress(); saveProgress();
+      }, () => {
+        state.nativeQueueActive = false;
+        state.isPlaying = false;
+        state.completed = true;
+        releaseScreenWakeLock(); updateButton(); updateProgress(); saveProgress(); status("Kitap tamamlandı");
+      }).catch((error) => {
+        state.nativeQueueActive = false;
+        state.isPlaying = false;
+        releaseScreenWakeLock(); updateButton(); status(error.message || "Yerel sesli okuma başlatılamadı", true);
+      });
+      return;
+    }
     state.engine.speakParagraph(text, () => {
       if (!state.isPlaying) return;
       const next = flatParagraphs()[position() + 1];
