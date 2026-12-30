@@ -1,13 +1,13 @@
 (function () {
   "use strict";
   const $ = (id) => document.getElementById(id);
-  const state = { book: null, flat: null, chapterIndex: 0, paragraphIndex: 0, isPlaying: false, completed: false, view: "player", sleepTimer: null, engine: null };
+  const state = { book: null, flat: null, bookId: null, chapterIndex: 0, paragraphIndex: 0, isPlaying: false, completed: false, view: "player", sleepTimer: null, engine: null };
   const el = {
     status: $("statusText"), file: $("fileInput"), title: $("bookTitle"), meta: $("bookMeta"),
     initials: $("coverInitials"), play: $("playBtn"), seek: $("seekRange"), current: $("currentPosLabel"),
     percent: $("percentLabel"), reader: $("readerContent"), chapter: $("chapterSelect"),
     voice: $("voiceSelect"), rate: $("rateSelect"), sleep: $("sleepSelect"),
-    player: $("playerView"), readerView: $("readerView"), settings: $("settingsDrawer")
+    player: $("playerView"), readerView: $("readerView"), settings: $("settingsDrawer"), library: $("libraryPanel"), libraryList: $("libraryList")
   };
   function status(message, error) {
     if (!el.status) return;
@@ -66,6 +66,10 @@
     });
     el.chapter.value = String(state.chapterIndex);
   }
+  function saveProgress() {
+    if (!state.bookId || !window.BookLibrary) return;
+    window.BookLibrary.updateProgress(state.bookId, state.chapterIndex, state.paragraphIndex).catch((error) => { console.warn(error); status("Okuma konumu kaydedilemedi", true); });
+  }
   function setPosition(ci, pi) {
     if (!state.book || !state.book.chapters[ci]) return;
     state.chapterIndex = ci;
@@ -74,6 +78,7 @@
     if (el.chapter) el.chapter.value = String(ci);
     renderChapter();
     updateProgress();
+    saveProgress();
   }
   function renderBook() {
     if (!state.book) return;
@@ -102,9 +107,9 @@
       if (next) {
         state.chapterIndex = next.ci; state.paragraphIndex = next.pi;
         if (el.chapter) el.chapter.value = String(next.ci);
-        renderChapter(); updateProgress(); speakCurrent();
+        renderChapter(); updateProgress(); saveProgress(); speakCurrent();
       } else {
-        state.isPlaying = false; state.completed = true; updateButton(); updateProgress(); status("Kitap tamamlandı");
+        state.isPlaying = false; state.completed = true; updateButton(); updateProgress(); saveProgress(); status("Kitap tamamlandı");
       }
     });
   }
@@ -203,7 +208,58 @@
       status("Uyku zamanlayıcısı: " + minutes + " dakika");
     }
   }
-  async function openBook(file) {
+  function makeBookId() {
+    return window.crypto && typeof window.crypto.randomUUID === "function"
+      ? window.crypto.randomUUID()
+      : "book-" + Date.now() + "-" + Math.random().toString(36).slice(2);
+  }
+  async function refreshLibrary() {
+    if (!el.libraryList || !window.BookLibrary) return;
+    try {
+      const books = await window.BookLibrary.list();
+      el.libraryList.replaceChildren();
+      if (!books.length) {
+        const empty = document.createElement("p"); empty.className = "placeholder";
+        empty.textContent = "Henüz kayıtlı kitap yok. Dosya Aç ile bir kitap ekleyebilirsiniz.";
+        el.libraryList.appendChild(empty); return;
+      }
+      books.forEach((book) => {
+        const item = document.createElement("div"); item.className = "library-item";
+        const info = document.createElement("div"); info.className = "library-item-info";
+        const title = document.createElement("strong"); title.textContent = book.title || book.fileName || "Adsız kitap";
+        const meta = document.createElement("span");
+        meta.textContent = (book.fileName || "Dosya") + " · " + new Date(book.updatedAt || Date.now()).toLocaleDateString("tr-TR");
+        info.append(title, meta);
+        const actions = document.createElement("div"); actions.className = "library-item-actions";
+        const open = document.createElement("button"); open.type = "button"; open.className = "btn"; open.textContent = "Aç";
+        open.addEventListener("click", async () => {
+          try {
+            const record = await window.BookLibrary.get(book.id);
+            if (!record || !record.blob) throw new Error("Kitap dosyası cihazda bulunamadı.");
+            const file = new File([record.blob], record.fileName, { type: record.mimeType || record.blob.type || "" });
+            await openBook(file, record);
+            if (state.bookId === record.id) { setPosition(record.chapterIndex || 0, record.paragraphIndex || 0); status("Kaldığınız yerden açıldı"); }
+            if (el.library) el.library.hidden = true;
+          } catch (error) { status(error.message || "Kitap açılamadı", true); }
+        });
+        const remove = document.createElement("button"); remove.type = "button"; remove.className = "btn btn-ghost"; remove.textContent = "Sil";
+        remove.addEventListener("click", async () => {
+          if (!window.confirm((book.title || book.fileName) + " kitabı bu cihazdan silinsin mi?")) return;
+          try {
+            await window.BookLibrary.remove(book.id);
+            if (state.bookId === book.id) state.bookId = null;
+            await refreshLibrary(); status("Kitap cihazdan silindi");
+          } catch (error) { status(error.message || "Kitap silinemedi", true); }
+        });
+        actions.append(open, remove); item.append(info, actions); el.libraryList.appendChild(item);
+      });
+    } catch (error) {
+      console.error(error);
+      el.libraryList.textContent = "Cihaz kitaplığı açılamadı: " + (error.message || "Bilinmeyen hata");
+      status("Cihaz kitaplığı kullanılamıyor", true);
+    }
+  }
+  async function openBook(file, savedRecord) {
     if (!file || !window.BookParser) return;
     stop(); status(file.name + " yükleniyor…");
     try {
@@ -215,7 +271,22 @@
       })).filter((chapter) => chapter.paragraphs.length);
       if (!parsed.chapters.length) throw new Error("Dosyada okunabilir metin bulunamadı.");
       state.book = parsed; state.flat = null; state.chapterIndex = 0; state.paragraphIndex = 0; state.completed = false;
+      state.bookId = savedRecord ? savedRecord.id : makeBookId();
       renderBook(); showView("player");
+      if (!savedRecord && window.BookLibrary) {
+        try {
+          await window.BookLibrary.save({
+            id: state.bookId, title: parsed.title || file.name, fileName: file.name,
+            mimeType: file.type || "", blob: file, chapterIndex: 0, paragraphIndex: 0,
+            updatedAt: Date.now()
+          });
+          status("Kitap açıldı ve bu cihaza kaydedildi");
+          await refreshLibrary();
+        } catch (storageError) {
+          console.error(storageError);
+          status("Kitap açıldı ancak cihaz kitaplığına kaydedilemedi: " + (storageError.message || "Depolama hatası"), true);
+        }
+      }
     } catch (error) {
       console.error(error); status(error && error.message ? error.message : "Dosya açılamadı", true);
     } finally { if (el.file) el.file.value = ""; }
@@ -231,6 +302,8 @@
     if (el.chapter) el.chapter.addEventListener("change", () => { stop(); setPosition(Number(el.chapter.value), 0); });
     if ($("toggleViewBtn")) $("toggleViewBtn").addEventListener("click", () => showView(state.view === "player" ? "reader" : "player"));
     if ($("toggleSettingsBtn")) $("toggleSettingsBtn").addEventListener("click", () => openSettings(true));
+    if ($("toggleLibraryBtn")) $("toggleLibraryBtn").addEventListener("click", async () => { if (el.library) el.library.hidden = false; await refreshLibrary(); });
+    if ($("closeLibraryBtn")) $("closeLibraryBtn").addEventListener("click", () => { if (el.library) el.library.hidden = true; });
     if ($("closeSettingsBtn")) $("closeSettingsBtn").addEventListener("click", () => openSettings(false));
     if ($("prevBtn")) $("prevBtn").addEventListener("click", () => { if (state.book) { stop(); setPosition(Math.max(0, state.chapterIndex - 1), 0); } });
     if ($("nextBtn")) $("nextBtn").addEventListener("click", () => { if (state.book) { stop(); setPosition(Math.min(state.book.chapters.length - 1, state.chapterIndex + 1), 0); } });
@@ -257,7 +330,7 @@
     state.engine = new window.TTSEngine();
     state.engine.onError = (error) => { state.isPlaying = false; updateButton(); status(error && error.message ? error.message : "Seslendirme hatası", true); };
     state.engine.onStart = () => status("Okunuyor");
-    loadSettings(); bindEvents(); populateVoices();
+    loadSettings(); bindEvents(); populateVoices(); refreshLibrary();
     if (window.speechSynthesis) window.speechSynthesis.onvoiceschanged = populateVoices;
     status("Hazır · PDF, EPUB veya TXT açabilirsiniz");
   }
