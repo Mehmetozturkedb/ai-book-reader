@@ -36,9 +36,7 @@ public class NativeTtsService extends Service implements TextToSpeech.OnInitList
 
     private final ArrayDeque<String> queue = new ArrayDeque<>();
     private final Handler handler = new Handler(Looper.getMainLooper());
-    private final Runnable finishWhenQueueEmpty = () -> {
-        if (queueComplete && queue.isEmpty() && currentText.isEmpty()) finishPlayback();
-    };
+    private final Runnable finishWhenQueueEmpty = this::finishIfQueueEmpty;
 
     private TextToSpeech tts;
     private MediaSessionCompat mediaSession;
@@ -157,6 +155,10 @@ public class NativeTtsService extends Service implements TextToSpeech.OnInitList
         }
     }
 
+    private void finishIfQueueEmpty() {
+        if (queueComplete && queue.isEmpty() && currentText.isEmpty()) finishPlayback();
+    }
+
     private void beginNext() {
         if (!ready || paused || !currentText.isEmpty()) return;
         if (!queue.isEmpty()) {
@@ -251,7 +253,7 @@ public class NativeTtsService extends Service implements TextToSpeech.OnInitList
 
     private void updatePlaybackState(boolean playing) {
         if (mediaSession == null) return;
-        long state = playing ? PlaybackStateCompat.STATE_PLAYING : PlaybackStateCompat.STATE_PAUSED;
+        int state = playing ? PlaybackStateCompat.STATE_PLAYING : PlaybackStateCompat.STATE_PAUSED;
         long actions = PlaybackStateCompat.ACTION_PLAY | PlaybackStateCompat.ACTION_PAUSE | PlaybackStateCompat.ACTION_STOP;
         mediaSession.setPlaybackState(new PlaybackStateCompat.Builder().setActions(actions).setState(state, PlaybackStateCompat.PLAYBACK_POSITION_UNKNOWN, 1f).build());
     }
