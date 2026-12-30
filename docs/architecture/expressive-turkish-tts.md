@@ -43,10 +43,11 @@ The install package must stay small. Voice weights are optional assets and must 
 - Model: https://huggingface.co/seslen-tr/seslen-tts
 - Code license MIT; model weights and voices CC BY-SA 4.0. Attribution and share-alike requirements must be honored if weights/derivatives are redistributed.
 - 16 designed Turkish voices, nine emotion modes, Turkish lexical stress, question intonation, optional sentence-level automatic emotion and paragraph prosody.
-- Current Hugging Face model tree totals about 686 MB: `metin.onnx` ~78 MB, `ses.onnx` ~247 MB, and optional `denetim.onnx` ~356 MB plus small metadata/style files. The optional pronunciation self-check model is a separate large download.
-- The package README's headline ~330 MB figure does not include all currently listed model files; do not use that headline as the app's download estimate.
+- Relevant male voices: **Ege** (young male, deep and warm), **Serdar** (mature male, authoritative but friendly), and **Hasan** (elderly, wise-grandfather character). Ege is the closest published voice description to the user's preferred deep/warm male character; this is a candidate, not a confirmed match to ElevenLabs Fatih/Brian.
+- Required inference assets are approximately 325 MB: `metin.onnx` ~78 MB, `ses.onnx` ~247 MB, `stiller.npz` ~184 KB, plus small JSON/config files. `denetim.onnx` (~356 MB) is an optional pronunciation self-check model and must not be included in the normal voice pack. The full repository is ~686 MB only when that optional model is counted.
+- The repository also provides pre-generated voice samples in `ornekler/*.wav`; the Ege, Serdar and Hasan clips are each roughly 245–313 KB. These can power small online sample previews before any model download, subject to retaining the model's AI disclosure and license notices.
 - Published CPU performance is measured on a laptop, not this Android phone. The package targets Python on Windows/Linux/macOS, not Android.
-- Strong expressive feature set, but larger footprint and more moving parts make it the second candidate for device testing.
+- Strong multi-voice expressive candidate; larger than SEDA but offers the male voice range and sample clips needed for the Voice Library. Keep it as the main multi-voice comparison candidate.
 
 ### Not selected as the initial path
 
@@ -62,6 +63,7 @@ For an optional expressive engine, introduce an engine boundary rather than repl
 1. `SpeechEngine` contract: initialize, synthesize next text segment, pause, resume, stop, release, report readiness/errors.
 2. `AndroidSystemSpeechEngine`: adapter around the current Android `TextToSpeech` implementation; must retain existing behavior.
 3. `SedaOnnxSpeechEngine`: separate native implementation using ONNX Runtime Android Java API and the SEDA model files. It must not depend on Python, a server, or a WebView audio context.
+4. `SeslenOnnxSpeechEngine` (later comparison): separate optional implementation for the Ege/Serdar/Hasan and other multi-voice catalogue. Do not download its optional `denetim.onnx` unless on-device pronunciation self-check is explicitly implemented and needed.
 4. Keep all synthesis and playback inside the existing foreground `NativeTtsService`, so the notification controls, screen-off playback and media session remain authoritative.
 5. Use a bounded producer/consumer queue: synthesize the next short segment while the current PCM segment plays. Never synthesize an entire book into RAM.
 6. For SEDA, normalize text and split at sentence boundaries into pieces no longer than the model's documented 120-character limit. Preserve original paragraph/sentence offsets for the reader UI.
@@ -102,13 +104,17 @@ No engine becomes the default until it passes on the physical target device.
 
 ## Decision
 
-Proceed with a small SEDA Android proof-of-concept first, but only after inspecting the exact ONNX input/output tensor contract and tokenizer/normalizer implementation. Do not yet add ONNX Runtime or download model weights in the main application. If SEDA cannot meet voice quality or performance on the Huawei, test SESLEN's smaller inference configuration only if a valid configuration exists; otherwise retain system TTS and investigate a lighter expressive model.
+Proceed with a small SEDA Android proof-of-concept first, but only after inspecting the exact ONNX input/output tensor contract and tokenizer/normalizer implementation. In parallel, use SESLEN's small pre-generated Ege, Serdar and Hasan clips as candidate online previews; no model download is needed to listen to these samples. The normal SESLEN offline pack estimate is about 325 MB, excluding its optional 356 MB pronunciation self-check model. Do not yet add ONNX Runtime or download model weights in the main application. Compare SEDA's expressive female voice with SESLEN's male/female catalogue and measure both on Huawei before selecting production packs.
 
 ## Research references
 
 - SEDA model card: https://huggingface.co/atasoglu/seda-tts-v0.1
 - SEDA implementation: https://github.com/atasoglu/seda
 - SESLEN implementation: https://github.com/seslen-tr/seslen-tts
-- SESLEN model files: https://huggingface.co/seslen-tr/seslen-tts/tree/main
+- SESLEN model files and voice catalogue: https://huggingface.co/seslen-tr/seslen-tts/tree/main
+- SESLEN online voice sample directory: https://huggingface.co/seslen-tr/seslen-tts/tree/main/ornekler
+- Ege sample: https://huggingface.co/seslen-tr/seslen-tts/resolve/main/ornekler/ege.wav
+- Serdar sample: https://huggingface.co/seslen-tr/seslen-tts/resolve/main/ornekler/serdar.wav
+- Hasan sample: https://huggingface.co/seslen-tr/seslen-tts/resolve/main/ornekler/hasan.wav
 - ONNX Runtime Android mobile guidance: https://onnxruntime.ai/docs/tutorials/mobile/
 - ONNX Runtime Android NNAPI guidance: https://onnxruntime.ai/docs/execution-providers/NNAPI-ExecutionProvider.html
