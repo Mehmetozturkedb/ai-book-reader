@@ -25,3 +25,15 @@ test("theme changes and saved preferences support every theme", () => {
   assert.ok(app.includes(removalList), "applySettings removes all previous theme classes");
   assert.ok(app.includes(removalList), "loadSettings removes all previous theme classes");
 });
+
+test("button display preference offers icon, text and combined modes", () => {
+  assert.match(html, /id="buttonDisplaySelect"/);
+  for (const mode of ["both", "icon", "text"]) assert.match(html, new RegExp('value="' + mode + '"'));
+});
+
+test("button display setting persists and updates accessible labels", () => {
+  assert.match(app, /buttonDisplay:/);
+  assert.match(app, /applyButtonDisplay/);
+  assert.match(app, /setAttribute\("aria-label", label\)/);
+  assert.match(app, /data\.buttonDisplay/);
+});
