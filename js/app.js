@@ -239,6 +239,10 @@
     if (el.rate) el.rate.addEventListener("change", () => { if (state.engine) state.engine.rate = Number(el.rate.value) || 1; });
     if (el.voice) el.voice.addEventListener("change", () => { if (state.engine) state.engine.voiceURI = el.voice.value; });
     if (el.sleep) el.sleep.addEventListener("change", () => setSleepTimer(Number(el.sleep.value)));
+    if ($("pauseRange") && state.engine) {
+      state.engine.pauseMs = Number($("pauseRange").value) || 0;
+      $("pauseRange").addEventListener("input", () => { state.engine.pauseMs = Number($("pauseRange").value) || 0; });
+    }
     ["themeSelect", "accentInput", "fontSizeRange", "fontFamilySelect", "blurToggle", "waveformToggle"].forEach((id) => {
       const node = $(id); if (node) { node.addEventListener("input", applySettings); node.addEventListener("change", applySettings); }
     });
