@@ -63,51 +63,73 @@ jobs:
             exit 1
           fi
 
-      - name: Run one minimal Gemini generation request
+      - name: Select an available text-generation model
+        id: choose-model
+        shell: bash
+        run: |
+          set -euo pipefail
+          node <<'NODE'
+          const fs = require("node:fs");
+          const data = JSON.parse(fs.readFileSync("gemini-models.json", "utf8"));
+          const models = data.models || [];
+          const preferred = ["models/gemini-2.5-flash", "models/gemini-2.0-flash", "models/gemini-2.5-flash-lite"];
+          const usable = models.filter(m =>
+            Array.isArray(m.supportedGenerationMethods) &&
+            m.supportedGenerationMethods.includes("generateContent")
+          );
+          const chosen = preferred.find(name => usable.some(m => m.name === name))
+            || (usable.find(m => /flash/i.test(m.name)) || {}).name;
+          if (!chosen) {
+            console.error("No available Flash model with generateContent support was found.");
+            process.exit(1);
+          }
+          fs.appendFileSync(process.env.GITHUB_OUTPUT, "model=" + chosen.replace(/^models\//, "") + "\n");
+          console.log("Selected available model:", chosen);
+          NODE
+
+      - name: Test one minimal text-generation request
         shell: bash
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: ${{ steps.choose-model.outputs.model }}
         run: |
           set -euo pipefail
           set +x
           http_code="$(curl --silent --show-error \
             --connect-timeout 20 \
             --max-time 60 \
-            --output gemini-interaction.json \
+            --output gemini-generation.json \
             --write-out '%{http_code}' \
             --request POST \
-            --url "https://generativelanguage.googleapis.com/v1beta/interactions" \
+            --url "https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent" \
             --header "Content-Type: application/json" \
             --header "x-goog-api-key: ${GEMINI_API_KEY}" \
-            --data '{"model":"gemini-3.8-flash","input":"Reply with exactly: GEMINI_CONNECTION_OK","store":false}')"
-          echo "Gemini Interactions API HTTP status: ${http_code}"
-          HTTP_CODE="${http_code}" node -e '
-            const fs = require("node:fs");
-            let data = {};
-            try { data = JSON.parse(fs.readFileSync("gemini-interaction.json", "utf8")); } catch {}
-            if (process.env.HTTP_CODE !== "200") {
-              const e = data.error || {};
-              console.error("Gemini generation request did not succeed.");
-              console.error("Provider error code:", e.code ?? "not provided");
-              console.error("Provider error status:", e.status ?? "not provided");
-              console.error("Provider message:", e.message ?? "not provided");
-              process.exit(1);
-            }
-            const output = (data.steps || [])
-              .filter(step => step.type === "model_output")
-              .flatMap(step => step.content || [])
-              .filter(part => part.type === "text")
-              .map(part => part.text || "")
-              .join("")
-              .trim();
-            if (data.status !== "completed" || !output) {
-              console.error("HTTP 200 received, but no completed text output was returned.");
-              console.error("Interaction status:", data.status ?? "not provided");
-              process.exit(1);
-            }
-            console.log("Gemini generation succeeded.");
-            console.log("Model response:", output);
-          '
+            --data '{"contents":[{"parts":[{"text":"Reply with exactly: GEMINI_CONNECTION_OK"}]}],"generationConfig":{"maxOutputTokens":32}}')"
+          echo "Gemini generateContent HTTP status: ${http_code}"
+          HTTP_CODE="${http_code}" node <<'NODE'
+          const fs = require("node:fs");
+          let data = {};
+          try { data = JSON.parse(fs.readFileSync("gemini-generation.json", "utf8")); } catch {}
+          if (process.env.HTTP_CODE !== "200") {
+            const e = data.error || {};
+            console.error("Gemini text-generation request failed.");
+            console.error("Provider error code:", e.code ?? "not provided");
+            console.error("Provider error status:", e.status ?? "not provided");
+            console.error("Provider message:", e.message ?? "not provided");
+            process.exit(1);
+          }
+          const output = (data.candidates || [])
+            .flatMap(candidate => candidate.content?.parts || [])
+            .map(part => part.text || "")
+            .join("")
+            .trim();
+          if (!output) {
+            console.error("HTTP 200 received, but no text candidate was returned.");
+            process.exit(1);
+          }
+          console.log("Gemini text generation succeeded.");
+          console.log("Model response:", output);
+          NODE
 
       - name: Confirm Gemini model catalog response
         shell: bash
