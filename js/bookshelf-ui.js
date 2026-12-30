@@ -5,6 +5,7 @@
   const GENRES_KEY = "aiBookReaderGenres";
   const BOOK_GENRES_KEY = "aiBookReaderBookGenres";
   const SETTINGS_KEY = "aiBookReaderShelfSettings";
+  const BACKGROUND_KEY = "aiBookReaderShelfBackground";
   const defaults = ["Dram", "Gerilim", "Biyografi", "Distopya", "Fantastik", "Bilim kurgu", "Tarih", "Şiir"];
   let rendering = false;
   const $ = (id) => document.getElementById(id);
@@ -93,6 +94,14 @@
       const shelfCount = Math.max(requestedShelves, Math.ceil(visible.length / perShelf));
       const template = ["wood", "walnut", "minimal"].includes(controls.template) ? controls.template : "wood";
       list.dataset.shelfTemplate = template;
+      const customBackground = read(BACKGROUND_KEY, "");
+      if (typeof customBackground === "string" && /^data:image\\/(jpeg|png|webp);base64,/.test(customBackground)) {
+        list.style.setProperty("--bookshelf-custom-image", 'url("' + customBackground + '")');
+        list.dataset.customBackground = "true";
+      } else {
+        list.style.removeProperty("--bookshelf-custom-image");
+        delete list.dataset.customBackground;
+      }
       const templateSelect = $("bookshelfTemplateSelect");
       if (templateSelect && templateSelect.value !== template) templateSelect.value = template;
       const fragment = document.createDocumentFragment();
@@ -130,6 +139,43 @@
         render();
       });
     }
+    const backgroundInput = $("bookshelfBackgroundInput");
+    const clearBackgroundButton = $("clearBookshelfBackgroundBtn");
+    if (backgroundInput) backgroundInput.addEventListener("change", () => {
+      const file = backgroundInput.files && backgroundInput.files[0];
+      if (!file) return;
+      if (!/^image\\/(jpeg|png|webp)$/.test(file.type) || file.size > 8 * 1024 * 1024) {
+        backgroundInput.value = "";
+        window.alert("Lütfen 8 MB altında JPG, PNG veya WebP görsel seçin.");
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = () => {
+        const image = new Image();
+        image.onload = () => {
+          const scale = Math.min(1, 1400 / Math.max(image.naturalWidth, image.naturalHeight));
+          const canvas = document.createElement("canvas");
+          canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
+          canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
+          const context = canvas.getContext("2d");
+          if (!context) { window.alert("Görsel işlenemedi."); return; }
+          context.drawImage(image, 0, 0, canvas.width, canvas.height);
+          const compressed = canvas.toDataURL("image/jpeg", 0.72);
+          if (compressed.length > 2500000) { window.alert("Görsel çok büyük. Daha küçük bir görsel deneyin."); return; }
+          write(BACKGROUND_KEY, compressed);
+          render();
+        };
+        image.onerror = () => window.alert("Görsel açılamadı.");
+        image.src = String(reader.result || "");
+      };
+      reader.onerror = () => window.alert("Dosya okunamadı.");
+      reader.readAsDataURL(file);
+      backgroundInput.value = "";
+    });
+    if (clearBackgroundButton) clearBackgroundButton.addEventListener("click", () => {
+      try { localStorage.removeItem(BACKGROUND_KEY); } catch (_) {}
+      render();
+    });
     fillGenreFilter();
     if ($("addGenreBtn")) $("addGenreBtn").addEventListener("click", addGenre);
     if ($("newGenreInput")) $("newGenreInput").addEventListener("keydown", (event) => { if (event.key === "Enter") addGenre(); });
