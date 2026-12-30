@@ -113,6 +113,14 @@ public class NativeTtsService extends Service implements TextToSpeech.OnInitList
             startForegroundCompat();
             if (ready) speakFromOffset();
         } else if (ACTION_QUEUE.equals(action)) {
+            if (intent.getBooleanExtra("resetQueue", false)) {
+                if (tts != null) tts.stop();
+                queue.clear();
+                currentText = "";
+                completedCount = 0;
+                resumeOffset = 0;
+                paused = false;
+            }
             queueComplete = false;
             ArrayList<String> incoming = intent.getStringArrayListExtra("paragraphs");
             if (incoming != null) {
