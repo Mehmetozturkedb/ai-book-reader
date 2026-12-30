@@ -15,6 +15,9 @@
       this.isPaused = false;
       this._nativeDone = null;
       this.onBoundary = null;
+      this.onNativePause = null;
+      this.onNativeResume = null;
+      this.onNativeStop = null;
       this.native = window.Capacitor && typeof window.Capacitor.isNativePlatform === "function" && window.Capacitor.isNativePlatform() && window.NativeTts ? window.NativeTts : null;
       if (this.native && typeof this.native.addListener === "function") {
         this.native.addListener("playbackEvent", (payload) => {
@@ -33,12 +36,17 @@
             if (done) done();
           } else if (event === "paused") {
             this.isPaused = true;
+            if (this.onNativePause) this.onNativePause();
           } else if (event === "resumed") {
             this.isPaused = false;
+            if (this.onNativeResume) this.onNativeResume();
           } else if (event === "stopped") {
             this.isPlaying = false;
             this.isPaused = false;
             this._nativeDone = null;
+            this._nativeProgress = null;
+            this._nativeRange = null;
+            if (this.onNativeStop) this.onNativeStop();
           } else if (event === "error") {
             this.isPlaying = false;
             this.isPaused = false;

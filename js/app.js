@@ -493,6 +493,31 @@
     state.engine = new window.TTSEngine();
     state.engine.onError = (error) => { state.isPlaying = false; pauseElapsedClock(); state.nativeQueueActive = false; releaseScreenWakeLock(); updateButton(); status(error && error.message ? error.message : "Seslendirme hatası", true); };
     state.engine.onStart = () => status("Okunuyor");
+    state.engine.onNativePause = () => {
+      if (!state.isPlaying) return;
+      state.isPlaying = false;
+      pauseElapsedClock();
+      releaseScreenWakeLock();
+      updateButton();
+      status("Bildirimden duraklatıldı");
+    };
+    state.engine.onNativeResume = () => {
+      if (state.isPlaying) return;
+      state.isPlaying = true;
+      startElapsedClock();
+      requestScreenWakeLock();
+      updateButton();
+      status("Okunuyor");
+    };
+    state.engine.onNativeStop = () => {
+      if (!state.isPlaying) return;
+      state.isPlaying = false;
+      state.nativeQueueActive = false;
+      pauseElapsedClock();
+      releaseScreenWakeLock();
+      updateButton();
+      status("Bildirimden durduruldu");
+    };
     state.engine.onBoundary = (charIndex) => updateSentenceHighlight(state.chapterIndex, state.paragraphIndex, charIndex);
     loadSettings(); bindEvents(); populateVoices(); refreshLibrary(); updateReadingTime();
     if (window.speechSynthesis) window.speechSynthesis.onvoiceschanged = populateVoices;
