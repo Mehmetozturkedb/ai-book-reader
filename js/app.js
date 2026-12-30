@@ -1,7 +1,7 @@
 (function () {
   "use strict";
   const $ = (id) => document.getElementById(id);
-  const state = { book: null, flat: null, bookId: null, chapterIndex: 0, paragraphIndex: 0, isPlaying: false, completed: false, view: "player", sleepTimer: null, engine: null, wakeLock: null };
+  const state = { book: null, flat: null, bookId: null, chapterIndex: 0, paragraphIndex: 0, isPlaying: false, completed: false, view: "player", sleepTimer: null, engine: null, wakeLock: null, nativeQueueActive: false };
   const el = {
     status: $("statusText"), file: $("fileInput"), title: $("bookTitle"), meta: $("bookMeta"),
     initials: $("coverInitials"), play: $("playBtn"), seek: $("seekRange"), current: $("currentPosLabel"),
@@ -53,6 +53,7 @@
     if (lock && !lock.released) lock.release().catch(() => {});
   }
   function stop() {
+    state.nativeQueueActive = false;
     if (state.engine) state.engine.stop();
     if (window.speechSynthesis) window.speechSynthesis.cancel();
     state.isPlaying = false;
@@ -126,6 +127,54 @@
     state.engine.rate = Number(el.rate && el.rate.value) || 1;
     state.engine.voiceURI = el.voice ? el.voice.value : "";
     state.isPlaying = true; requestScreenWakeLock(); updateButton(); renderChapter(); updateProgress();
+    if (state.engine.native && !state.nativeQueueActive) {
+      const startPosition = position();
+      const queueItems = [];
+      const encoder = new TextEncoder();
+      const splitUtf8 = (value, limit) => {
+        const chunks = [];
+        let chunk = "";
+        let chunkBytes = 0;
+        for (const character of value) {
+          const characterBytes = encoder.encode(character).length;
+          if (chunk && chunkBytes + characterBytes > limit) {
+            chunks.push(chunk);
+            chunk = "";
+            chunkBytes = 0;
+          }
+          chunk += character;
+          chunkBytes += characterBytes;
+        }
+        if (chunk) chunks.push(chunk);
+        return chunks;
+      };
+      flatParagraphs().slice(startPosition).forEach((item) => {
+        const value = String(item.text || "");
+        splitUtf8(value, 32 * 1024).forEach((part) => {
+          queueItems.push({ ci: item.ci, pi: item.pi, text: part });
+        });
+      });
+      state.nativeQueueActive = true;
+      state.engine.speakQueue(queueItems.map((item) => item.text), (completedCount) => {
+        if (!state.isPlaying || completedCount < 1) return;
+        const item = queueItems[Math.min(completedCount - 1, queueItems.length - 1)];
+        if (!item) return;
+        state.chapterIndex = item.ci;
+        state.paragraphIndex = item.pi;
+        if (el.chapter) el.chapter.value = String(item.ci);
+        renderChapter(); updateProgress(); saveProgress();
+      }, () => {
+        state.nativeQueueActive = false;
+        state.isPlaying = false;
+        state.completed = true;
+        releaseScreenWakeLock(); updateButton(); updateProgress(); saveProgress(); status("Kitap tamamlandı");
+      }).catch((error) => {
+        state.nativeQueueActive = false;
+        state.isPlaying = false;
+        releaseScreenWakeLock(); updateButton(); status(error.message || "Yerel sesli okuma başlatılamadı", true);
+      });
+      return;
+    }
     state.engine.speakParagraph(text, () => {
       if (!state.isPlaying) return;
       const next = flatParagraphs()[position() + 1];
@@ -142,8 +191,12 @@
     if (!state.book) { status("Önce bir kitap dosyası açın", true); return; }
     const synth = window.speechSynthesis;
     if (state.isPlaying) {
-      if (synth && synth.speaking) synth.pause();
+      if (state.engine) state.engine.pause();
+      else if (synth && synth.speaking) synth.pause();
       state.isPlaying = false; releaseScreenWakeLock(); updateButton(); status("Duraklatıldı"); return;
+    }
+    if (state.engine && state.engine.isPaused) {
+      state.engine.resume(); state.isPlaying = true; requestScreenWakeLock(); updateButton(); status("Okunuyor"); return;
     }
     if (synth && synth.paused && synth.speaking) {
       synth.resume(); state.isPlaying = true; requestScreenWakeLock(); updateButton(); status("Okunuyor"); return;
@@ -353,7 +406,7 @@
   function init() {
     if (!window.TTSEngine || !window.BookParser) { status("Kitap veya ses modülü yüklenemedi", true); return; }
     state.engine = new window.TTSEngine();
-    state.engine.onError = (error) => { state.isPlaying = false; releaseScreenWakeLock(); updateButton(); status(error && error.message ? error.message : "Seslendirme hatası", true); };
+    state.engine.onError = (error) => { state.isPlaying = false; state.nativeQueueActive = false; releaseScreenWakeLock(); updateButton(); status(error && error.message ? error.message : "Seslendirme hatası", true); };
     state.engine.onStart = () => status("Okunuyor");
     loadSettings(); bindEvents(); populateVoices(); refreshLibrary();
     if (window.speechSynthesis) window.speechSynthesis.onvoiceschanged = populateVoices;
