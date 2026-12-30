@@ -1,7 +1,7 @@
 (function () {
   "use strict";
   const $ = (id) => document.getElementById(id);
-  const state = { book: null, chapterIndex: 0, paragraphIndex: 0, isPlaying: false, view: "player", sleepTimer: null, engine: null };
+  const state = { book: null, flat: null, chapterIndex: 0, paragraphIndex: 0, isPlaying: false, view: "player", sleepTimer: null, engine: null };
   const el = {
     status: $("statusText"), file: $("fileInput"), title: $("bookTitle"), meta: $("bookMeta"),
     initials: $("coverInitials"), play: $("playBtn"), seek: $("seekRange"), current: $("currentPosLabel"),
@@ -16,7 +16,8 @@
   }
   function flatParagraphs() {
     if (!state.book) return [];
-    return state.book.chapters.flatMap((chapter, ci) => chapter.paragraphs.map((text, pi) => ({ ci, pi, text })));
+    if (!state.flat) state.flat = state.book.chapters.flatMap((chapter, ci) => chapter.paragraphs.map((text, pi) => ({ ci, pi, text })));
+    return state.flat;
   }
   function position() {
     if (!state.book) return 0;
@@ -211,7 +212,7 @@
         paragraphs: (chapter.paragraphs || []).filter((p) => typeof p === "string" && p.trim())
       })).filter((chapter) => chapter.paragraphs.length);
       if (!parsed.chapters.length) throw new Error("Dosyada okunabilir metin bulunamadı.");
-      state.book = parsed; state.chapterIndex = 0; state.paragraphIndex = 0;
+      state.book = parsed; state.flat = null; state.chapterIndex = 0; state.paragraphIndex = 0;
       renderBook(); showView("player");
     } catch (error) {
       console.error(error); status(error && error.message ? error.message : "Dosya açılamadı", true);
