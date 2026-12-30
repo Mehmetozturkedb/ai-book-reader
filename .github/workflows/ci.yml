@@ -55,3 +55,58 @@ jobs:
           test -f js/tts.js
           test -f css/style.css
           echo "Required project files are present."
+
+  gemini-key-diagnostic:
+    name: Gemini API key authentication diagnostic
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check required secret
+        shell: bash
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          set -euo pipefail
+          if [ -z "${GEMINI_API_KEY:-}" ]; then
+            echo "::error::GEMINI_API_KEY secret is missing or unavailable to this run."
+            exit 1
+          fi
+          echo "GEMINI_API_KEY secret is present."
+
+      - name: Verify key using read-only model catalog
+        shell: bash
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          set -euo pipefail
+          set +x
+          http_code="$(curl --silent --show-error \
+            --connect-timeout 20 \
+            --max-time 45 \
+            --output gemini-models.json \
+            --write-out '%{http_code}' \
+            --request GET \
+            --url "https://generativelanguage.googleapis.com/v1beta/models?pageSize=100" \
+            --header "x-goog-api-key: ${GEMINI_API_KEY}")"
+          echo "Gemini Models API HTTP status: ${http_code}"
+          if [ "${http_code}" != "200" ]; then
+            node -e '
+              const fs = require("node:fs");
+              let data = {};
+              try { data = JSON.parse(fs.readFileSync("gemini-models.json", "utf8")); } catch {}
+              const e = data.error || {};
+              console.error("Gemini catalog request failed.");
+              console.error("Provider error code:", e.code ?? "not provided");
+              console.error("Provider error status:", e.status ?? "not provided");
+              process.exit(1);
+            '
+            exit 1
+          fi
+          node -e '
+            const fs = require("node:fs");
+            const data = JSON.parse(fs.readFileSync("gemini-models.json", "utf8"));
+            if (!Array.isArray(data.models)) process.exit(1);
+            console.log("Gemini API key authentication succeeded.");
+            console.log("Models returned:", data.models.length);
+            console.log("gemini-3.8-flash listed:", data.models.some(m => m.name === "models/gemini-3.8-flash") ? "yes" : "no");
+          '
