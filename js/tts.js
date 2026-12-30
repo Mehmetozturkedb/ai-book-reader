@@ -107,26 +107,39 @@
       this._nativeProgress = (count) => {
         if (token === this._activeToken && onProgress) onProgress(count);
       };
+      const encoder = new TextEncoder();
+      const maxBatchBytes = 64 * 1024;
+      const maxParagraphBytes = 32 * 1024;
+      const splitUtf8 = (value, limit) => {
+        const chunks = [];
+        let chunk = "";
+        let chunkBytes = 0;
+        for (const character of value) {
+          const characterBytes = encoder.encode(character).length;
+          if (chunk && chunkBytes + characterBytes > limit) {
+            chunks.push(chunk);
+            chunk = "";
+            chunkBytes = 0;
+          }
+          chunk += character;
+          chunkBytes += characterBytes;
+        }
+        if (chunk) chunks.push(chunk);
+        return chunks;
+      };
       const batches = [];
       let batch = [];
       let bytes = 0;
-      const maxBatchBytes = 96 * 1024;
       for (const paragraph of paragraphs) {
         const value = String(paragraph || "");
-        const size = new TextEncoder().encode(value).length + 16;
-        if (batch.length && bytes + size > maxBatchBytes) {
-          batches.push(batch);
-          batch = [];
-          bytes = 0;
-        }
-        if (size > maxBatchBytes) {
-          for (let offset = 0; offset < value.length; offset += 70000) {
-            const part = value.slice(offset, offset + 70000);
-            if (batch.length) { batches.push(batch); batch = []; bytes = 0; }
-            batches.push([part]);
+        for (const part of splitUtf8(value, maxParagraphBytes)) {
+          const size = encoder.encode(part).length + 16;
+          if (batch.length && bytes + size > maxBatchBytes) {
+            batches.push(batch);
+            batch = [];
+            bytes = 0;
           }
-        } else {
-          batch.push(value);
+          batch.push(part);
           bytes += size;
         }
       }
