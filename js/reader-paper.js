@@ -20,7 +20,7 @@
     const style = allowedStyles.includes(select.value) ? select.value : "default";
     reader.dataset.paperStyle = style;
     const image = read(IMAGE_KEY, "");
-    if (/^data:image\\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(image)) {
+    if (/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(image)) {
       reader.style.backgroundImage = "linear-gradient(rgba(255,255,255,.78),rgba(255,255,255,.78)),url('" + image + "')";
       reader.dataset.paperImage = "true";
     } else {
