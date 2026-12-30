@@ -261,6 +261,40 @@
     updateReadingTime();
     saveProgress();
   }
+  async function refreshBookmarks() {
+    const list = $("bookmarkList");
+    if (!list) return;
+    list.replaceChildren();
+    if (!state.bookId || !window.Bookmarks) return;
+    try {
+      const items = await window.Bookmarks.list(state.bookId);
+      items.forEach((item) => {
+        const chip = document.createElement("span");
+        chip.className = "bookmark-chip";
+        const colors = {red:"#ef4444",blue:"#3b82f6",green:"#22c55e",yellow:"#eab308",purple:"#a855f7"};
+        chip.style.setProperty("--bookmark-color", colors[item.color] || colors.red);
+        const go = document.createElement("button");
+        go.type = "button"; go.textContent = "🔖 " + item.label;
+        go.addEventListener("click", () => { stop(); setPosition(item.chapterIndex, item.paragraphIndex); showView("reader"); });
+        const del = document.createElement("button");
+        del.type = "button"; del.textContent = "×"; del.setAttribute("aria-label", "Yer imini sil");
+        del.addEventListener("click", async () => { await window.Bookmarks.remove(item.id); refreshBookmarks(); });
+        chip.append(go, del); list.appendChild(chip);
+      });
+    } catch (error) { status("Yer imleri yüklenemedi", true); }
+  }
+  async function addCurrentBookmark() {
+    if (!state.bookId || !state.book || !window.Bookmarks) { status("Önce bir kitap açın", true); return; }
+    const color = $("bookmarkColor") ? $("bookmarkColor").value : "red";
+    const chapter = currentChapter();
+    try {
+      await window.Bookmarks.save({
+        bookId: state.bookId, chapterIndex: state.chapterIndex, paragraphIndex: state.paragraphIndex,
+        color, label: (chapter && chapter.title ? chapter.title : "Bölüm " + (state.chapterIndex + 1)) + " · Paragraf " + (state.paragraphIndex + 1)
+      });
+      await refreshBookmarks(); status("Renkli yer imi kaydedildi");
+    } catch (error) { status(error.message || "Yer imi kaydedilemedi", true); }
+  }
   function renderBook() {
     if (!state.book) return;
     if (el.title) el.title.textContent = state.book.title;
@@ -517,7 +551,7 @@
       if (el.searchInput) el.searchInput.value = "";
       if (el.searchStatus) el.searchStatus.textContent = "Kitapta ara";
       state.bookId = savedRecord ? savedRecord.id : makeBookId();
-      renderBook(); showView("player");
+      renderBook(); showView("player"); refreshBookmarks();
       if (!savedRecord && window.BookLibrary) {
         try {
           await window.BookLibrary.save({
@@ -548,6 +582,7 @@
     if (el.searchInput) el.searchInput.addEventListener("input", () => { state.activeSearchIndex = 0; updateBookSearch(); });
     if (el.searchPrev) el.searchPrev.addEventListener("click", () => goToSearchResult(-1));
     if (el.searchNext) el.searchNext.addEventListener("click", () => goToSearchResult(1));
+    if ($("addBookmarkBtn")) $("addBookmarkBtn").addEventListener("click", addCurrentBookmark);
     if ($("toggleViewBtn")) $("toggleViewBtn").addEventListener("click", () => showView(state.view === "player" ? "reader" : "player"));
     if ($("toggleSettingsBtn")) $("toggleSettingsBtn").addEventListener("click", () => openSettings(true));
     if ($("toggleLibraryBtn")) $("toggleLibraryBtn").addEventListener("click", async () => { if (el.library) el.library.hidden = false; await refreshLibrary(); });

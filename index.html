@@ -97,6 +97,13 @@
       <section id="readerView" class="reader-view">
         <div class="reader-header">
           <select id="chapterSelect" aria-label="Bölüm seç"></select>
+          <div class="bookmark-tools" aria-label="Yer imleri">
+            <select id="bookmarkColor" aria-label="Yer imi rengi">
+              <option value="red">Kırmızı</option><option value="blue">Mavi</option><option value="green">Yeşil</option><option value="yellow">Sarı</option><option value="purple">Mor</option>
+            </select>
+            <button id="addBookmarkBtn" class="btn btn-ghost" type="button">🔖 Yer imi ekle</button>
+          </div>
+          <div id="bookmarkList" class="bookmark-list" aria-label="Kayıtlı yer imleri"></div>
           <div class="reader-search" role="search" aria-label="Kitap içinde ara">
             <input id="bookSearchInput" type="search" placeholder="Kitapta kelime ara…" autocomplete="off" aria-label="Kitapta kelime ara" />
             <button id="bookSearchPrev" class="btn btn-ghost" type="button" aria-label="Önceki sonuç" disabled>↑</button>
@@ -193,6 +200,7 @@
   <script src="js/parser.js"></script>
   <script src="js/tts.js"></script>
   <script src="js/library.js"></script>
+  <script src="js/bookmarks.js"></script>
   <script src="js/book-search.js"></script>
   <script src="js/app.js"></script>
   <script src="js/reader-paper.js"></script>
