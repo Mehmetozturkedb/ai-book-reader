@@ -6,7 +6,9 @@ import android.content.Intent;
 import android.content.IntentFilter;
 import android.os.Build;
 
-import com.getcapacitor.JSObject;\nimport com.getcapacitor.JSArray;\nimport java.util.ArrayList;
+import com.getcapacitor.JSObject;
+import com.getcapacitor.JSArray;
+import java.util.ArrayList;
 import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
 import com.getcapacitor.PluginMethod;
