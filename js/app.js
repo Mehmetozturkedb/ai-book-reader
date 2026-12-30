@@ -37,8 +37,8 @@
   function updateProgress() {
     const all = flatParagraphs(), total = all.length, pos = position();
     if (el.seek) { el.seek.max = String(Math.max(0, total - 1)); el.seek.value = String(total ? pos : 0); }
-    if (el.current) el.current.textContent = total ? (pos + 1) + " / " + total + " paragraf" : "0 / 0";
-    if (el.percent) el.percent.textContent = "%" + (total ? Math.round(((pos + 1) / total) * 100) : 0);
+    if (el.current) el.current.textContent = total ? pos + " / " + total + " paragraf" : "0 / 0";
+    if (el.percent) el.percent.textContent = "%" + (total ? Math.round((pos / total) * 100) : 0);
   }
   function renderChapter() {
     const chapter = currentChapter();
