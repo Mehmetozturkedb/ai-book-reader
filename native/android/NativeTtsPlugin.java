@@ -79,6 +79,12 @@ public class NativeTtsPlugin extends Plugin {
     }
 
     @PluginMethod
+    public void finishQueue(PluginCall call) {
+        send(NativeTtsService.ACTION_QUEUE_COMPLETE);
+        call.resolve();
+    }
+
+    @PluginMethod
     public void speak(PluginCall call) {
         String text = call.getString("text", "");
         double rate = call.getDouble("rate", 1.0);
