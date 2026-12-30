@@ -20,7 +20,7 @@
     return Array.isArray(stored) ? stored.filter((v) => typeof v === "string" && v.trim()).slice(0, 40) : defaults.slice();
   }
   function bookGenres() { return read(BOOK_GENRES_KEY, {}); }
-  function settings() { return read(SETTINGS_KEY, { shelves: 5, perShelf: 4 }); }
+  function settings() { return read(SETTINGS_KEY, { shelves: 5, perShelf: 4, template: "wood" }); }
   function fillGenreFilter() {
     const filter = $("bookshelfGenreFilter");
     if (!filter) return;
@@ -91,6 +91,10 @@
       const perShelf = Math.max(1, Math.min(12, Number($("booksPerShelf") && $("booksPerShelf").value) || controls.perShelf || 4));
       const requestedShelves = Math.max(1, Math.min(20, Number($("bookshelfCount") && $("bookshelfCount").value) || controls.shelves || 5));
       const shelfCount = Math.max(requestedShelves, Math.ceil(visible.length / perShelf));
+      const template = ["wood", "walnut", "minimal"].includes(controls.template) ? controls.template : "wood";
+      list.dataset.shelfTemplate = template;
+      const templateSelect = $("bookshelfTemplateSelect");
+      if (templateSelect && templateSelect.value !== template) templateSelect.value = template;
       const fragment = document.createDocumentFragment();
       for (let shelfIndex = 0; shelfIndex < shelfCount; shelfIndex++) {
         const shelf = document.createElement("section"); shelf.className = "bookshelf-shelf";
@@ -116,6 +120,16 @@
     const cfg = settings();
     if ($("bookshelfCount")) $("bookshelfCount").value = String(cfg.shelves || 5);
     if ($("booksPerShelf")) $("booksPerShelf").value = String(cfg.perShelf || 4);
+    const templateSelect = $("bookshelfTemplateSelect");
+    if (templateSelect) {
+      templateSelect.value = ["wood", "walnut", "minimal"].includes(cfg.template) ? cfg.template : "wood";
+      templateSelect.addEventListener("change", () => {
+        const next = settings();
+        next.template = templateSelect.value;
+        write(SETTINGS_KEY, next);
+        render();
+      });
+    }
     fillGenreFilter();
     if ($("addGenreBtn")) $("addGenreBtn").addEventListener("click", addGenre);
     if ($("newGenreInput")) $("newGenreInput").addEventListener("keydown", (event) => { if (event.key === "Enter") addGenre(); });
