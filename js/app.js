@@ -28,7 +28,36 @@
   }
   function currentChapter() { return state.book && state.book.chapters[state.chapterIndex]; }
   function currentText() { const c = currentChapter(); return c && c.paragraphs[state.paragraphIndex]; }
-  function updateButton() { if (el.play) el.play.textContent = state.isPlaying ? "Ⅱ" : "▶"; }
+  const buttonLabels = {
+    fileOpenBtn: ["Dosya Aç", "＋", "Dosya Aç"],
+    toggleViewBtn: ["Metin Modu", "▤", "Metin Modu"],
+    toggleSettingsBtn: ["Ayarlar", "⚙", "Ayarlar"],
+    toggleLibraryBtn: ["Kitaplığım", "▣", "Kitaplığım"],
+    closeLibraryBtn: ["Kapat", "×", "Kapat"],
+    closeSettingsBtn: ["Kapat", "×", "Kapat"],
+    prevBtn: ["Önceki Bölüm", "⏮", "Önceki Bölüm"],
+    rewBtn: ["Geri Paragraf", "⏪", "Geri Paragraf"],
+    fwdBtn: ["İleri Paragraf", "⏩", "İleri Paragraf"],
+    nextBtn: ["Sonraki Bölüm", "⏭", "Sonraki Bölüm"],
+    playBtn: ["Oynat", "▶", "Oynat"],
+    bookSearchPrev: ["Önceki sonuç", "↑", "Önceki sonuç"],
+    bookSearchNext: ["Sonraki sonuç", "↓", "Sonraki sonuç"],
+    clearReaderPaperImage: ["Görseli kaldır", "⌫", "Görseli kaldır"]
+  };
+  function applyButtonDisplay() {
+    const mode = $("buttonDisplaySelect") && $("buttonDisplaySelect").value || "both";
+    document.body.dataset.buttonDisplay = mode;
+    Object.entries(buttonLabels).forEach(([id, values]) => {
+      const node = $(id);
+      if (!node) return;
+      const label = id === "playBtn" && state.isPlaying ? "Duraklat" : values[0];
+      const icon = id === "playBtn" && state.isPlaying ? "Ⅱ" : values[1];
+      node.textContent = mode === "icon" ? icon : mode === "text" ? (id === "playBtn" && state.isPlaying ? "Duraklat" : values[2]) : icon + " " + label;
+      node.setAttribute("aria-label", label);
+      node.title = label;
+    });
+  }
+  function updateButton() { applyButtonDisplay(); }
   async function requestScreenWakeLock() {
     if (!("wakeLock" in navigator) || document.visibilityState !== "visible" || !state.isPlaying) return;
     try {
@@ -373,13 +402,14 @@
       fontSize: get("fontSizeRange") ? Number(get("fontSizeRange").value) : 19,
       fontFamily: get("fontFamilySelect") ? get("fontFamilySelect").value : "serif",
       blur: get("blurToggle") ? get("blurToggle").checked : true,
-      waveform: get("waveformToggle") ? get("waveformToggle").checked : true
+      waveform: get("waveformToggle") ? get("waveformToggle").checked : true,
+      buttonDisplay: get("buttonDisplaySelect") ? get("buttonDisplaySelect").value : "both"
     };
     try { localStorage.setItem("aiBookReaderSettings", JSON.stringify(data)); } catch (e) { console.warn(e); }
   }
   function applySettings() {
     const theme = $("themeSelect"), accent = $("accentInput"), size = $("fontSizeRange");
-    const family = $("fontFamilySelect"), blur = $("blurToggle"), wave = $("waveformToggle");
+    const family = $("fontFamilySelect"), blur = $("blurToggle"), wave = $("waveformToggle"), buttonDisplay = $("buttonDisplaySelect");
     if (theme) {
       document.body.classList.remove("theme-amoled", "theme-slate", "theme-sepia", "theme-light", "theme-ocean", "theme-forest", "theme-rose", "theme-paper");
       document.body.classList.add(theme.value);
@@ -392,6 +422,7 @@
     }
     if (blur) document.body.classList.toggle("blur-on", blur.checked);
     if (wave) document.body.classList.toggle("no-waveform", !wave.checked);
+    if (buttonDisplay) applyButtonDisplay();
     saveSettings();
   }
   function loadSettings() {
@@ -401,6 +432,7 @@
       if (data.accent && /^#[0-9a-f]{6}$/i.test(data.accent)) { document.documentElement.style.setProperty("--accent", data.accent); if ($("accentInput")) $("accentInput").value = data.accent; }
       if (data.fontSize) { document.documentElement.style.setProperty("--reader-size", data.fontSize + "px"); if ($("fontSizeRange")) $("fontSizeRange").value = String(data.fontSize); }
       if (data.fontFamily && $("fontFamilySelect")) $("fontFamilySelect").value = data.fontFamily;
+      if (["both", "icon", "text"].includes(data.buttonDisplay) && $("buttonDisplaySelect")) $("buttonDisplaySelect").value = data.buttonDisplay;
       if (data.blur === false) document.body.classList.remove("blur-on");
       if (data.waveform === false) document.body.classList.add("no-waveform");
       if ($("blurToggle")) $("blurToggle").checked = data.blur !== false;
@@ -532,7 +564,7 @@
       state.engine.pauseMs = Number($("pauseRange").value) || 0;
       $("pauseRange").addEventListener("input", () => { state.engine.pauseMs = Number($("pauseRange").value) || 0; });
     }
-    ["themeSelect", "accentInput", "fontSizeRange", "fontFamilySelect", "blurToggle", "waveformToggle"].forEach((id) => {
+    ["themeSelect", "accentInput", "fontSizeRange", "fontFamilySelect", "blurToggle", "waveformToggle", "buttonDisplaySelect"].forEach((id) => {
       const node = $(id); if (node) { node.addEventListener("input", applySettings); node.addEventListener("change", applySettings); }
     });
     document.addEventListener("keydown", (event) => {
