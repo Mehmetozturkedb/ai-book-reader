@@ -131,7 +131,7 @@
     });
     const legacyCoverId = opfDoc.querySelector('metadata meta[name="cover"]')?.getAttribute("content");
     const coverItem = Object.values(manifestItems).find((item) =>
-      item.properties.split(/\\s+/).includes("cover-image")
+      item.properties.split(/\s+/).includes("cover-image")
     ) || manifestItems[legacyCoverId];
     let coverBlob = null;
     if (coverItem && coverItem.href) {
