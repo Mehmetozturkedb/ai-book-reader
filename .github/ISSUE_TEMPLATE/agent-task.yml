@@ -37,7 +37,7 @@ body:
     id: scope
     attributes:
       label: Allowed files and boundaries
-      description: List files that may be changed and files that must not be touched.
+      description: For Gemini implementation tasks, list each allowed existing file path in backticks (example: `js/parser.js`). Only approved project files can be edited. Also list files that must not be touched.
     validations:
       required: true
   - type: textarea
