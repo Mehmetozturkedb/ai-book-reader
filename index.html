@@ -31,6 +31,30 @@
     <section id="libraryPanel" class="library-panel" hidden aria-label="Cihazımdaki kitaplar">
       <div class="library-heading"><h2>Kitaplığım</h2><button id="closeLibraryBtn" class="btn btn-ghost" type="button">Kapat</button></div>
       <p class="library-note">Kitaplar yalnızca bu cihazın tarayıcısında saklanır.</p>
+      <div class="bookshelf-toolbar" aria-label="Kitaplık görünüm ayarları">
+        <label>Tür
+          <select id="bookshelfGenreFilter"><option value="all">Tüm kitaplar</option></select>
+        </label>
+        <label>Raf sayısı <input id="bookshelfCount" type="number" min="1" max="20" value="5" /></label>
+        <label>Raf başına kitap <input id="booksPerShelf" type="number" min="1" max="12" value="4" /></label>
+        <label>Raf tasarımı
+          <select id="bookshelfTemplateSelect">
+            <option value="wood">Klasik ahşap</option>
+            <option value="walnut">Koyu ceviz</option>
+            <option value="minimal">Minimal</option>
+          </select>
+        </label>
+        <div class="bookshelf-custom-art">
+          <label class="btn btn-ghost" for="bookshelfBackgroundInput">Raf görseli yükle</label>
+          <input id="bookshelfBackgroundInput" type="file" accept="image/png,image/jpeg,image/webp" hidden />
+          <button id="clearBookshelfBackgroundBtn" class="btn btn-ghost" type="button">Görseli kaldır</button>
+        </div>
+        <div class="bookshelf-add-genre">
+          <input id="newGenreInput" type="text" maxlength="24" placeholder="Yeni tür ekle" aria-label="Yeni kitap türü" />
+          <button id="addGenreBtn" class="btn" type="button">Tür ekle</button>
+        </div>
+      </div>
+      <p class="bookshelf-hint">Kitapları türlerine ayırabilir, okuma sırasını oklarla düzenleyebilirsiniz. Varsayılan görünüm 5 raf × 4 kitaptır.</p>
       <div id="libraryList" class="library-list"><p class="placeholder">Kayıtlı kitaplar yükleniyor…</p></div>
     </section>
 
@@ -96,6 +120,7 @@
       <section id="readerView" class="reader-view">
         <div class="reader-header">
           <select id="chapterSelect"></select>
+          <button id="bookmarkBtn" class="btn btn-ghost" type="button" disabled>🔖 Bu konumu kaydet</button>
         </div>
         <article id="readerContent" class="reader-content">
           <p class="placeholder">Okumak için yukarıdan bir PDF, EPUB veya TXT dosyası seç.</p>
@@ -159,5 +184,6 @@
   <script src="js/tts.js"></script>
   <script src="js/library.js"></script>
   <script src="js/app.js"></script>
+  <script src="js/bookshelf-ui.js"></script>
 </body>
 </html>
