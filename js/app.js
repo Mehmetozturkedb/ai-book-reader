@@ -29,7 +29,7 @@
   function currentChapter() { return state.book && state.book.chapters[state.chapterIndex]; }
   function currentText() { const c = currentChapter(); return c && c.paragraphs[state.paragraphIndex]; }
   const buttonLabels = {
-    fileInput: ["Dosya Aç", "＋", "Dosya Aç"],
+    fileOpenBtn: ["Dosya Aç", "＋", "Dosya Aç"],
     toggleViewBtn: ["Metin Modu", "▤", "Metin Modu"],
     toggleSettingsBtn: ["Ayarlar", "⚙", "Ayarlar"],
     toggleLibraryBtn: ["Kitaplığım", "▣", "Kitaplığım"],
@@ -54,7 +54,7 @@
       const icon = id === "playBtn" && state.isPlaying ? "Ⅱ" : values[1];
       node.textContent = mode === "icon" ? icon : mode === "text" ? (id === "playBtn" && state.isPlaying ? "Duraklat" : values[2]) : icon + " " + label;
       node.setAttribute("aria-label", label);
-      if (id !== "fileInput") node.title = label;
+      node.title = label;
     });
   }
   function updateButton() { applyButtonDisplay(); }
