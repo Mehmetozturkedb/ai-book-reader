@@ -24,7 +24,7 @@ Bilinen dosyalar:
 - `css/style.css`
 - `js/parser.js`
 - `js/tts.js`
-- `js/app.js` (uygulamanın arayüz ve oynatma denetleyicisi)
+- `index.html` içindeki `js/app.js` başvurusu; bu dosyanın varlığı çalışılan tam dalda ayrıca doğrulanmalıdır
 
 GitHub Pages statik barındırmadır; kendi başına sunucu tarafı kod veya ağır yapay zekâ modeli çalıştırmaz. Yeni bir backend, ücretli servis veya harici API eklemeden önce bu sınırlamayı açıklayın.
 
