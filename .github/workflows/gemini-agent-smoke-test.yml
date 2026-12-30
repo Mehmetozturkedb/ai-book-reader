@@ -1,0 +1,70 @@
+name: Gemini Agent Smoke Test
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: gemini-agent-smoke-test
+  cancel-in-progress: false
+
+jobs:
+  gemini-smoke-test:
+    name: Verify free Gemini API connection
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check required secret
+        shell: bash
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          set -euo pipefail
+          if [ -z "${GEMINI_API_KEY:-}" ]; then
+            echo "::error::GEMINI_API_KEY repository secret is missing."
+            exit 1
+          fi
+
+      - name: Send a minimal test request to Gemini
+        shell: bash
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          set -euo pipefail
+          set +x
+          curl --silent --show-error --fail-with-body \
+            --max-time 90 \
+            --request POST \
+            --url "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent" \
+            --header "Content-Type: application/json" \
+            --header "x-goog-api-key: ${GEMINI_API_KEY}" \
+            --data '{"contents":[{"parts":[{"text":"You are the Gemini implementation agent in a zero-cost, human-approved GitHub project. Reply with exactly: GEMINI_CONNECTION_OK"}]}],"generationConfig":{"temperature":0,"maxOutputTokens":32}}' \
+            --output gemini-response.json
+
+      - name: Validate and save the model response
+        shell: bash
+        run: |
+          set -euo pipefail
+          node <<'NODE'
+          const fs = require("node:fs");
+          const data = JSON.parse(fs.readFileSync("gemini-response.json", "utf8"));
+          const text = data.candidates?.[0]?.content?.parts
+            ?.map((part) => part.text || "")
+            .join("")
+            .trim();
+          if (!text) {
+            throw new Error("Gemini returned no text candidate.");
+          }
+          fs.writeFileSync("gemini-smoke-test.txt", text + "\n");
+          console.log("Gemini returned a valid text response.");
+          NODE
+
+      - name: Upload test result
+        uses: actions/upload-artifact@v4
+        with:
+          name: gemini-smoke-test-result
+          path: gemini-smoke-test.txt
+          if-no-files-found: error
+          retention-days: 3
