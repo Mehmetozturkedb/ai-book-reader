@@ -8,6 +8,19 @@ Use ElevenReader / Eleven v4 as a listening-quality benchmark, not as a dependen
 
 The app remains 0 TL: no paid API, subscription, trial, hosted inference endpoint, or card-required service.
 
+## Voice discovery and preview UX
+
+The install package must stay small. Voice weights are optional assets and must never be bundled in the APK or checked into Git.
+
+1. Add a **Voice Library** screen with voice cards, language, voice character, expressive styles, exact package size, license/attribution, and online/offline availability.
+2. Before any model download, let the user play short, pre-generated sample clips over the internet. Samples should demonstrate the same fixed Turkish passage in neutral narration and available emotional styles, so voices can be compared fairly.
+3. Preview clips are static audio assets, not live inference. Host only openly licensed/generated samples on a stable, genuinely free static host; keep the sample files small and cache them temporarily. If a reliable free host is unavailable, ship a tiny set of samples in a separate optional preview-assets download rather than adding a paid dependency.
+4. Clearly distinguish **Sample preview** from **My text preview**. A static sample cannot promise how a user's own paragraph will sound.
+5. Do not offer cloud synthesis of arbitrary user text unless a stable provider explicitly permits the use, provides a sufficient free allowance, and requires no payment card. No unofficial proxies, scraping, or hidden API keys in the app. If no such provider exists, state that custom-text live preview is unavailable before model download; let users preview the fixed samples instead.
+6. After preview, the user can choose **Download voice pack**. Show total download size, required free storage, license, and whether the voice works offline. Download only required model files; exclude optional large auxiliary models unless a feature actually needs them.
+7. Downloads must support progress, pause/resume, retry, checksum verification, and deletion. Store assets in app-private storage and retain them across app updates. A model download must never be required to install or launch the reader.
+8. The existing Android system TTS remains available as the built-in fallback when no voice pack is installed, when the phone is offline, or when a model fails.
+
 ## Candidate assessment
 
 ### First Android proof-of-concept: SEDA TTS v0.1
@@ -56,7 +69,6 @@ For an optional expressive engine, introduce an engine boundary rather than repl
 8. Start with sentence-level highlighting based on segment playback. Exact word-level timing requires a separately verified alignment source; do not pretend generated waveform duration alone provides word timestamps.
 9. Download model assets only after the user chooses the optional engine, show exact size and storage needs, verify checksums, keep the download resumable, and allow deletion. The system TTS fallback must work without model files or internet.
 10. Do not add model files to the APK or Git repository. Model license and attribution must be shown in an in-app credits screen before release.
-
 
 ## SEDA ONNX contract inspection (source-code review)
 
