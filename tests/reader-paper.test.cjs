@@ -44,7 +44,7 @@ test("valid custom paper image is applied without network access", () => {
   const image = "data:image/jpeg;base64,ZmFrZQ==";
   const app = boot({ aiBookReaderPaperImage: image });
   assert.equal(app.reader.dataset.paperImage, "true");
-  assert.match(app.reader.style.backgroundImage, /data:image\\/jpeg;base64/);
+  assert.ok(app.reader.style.backgroundImage.includes("data:image/jpeg;base64"));
 });
 
 test("clearing custom paper image removes it from the page", () => {
