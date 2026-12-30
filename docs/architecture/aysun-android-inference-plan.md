@@ -32,6 +32,8 @@ The model produces mono float audio at 22,050 Hz. The graph sequence is BERT tex
 ## Android implementation stages
 
 ### Gate A — model and tokenizer contract
+- Prefer a maintained Hugging Face Tokenizers Rust implementation exposed to Android through JNI over a hand-written WordPiece approximation. A community Android reference project (HFTA) demonstrates this Rust-to-Java bridge pattern; it must be evaluated for maintenance, ABI coverage and binary size before adoption.
+- Keep the tokenizer local/offline after the small `tokenizer.json` asset is installed; do not require a cloud tokenizer call.
 - Add a tokenizer implementation that is demonstrably compatible with the exact `tokenizer.json` (including normalizer, pre-tokenizer, WordPiece continuation prefix, offsets, and special tokens).
 - Add small golden tests comparing Android token IDs, offsets, normalized text, symbol IDs and tensor dimensions with upstream `sedalib` outputs.
 - Fail clearly on unsupported tokenizer JSON features; never silently substitute a different tokenizer.
