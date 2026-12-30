@@ -11,8 +11,9 @@ on:
       - feature/button-display-options
       - feature/colored-bookmarks
       - feature/chapter-list-panel
+      - feature/bookshelf-reader-integration
   pull_request:
-    branches: [feature/reader-paper-textures, feature/in-book-search, feature/button-display-options, feature/colored-bookmarks, feature/chapter-list-panel]
+    branches: [feature/reader-paper-textures, feature/in-book-search, feature/button-display-options, feature/colored-bookmarks, feature/chapter-list-panel, feature/bookshelf-reader-integration]
   workflow_dispatch:
 
 permissions:
