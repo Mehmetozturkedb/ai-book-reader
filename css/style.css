@@ -556,3 +556,10 @@ body[data-button-display="both"] .transport-controls .play-btn {
   border-radius: 18px;
   font-size: .9rem;
 }
+
+
+.bookmark-tools { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+.bookmark-tools select { min-width:110px; padding:8px; border:1px solid var(--border); border-radius:10px; background:var(--surface-2); color:var(--text); }
+.bookmark-list { display:flex; gap:7px; flex-wrap:wrap; margin:0 0 10px; }
+.bookmark-chip { display:inline-flex; align-items:center; gap:6px; border:1px solid var(--border); border-left:5px solid var(--bookmark-color, var(--accent)); border-radius:9px; padding:6px 9px; background:var(--surface-2); color:var(--text); font-size:.78rem; }
+.bookmark-chip button { border:0; background:transparent; color:inherit; padding:2px; }
