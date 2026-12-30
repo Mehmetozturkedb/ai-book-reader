@@ -32,8 +32,15 @@
     if (!("wakeLock" in navigator) || document.visibilityState !== "visible" || !state.isPlaying) return;
     try {
       if (state.wakeLock && !state.wakeLock.released) return;
-      state.wakeLock = await navigator.wakeLock.request("screen");
-      state.wakeLock.addEventListener("release", () => { state.wakeLock = null; });
+      const lock = await navigator.wakeLock.request("screen");
+      if (!state.isPlaying || document.visibilityState !== "visible") {
+        await lock.release();
+        return;
+      }
+      state.wakeLock = lock;
+      lock.addEventListener("release", () => {
+        if (state.wakeLock === lock) state.wakeLock = null;
+      });
     } catch (error) {
       // Wake Lock is an optional battery-saving enhancement; speech must still work without it.
       state.wakeLock = null;
