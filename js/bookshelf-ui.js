@@ -8,6 +8,8 @@
   const BACKGROUND_KEY = "aiBookReaderShelfBackground";
   const defaults = ["Dram", "Gerilim", "Biyografi", "Distopya", "Fantastik", "Bilim kurgu", "Tarih", "Şiir"];
   let rendering = false;
+  const allCards = new Map();
+  const ORDER_KEY = "aiBookReaderBookOrder";
   const $ = (id) => document.getElementById(id);
   function read(key, fallback) {
     try { const value = JSON.parse(localStorage.getItem(key) || "null"); return value == null ? fallback : value; }
@@ -21,7 +23,39 @@
     return Array.isArray(stored) ? stored.filter((v) => typeof v === "string" && v.trim()).slice(0, 40) : defaults.slice();
   }
   function bookGenres() { return read(BOOK_GENRES_KEY, {}); }
+  function bookOrder() { const value = read(ORDER_KEY, []); return Array.isArray(value) ? value.filter((id) => typeof id === "string") : []; }
+  function saveBookOrder(ids) { write(ORDER_KEY, ids); }
   function settings() { return read(SETTINGS_KEY, { shelves: 5, perShelf: 4, template: "wood" }); }
+  function addOrderControls(card) {
+    if (card.querySelector(".book-card-order")) return;
+    const controls = document.createElement("div");
+    controls.className = "book-card-order";
+    const up = document.createElement("button");
+    up.type = "button"; up.className = "btn btn-ghost"; up.textContent = "↑";
+    up.setAttribute("aria-label", "Kitabı bir sıra yukarı taşı");
+    up.title = "Bir sıra yukarı";
+    const down = document.createElement("button");
+    down.type = "button"; down.className = "btn btn-ghost"; down.textContent = "↓";
+    down.setAttribute("aria-label", "Kitabı bir sıra aşağı taşı");
+    down.title = "Bir sıra aşağı";
+    up.addEventListener("click", () => moveBook(card.dataset.bookId, -1));
+    down.addEventListener("click", () => moveBook(card.dataset.bookId, 1));
+    controls.append(up, down);
+    const info = card.querySelector(".library-item-info");
+    if (info) info.appendChild(controls); else card.appendChild(controls);
+  }
+  function moveBook(bookId, direction) {
+    const ids = Array.from(allCards.keys());
+    const stored = bookOrder();
+    const ordered = stored.filter((id) => ids.includes(id));
+    ids.forEach((id) => { if (!ordered.includes(id)) ordered.push(id); });
+    const index = ordered.indexOf(bookId);
+    const target = index + direction;
+    if (index < 0 || target < 0 || target >= ordered.length) return;
+    [ordered[index], ordered[target]] = [ordered[target], ordered[index]];
+    saveBookOrder(ordered);
+    render();
+  }
   function fillGenreFilter() {
     const filter = $("bookshelfGenreFilter");
     if (!filter) return;
@@ -39,6 +73,7 @@
   function applyGenresToCards(cards) {
     const mapping = bookGenres(), options = genres();
     cards.forEach((card) => {
+      addOrderControls(card);
       if (card.querySelector(".book-card-genre")) return;
       const info = card.querySelector(".library-item-info");
       const title = info && info.querySelector("strong");
@@ -81,13 +116,29 @@
   function render() {
     if (rendering) return;
     const cards = Array.from(list.querySelectorAll(".library-item"));
-    if (!cards.length) return;
+    if (!cards.length && !allCards.size) return;
     rendering = true;
     try {
       applyGenresToCards(cards);
+      const directCards = Array.from(list.querySelectorAll(":scope > .library-item"));
+      if (directCards.length) directCards.forEach((card) => allCards.set(card.dataset.bookId, card));
+      const currentCards = Array.from(allCards.values());
+      const storedOrder = bookOrder();
+      const orderedIds = storedOrder.filter((id) => allCards.has(id));
+      currentCards.forEach((card) => { if (!orderedIds.includes(card.dataset.bookId)) orderedIds.push(card.dataset.bookId); });
+      const byId = new Map(currentCards.map((card) => [card.dataset.bookId, card]));
+      const orderedCards = orderedIds.map((id) => byId.get(id)).filter(Boolean);
       const mapping = bookGenres(), filter = $("bookshelfGenreFilter");
       const selected = filter ? filter.value : "all";
-      const visible = cards.filter((card) => selected === "all" || mapping[card.dataset.bookId] === selected);
+      const visible = orderedCards.filter((card) => selected === "all" || mapping[card.dataset.bookId] === selected);
+      if (!visible.length) {
+        const empty = document.createElement("p");
+        empty.className = "bookshelf-empty-filter";
+        empty.textContent = selected === "all" ? "Henüz kitap eklenmemiş." : "Bu türde henüz kitap yok.";
+        list.classList.add("bookshelf-layout");
+        list.replaceChildren(empty);
+        return;
+      }
       const controls = settings();
       const perShelf = Math.max(1, Math.min(12, Number($("booksPerShelf") && $("booksPerShelf").value) || controls.perShelf || 4));
       const requestedShelves = Math.max(1, Math.min(20, Number($("bookshelfCount") && $("bookshelfCount").value) || controls.shelves || 5));
@@ -188,7 +239,15 @@
       });
     });
     const observer = new MutationObserver(() => {
-      if (!rendering && list.querySelector(":scope > .library-item")) render();
+      if (rendering) return;
+      const directCards = Array.from(list.querySelectorAll(":scope > .library-item"));
+      if (directCards.length) {
+        allCards.clear();
+        directCards.forEach((card) => allCards.set(card.dataset.bookId, card));
+        render();
+      } else if (list.querySelector(":scope > .placeholder")) {
+        allCards.clear();
+      }
     });
     observer.observe(list, { childList: true });
     render();
