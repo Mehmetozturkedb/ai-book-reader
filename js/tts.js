@@ -138,6 +138,7 @@
           if (token !== this._activeToken) return;
           await this.native.speakQueue({ paragraphs: values, rate: Number(this.rate) || 1.0, language: "tr-TR" });
         }
+        if (token === this._activeToken) await this.native.finishQueue();
       } catch (error) {
         if (token === this._activeToken) {
           this.isPlaying = false;
