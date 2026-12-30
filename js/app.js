@@ -5,7 +5,8 @@
   const el = {
     status: $("statusText"), file: $("fileInput"), title: $("bookTitle"), meta: $("bookMeta"),
     initials: $("coverInitials"), play: $("playBtn"), seek: $("seekRange"), current: $("currentPosLabel"),
-    percent: $("percentLabel"), time: $("readingTimeLabel"), reader: $("readerContent"), chapter: $("chapterSelect"),\n    searchInput: $("bookSearchInput"), searchPrev: $("bookSearchPrev"), searchNext: $("bookSearchNext"), searchStatus: $("bookSearchStatus"),
+    percent: $("percentLabel"), time: $("readingTimeLabel"), reader: $("readerContent"), chapter: $("chapterSelect"),
+    searchInput: $("bookSearchInput"), searchPrev: $("bookSearchPrev"), searchNext: $("bookSearchNext"), searchStatus: $("bookSearchStatus"),
     voice: $("voiceSelect"), rate: $("rateSelect"), sleep: $("sleepSelect"),
     player: $("playerView"), readerView: $("readerView"), settings: $("settingsDrawer"), library: $("libraryPanel"), libraryList: $("libraryList")
   };
