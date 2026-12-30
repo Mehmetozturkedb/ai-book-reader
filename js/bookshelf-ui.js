@@ -116,7 +116,7 @@
   function render() {
     if (rendering) return;
     const cards = Array.from(list.querySelectorAll(".library-item"));
-    if (!cards.length) return;
+    if (!cards.length && !allCards.size) return;
     rendering = true;
     try {
       applyGenresToCards(cards);
@@ -131,6 +131,14 @@
       const mapping = bookGenres(), filter = $("bookshelfGenreFilter");
       const selected = filter ? filter.value : "all";
       const visible = orderedCards.filter((card) => selected === "all" || mapping[card.dataset.bookId] === selected);
+      if (!visible.length) {
+        const empty = document.createElement("p");
+        empty.className = "bookshelf-empty-filter";
+        empty.textContent = selected === "all" ? "Henüz kitap eklenmemiş." : "Bu türde henüz kitap yok.";
+        list.classList.add("bookshelf-layout");
+        list.replaceChildren(empty);
+        return;
+      }
       const controls = settings();
       const perShelf = Math.max(1, Math.min(12, Number($("booksPerShelf") && $("booksPerShelf").value) || controls.perShelf || 4));
       const requestedShelves = Math.max(1, Math.min(20, Number($("bookshelfCount") && $("bookshelfCount").value) || controls.shelves || 5));
