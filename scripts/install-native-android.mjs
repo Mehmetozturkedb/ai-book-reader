@@ -8,12 +8,12 @@ const manifest = await readFile(manifestPath, "utf8");
 const permissionBlock = [
   '<uses-permission android:name="android.permission.FOREGROUND_SERVICE" />',
   '<uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />'
-].join("\\n    ");
-let updated = manifest.replace("<application", permissionBlock + "\\n    <application");
+].join("\n    ");
+let updated = manifest.replace("<application", permissionBlock + "\n    <application");
 updated = updated.replace("</application>", [
   '        <service android:name=".NativeTtsService" android:exported="false" android:foregroundServiceType="mediaPlayback" />',
   "    </application>"
-].join("\\n"));
+].join("\n"));
 await writeFile(manifestPath, updated);
 
 const javaRoot = path.join(app, "src", "main", "java", "com", "mehmetozturk", "aibookreader");
@@ -40,7 +40,7 @@ public class MainActivity extends BridgeActivity {
 const gradlePath = path.join(app, "build.gradle");
 let gradle = await readFile(gradlePath, "utf8");
 if (!gradle.includes("androidx.media:media")) {
-  gradle = gradle.replace(/dependencies\\s*\\{/, 'dependencies {\\n    implementation "androidx.media:media:1.7.0"');
+  gradle = gradle.replace(/dependencies\s*\{/, 'dependencies {\n    implementation "androidx.media:media:1.7.0"');
 }
 await writeFile(gradlePath, gradle);
 console.log("Installed the local Native TTS plugin and foreground service.");
