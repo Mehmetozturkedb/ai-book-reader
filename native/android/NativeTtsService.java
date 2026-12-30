@@ -156,7 +156,7 @@ public class NativeTtsService extends Service implements TextToSpeech.OnInitList
     }
 
     private void finishIfQueueEmpty() {
-        if (queueComplete && queue.isEmpty() && currentText.isEmpty()) finishPlayback();
+        if (queue.isEmpty() && currentText.isEmpty()) finishPlayback();
     }
 
     private void beginNext() {
@@ -212,7 +212,8 @@ public class NativeTtsService extends Service implements TextToSpeech.OnInitList
     private void resumeSpeech() {
         if (paused) {
             paused = false;
-            speakFromOffset();
+            if (currentText.isEmpty()) beginNext();
+            else speakFromOffset();
             broadcast("resumed", completedCount);
             updateNotification();
             updatePlaybackState(true);
