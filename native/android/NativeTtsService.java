@@ -131,6 +131,10 @@ public class NativeTtsService extends Service implements TextToSpeech.OnInitList
             handler.removeCallbacks(finishWhenQueueEmpty);
             startForegroundCompat();
             if (ready && currentText.isEmpty() && !paused) beginNext();
+        } else if (ACTION_QUEUE_COMPLETE.equals(action)) {
+            queueComplete = true;
+            handler.removeCallbacks(finishWhenQueueEmpty);
+            if (currentText.isEmpty() && queue.isEmpty()) finishPlayback();
         } else if (ACTION_PAUSE.equals(action)) {
             pauseSpeech();
         } else if (ACTION_RESUME.equals(action)) {
@@ -173,6 +177,9 @@ public class NativeTtsService extends Service implements TextToSpeech.OnInitList
             currentText = queue.removeFirst();
             resumeOffset = 0;
             speakFromOffset();
+        } else if (queueComplete) {
+            handler.removeCallbacks(finishWhenQueueEmpty);
+            finishPlayback();
         } else {
             handler.removeCallbacks(finishWhenQueueEmpty);
             handler.postDelayed(finishWhenQueueEmpty, 5000);
