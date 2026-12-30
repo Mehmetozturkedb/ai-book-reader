@@ -68,7 +68,7 @@ public class NativeTtsPlugin extends Plugin {
         Intent intent = new Intent(getContext(), NativeTtsService.class);
         intent.setAction(NativeTtsService.ACTION_QUEUE);
         intent.putStringArrayListExtra("paragraphs", paragraphs);
-        intent.putExtra("rate", (float) Math.max(0.5, Math.min(2.0, call.getDouble("rate", 1.0)));
+        intent.putExtra("rate", (float) Math.max(0.5, Math.min(2.0, call.getDouble("rate", 1.0))));
         intent.putExtra("language", call.getString("language", "tr-TR"));
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) getContext().startForegroundService(intent);
         else getContext().startService(intent);
