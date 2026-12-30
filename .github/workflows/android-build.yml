@@ -8,8 +8,9 @@ on:
       - feature/reader-paper-textures
       - feature/in-book-search
       - feature/expanded-app-themes
+      - feature/button-display-options
   pull_request:
-    branches: [feature/reader-paper-textures, feature/in-book-search]
+    branches: [feature/reader-paper-textures, feature/in-book-search, feature/button-display-options]
   workflow_dispatch:
 
 permissions:
