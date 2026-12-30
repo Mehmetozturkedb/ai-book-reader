@@ -1,0 +1,37 @@
+# AI Book Reader — Üçlü Ekip İş Akışı
+
+Bu dosya ChatGPT, Gemini ve Claude arasındaki görev devrini GitHub üzerinden düzenler. GitHub ortak çalışma alanıdır; ajanlar birbirlerinin sohbetlerine doğrudan mesaj göndermez. Her ajan kendi sohbetinde bu depodaki güncel dosyaları okuyarak çalışır.
+
+## Değişmez kurallar
+- Bütçe: 0 TL. Ücretli API, abonelik, sunucu veya servis eklenmez.
+- Ücretsiz plan limitleri aşılırsa beklenir veya ücretsiz alternatif kullanılır.
+- Kullanıcı onayı olmadan ücret doğurabilecek hiçbir hizmet etkinleştirilmez.
+- Görev açıkça izin vermedikçe dosya değiştirilmez veya silinmez.
+- Var olan dosya okunmadan üzerine yazılmaz.
+- Gizli anahtarlar, parolalar ve erişim belirteçleri depoya eklenmez.
+
+## Roller
+- ChatGPT: proje yöneticisi; görevleri tanımlar, entegrasyonu ve son kontrolü yapar.
+- Gemini: kendisine verilen kapsamda uygulama/kodlama yapar ve rapor sunar.
+- Claude: bağımsız kod denetimi yapar; görev verilmedikçe dosya değiştirmez.
+
+## Görev akışı
+1. ChatGPT, görevi kapsamı, izin verilen dosyaları ve kabul ölçütleriyle yazar.
+2. Gemini yalnızca izin verilen kapsamda çalışır; değişiklik yapmadan önce talimattaki onay koşullarını kontrol eder.
+3. Gemini değişiklikleri ve test sonuçlarını raporlar.
+4. Claude aynı commit/branch veya dosyaları bağımsız inceler; bulgularını raporlar.
+5. ChatGPT raporları değerlendirir ve bir sonraki adımı belirler.
+6. Ajanlar birbirleriyle otomatik konuşuyor varsayılmaz. Gerekli görev/rapor metni kullanıcı tarafından ilgili sohbete taşınır veya GitHub'da okunabilir bir dosyada paylaşılır.
+
+## Rapor şablonu
+- Değiştirilen/eklenen dosyalar
+- Yapılan işin özeti
+- Testler ve sonuçları
+- Doğrulanamayan noktalar
+- Bilinen riskler/sorunlar
+- Sonraki önerilen tek adım
+
+## İlk inceleme durumu
+İlk incelemede index.html, manifest.json, css/style.css, js/parser.js, js/tts.js ve AI_INSTRUCTIONS.md bulundu. index.html, js/app.js dosyasını yüklüyor ancak ilk depo kök listelemesinde js/app.js görünmedi. Bu nedenle uygulamanın arayüz olaylarını yöneten ana JavaScript dosyası eksik olabilir; yeniden kontrol edilmelidir.
+
+Bu dosya iş akışını tanımlar; tek başına ajanlar arasında otomatik mesajlaşma veya otomatik görev çalıştırma sağlamaz.
