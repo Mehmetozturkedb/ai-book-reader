@@ -96,7 +96,13 @@
 
       <section id="readerView" class="reader-view">
         <div class="reader-header">
-          <select id="chapterSelect"></select>
+          <select id="chapterSelect" aria-label="Bölüm seç"></select>
+          <div class="reader-search" role="search" aria-label="Kitap içinde ara">
+            <input id="bookSearchInput" type="search" placeholder="Kitapta kelime ara…" autocomplete="off" aria-label="Kitapta kelime ara" />
+            <button id="bookSearchPrev" class="btn btn-ghost" type="button" aria-label="Önceki sonuç" disabled>↑</button>
+            <button id="bookSearchNext" class="btn btn-ghost" type="button" aria-label="Sonraki sonuç" disabled>↓</button>
+            <span id="bookSearchStatus" role="status" aria-live="polite">Kitapta ara</span>
+          </div>
         </div>
         <article id="readerContent" class="reader-content">
           <p class="placeholder">Okumak için yukarıdan bir PDF, EPUB veya TXT dosyası seç.</p>
@@ -174,6 +180,7 @@
   <script src="js/parser.js"></script>
   <script src="js/tts.js"></script>
   <script src="js/library.js"></script>
+  <script src="js/book-search.js"></script>
   <script src="js/app.js"></script>
   <script src="js/reader-paper.js"></script>
 </body>

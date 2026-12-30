@@ -6,6 +6,9 @@ on:
       - feature/native-android-tts
       - feature/reading-sentence-progress
       - feature/reader-paper-textures
+      - feature/in-book-search
+  pull_request:
+    branches: [feature/reader-paper-textures]
   workflow_dispatch:
 
 permissions:

@@ -1,11 +1,12 @@
 (function () {
   "use strict";
   const $ = (id) => document.getElementById(id);
-  const state = { book: null, flat: null, bookId: null, chapterIndex: 0, paragraphIndex: 0, isPlaying: false, completed: false, view: "player", sleepTimer: null, engine: null, wakeLock: null, nativeQueueActive: false, elapsedMs: 0, elapsedStartedAt: 0, elapsedTimer: null, sentenceOffset: 0 };
+  const state = { book: null, flat: null, bookId: null, chapterIndex: 0, paragraphIndex: 0, isPlaying: false, completed: false, view: "player", sleepTimer: null, engine: null, wakeLock: null, nativeQueueActive: false, elapsedMs: 0, elapsedStartedAt: 0, elapsedTimer: null, sentenceOffset: 0, searchResults: [], activeSearchIndex: -1, searchQuery: "" };
   const el = {
     status: $("statusText"), file: $("fileInput"), title: $("bookTitle"), meta: $("bookMeta"),
     initials: $("coverInitials"), play: $("playBtn"), seek: $("seekRange"), current: $("currentPosLabel"),
     percent: $("percentLabel"), time: $("readingTimeLabel"), reader: $("readerContent"), chapter: $("chapterSelect"),
+    searchInput: $("bookSearchInput"), searchPrev: $("bookSearchPrev"), searchNext: $("bookSearchNext"), searchStatus: $("bookSearchStatus"),
     voice: $("voiceSelect"), rate: $("rateSelect"), sleep: $("sleepSelect"),
     player: $("playerView"), readerView: $("readerView"), settings: $("settingsDrawer"), library: $("libraryPanel"), libraryList: $("libraryList")
   };
@@ -135,6 +136,53 @@
     updateProgress();
     updateReadingTime();
   }
+  function updateBookSearch() {
+    state.searchQuery = el.searchInput ? el.searchInput.value.trim() : "";
+    state.searchResults = state.book && state.searchQuery && window.BookSearch
+      ? window.BookSearch.findMatches(state.book.chapters, state.searchQuery)
+      : [];
+    state.activeSearchIndex = state.searchResults.length ? Math.min(Math.max(state.activeSearchIndex, 0), state.searchResults.length - 1) : -1;
+    if (el.searchStatus) {
+      el.searchStatus.textContent = state.searchQuery
+        ? (state.searchResults.length ? (state.searchResults.length + " sonuç") : "Sonuç bulunamadı")
+        : "Kitapta ara";
+    }
+    if (el.searchPrev) el.searchPrev.disabled = state.searchResults.length < 2;
+    if (el.searchNext) el.searchNext.disabled = state.searchResults.length < 2;
+    if (el.reader && state.book) renderChapter();
+  }
+  function goToSearchResult(direction) {
+    if (!state.searchResults.length) return;
+    const total = state.searchResults.length;
+    state.activeSearchIndex = (state.activeSearchIndex + direction + total) % total;
+    const result = state.searchResults[state.activeSearchIndex];
+    setPosition(result.ci, result.pi);
+    const marks = el.reader ? el.reader.querySelectorAll(".search-match-active") : [];
+    if (marks.length) marks[0].scrollIntoView({ block: "center", behavior: "smooth" });
+    if (el.searchStatus) el.searchStatus.textContent = (state.activeSearchIndex + 1) + " / " + total;
+  }
+  function appendSearchMarks(span, part, ci, pi) {
+    const query = state.searchQuery;
+    if (!query || !window.BookSearch) { span.textContent = part.text; return; }
+    const lowerText = part.text.toLocaleLowerCase("tr-TR");
+    const lowerQuery = query.toLocaleLowerCase("tr-TR");
+    let cursor = 0;
+    let match = lowerText.indexOf(lowerQuery);
+    if (match < 0) { span.textContent = part.text; return; }
+    while (match >= 0) {
+      if (match > cursor) span.appendChild(document.createTextNode(part.text.slice(cursor, match)));
+      const mark = document.createElement("mark");
+      mark.className = "search-match";
+      if (state.searchResults.some((item, index) => item.ci === ci && item.pi === pi && item.offset === part.start + match && index === state.activeSearchIndex)) {
+        mark.classList.add("search-match-active");
+      }
+      mark.textContent = part.text.slice(match, match + query.length);
+      span.appendChild(mark);
+      cursor = match + query.length;
+      match = lowerText.indexOf(lowerQuery, cursor);
+    }
+    if (cursor < part.text.length) span.appendChild(document.createTextNode(part.text.slice(cursor)));
+  }
   function renderChapter() {
     const chapter = currentChapter();
     if (!chapter || !el.reader) return;
@@ -143,7 +191,7 @@
       const p = document.createElement("p");
       sentenceParts(text).forEach((part) => {
         const span = document.createElement("span");
-        span.textContent = part.text;
+        appendSearchMarks(span, part, state.chapterIndex, index);
         span.dataset.sentenceStart = String(part.start);
         span.dataset.sentenceEnd = String(part.end);
         if (index === state.paragraphIndex && state.sentenceOffset >= part.start && state.sentenceOffset < part.end) span.classList.add("active-sentence");
@@ -433,7 +481,9 @@
         paragraphs: (chapter.paragraphs || []).filter((p) => typeof p === "string" && p.trim())
       })).filter((chapter) => chapter.paragraphs.length);
       if (!parsed.chapters.length) throw new Error("Dosyada okunabilir metin bulunamadı.");
-      state.book = parsed; state.flat = null; state.chapterIndex = 0; state.paragraphIndex = 0; state.sentenceOffset = 0; state.completed = false; state.elapsedMs = 0; state.elapsedStartedAt = 0; updateReadingTime();
+      state.book = parsed; state.flat = null; state.chapterIndex = 0; state.paragraphIndex = 0; state.sentenceOffset = 0; state.completed = false; state.elapsedMs = 0; state.elapsedStartedAt = 0; state.searchResults = []; state.activeSearchIndex = -1; updateReadingTime();
+      if (el.searchInput) el.searchInput.value = "";
+      if (el.searchStatus) el.searchStatus.textContent = "Kitapta ara";
       state.bookId = savedRecord ? savedRecord.id : makeBookId();
       renderBook(); showView("player");
       if (!savedRecord && window.BookLibrary) {
@@ -463,6 +513,9 @@
       if (item) setPosition(item.ci, item.pi);
     });
     if (el.chapter) el.chapter.addEventListener("change", () => { stop(); setPosition(Number(el.chapter.value), 0); });
+    if (el.searchInput) el.searchInput.addEventListener("input", () => { state.activeSearchIndex = 0; updateBookSearch(); });
+    if (el.searchPrev) el.searchPrev.addEventListener("click", () => goToSearchResult(-1));
+    if (el.searchNext) el.searchNext.addEventListener("click", () => goToSearchResult(1));
     if ($("toggleViewBtn")) $("toggleViewBtn").addEventListener("click", () => showView(state.view === "player" ? "reader" : "player"));
     if ($("toggleSettingsBtn")) $("toggleSettingsBtn").addEventListener("click", () => openSettings(true));
     if ($("toggleLibraryBtn")) $("toggleLibraryBtn").addEventListener("click", async () => { if (el.library) el.library.hidden = false; await refreshLibrary(); });
@@ -489,7 +542,7 @@
     window.addEventListener("beforeunload", () => { stop(); if (state.sleepTimer) clearTimeout(state.sleepTimer); });
   }
   function init() {
-    if (!window.TTSEngine || !window.BookParser) { status("Kitap veya ses modülü yüklenemedi", true); return; }
+    if (!window.TTSEngine || !window.BookParser || !window.BookSearch) { status("Kitap veya ses modülü yüklenemedi", true); return; }
     state.engine = new window.TTSEngine();
     state.engine.onError = (error) => { state.isPlaying = false; pauseElapsedClock(); state.nativeQueueActive = false; releaseScreenWakeLock(); updateButton(); status(error && error.message ? error.message : "Seslendirme hatası", true); };
     state.engine.onStart = () => status("Okunuyor");

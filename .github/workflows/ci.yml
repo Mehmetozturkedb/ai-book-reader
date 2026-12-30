@@ -2,7 +2,7 @@ name: AI Book Reader CI
 
 on:
   pull_request:
-    branches: [main, feature/core-app-js, feature/reading-sentence-progress]
+    branches: [main, feature/core-app-js, feature/reading-sentence-progress, feature/reader-paper-textures]
   push:
     branches:
       - "automation/**"
