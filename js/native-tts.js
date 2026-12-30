@@ -1,4 +1,4 @@
-import { Capacitor, registerPlugin } from "../vendor/capacitor-core/index.js";
+import { Capacitor, registerPlugin } from "../vendor/capacitor-core/dist/index.js";
 
 window.Capacitor = Capacitor;
 
