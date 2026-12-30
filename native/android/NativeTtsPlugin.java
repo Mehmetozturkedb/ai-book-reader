@@ -26,6 +26,7 @@ public class NativeTtsPlugin extends Plugin {
                 String event = intent.getStringExtra("event");
                 JSObject data = new JSObject();
                 data.put("event", event == null ? "finished" : event);
+                data.put("completedCount", intent.getIntExtra("completedCount", 0));
                 notifyListeners("playbackEvent", data);
             }
         };
