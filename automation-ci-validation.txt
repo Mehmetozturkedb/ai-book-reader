@@ -1,0 +1,1 @@
+Temporary validation marker for Android Wake Lock changes. Not included in PR #12.
