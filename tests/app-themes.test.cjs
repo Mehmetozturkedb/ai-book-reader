@@ -11,9 +11,11 @@ const app = fs.readFileSync("js/app.js", "utf8");
 const themes = ["theme-amoled", "theme-slate", "theme-sepia", "theme-light", "theme-ocean", "theme-forest", "theme-rose", "theme-paper"];
 
 test("all eight themes are selectable in personalization", () => {
-  const select = html.match(/<select id="themeSelect">([\\s\\S]*?)<\\/select>/);
-  assert.ok(select, "theme selector exists");
-  for (const theme of themes) assert.match(select[1], new RegExp('value="' + theme + '"'));
+  const selectStart = html.indexOf('<select id="themeSelect">');
+  const selectEnd = html.indexOf("</select>", selectStart);
+  assert.notEqual(selectStart, -1, "theme selector exists");
+  const select = html.slice(selectStart, selectEnd);
+  for (const theme of themes) assert.ok(select.includes('value="' + theme + '"'), theme + " option exists");
 });
 
 test("all selectable themes have a CSS palette", () => {
