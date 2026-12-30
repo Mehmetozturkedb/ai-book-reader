@@ -153,6 +153,21 @@
         <label for="pauseRange">Paragraf Arası Bekleme (ms)</label>
         <input id="pauseRange" type="range" min="0" max="1500" step="100" value="300" />
       </div>
+      <div class="setting-row setting-row-stack">
+        <label for="readerPaperStyle">Okuma sayfası görünümü</label>
+        <select id="readerPaperStyle">
+          <option value="default">Temanın varsayılanı</option>
+          <option value="cream">Krem kâğıt</option>
+          <option value="classic">Eski kitap</option>
+          <option value="gray">Açık gri</option>
+          <option value="sage">Adaçayı</option>
+          <option value="night">Gece siyahı</option>
+        </select>
+        <label class="btn btn-ghost" for="readerPaperImageInput">Kendi kâğıt görselini yükle</label>
+        <input id="readerPaperImageInput" type="file" accept="image/png,image/jpeg,image/webp" hidden />
+        <button id="clearReaderPaperImage" class="btn btn-ghost" type="button">Görseli kaldır</button>
+        <span id="readerPaperStatus" class="setting-help" role="status">Seçimin bu cihazda saklanır.</span>
+      </div>
     </aside>
   </div>
 
@@ -160,5 +175,6 @@
   <script src="js/tts.js"></script>
   <script src="js/library.js"></script>
   <script src="js/app.js"></script>
+  <script src="js/reader-paper.js"></script>
 </body>
 </html>
