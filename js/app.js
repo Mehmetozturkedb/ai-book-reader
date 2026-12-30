@@ -130,11 +130,29 @@
     if (state.engine.native && !state.nativeQueueActive) {
       const startPosition = position();
       const queueItems = [];
+      const encoder = new TextEncoder();
+      const splitUtf8 = (value, limit) => {
+        const chunks = [];
+        let chunk = "";
+        let chunkBytes = 0;
+        for (const character of value) {
+          const characterBytes = encoder.encode(character).length;
+          if (chunk && chunkBytes + characterBytes > limit) {
+            chunks.push(chunk);
+            chunk = "";
+            chunkBytes = 0;
+          }
+          chunk += character;
+          chunkBytes += characterBytes;
+        }
+        if (chunk) chunks.push(chunk);
+        return chunks;
+      };
       flatParagraphs().slice(startPosition).forEach((item) => {
         const value = String(item.text || "");
-        for (let offset = 0; offset < value.length; offset += 70000) {
-          queueItems.push({ ci: item.ci, pi: item.pi, text: value.slice(offset, offset + 70000) });
-        }
+        splitUtf8(value, 32 * 1024).forEach((part) => {
+          queueItems.push({ ci: item.ci, pi: item.pi, text: part });
+        });
       });
       state.nativeQueueActive = true;
       state.engine.speakQueue(queueItems.map((item) => item.text), (completedCount) => {
