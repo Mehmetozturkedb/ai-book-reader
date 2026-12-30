@@ -95,7 +95,7 @@
       const template = ["wood", "walnut", "minimal"].includes(controls.template) ? controls.template : "wood";
       list.dataset.shelfTemplate = template;
       const customBackground = read(BACKGROUND_KEY, "");
-      if (typeof customBackground === "string" && /^data:image\\/(jpeg|png|webp);base64,/.test(customBackground)) {
+      if (typeof customBackground === "string" && ["data:image/jpeg;base64,", "data:image/png;base64,", "data:image/webp;base64,"].some((prefix) => customBackground.startsWith(prefix))) {
         list.style.setProperty("--bookshelf-custom-image", 'url("' + customBackground + '")');
         list.dataset.customBackground = "true";
       } else {
@@ -144,7 +144,7 @@
     if (backgroundInput) backgroundInput.addEventListener("change", () => {
       const file = backgroundInput.files && backgroundInput.files[0];
       if (!file) return;
-      if (!/^image\\/(jpeg|png|webp)$/.test(file.type) || file.size > 8 * 1024 * 1024) {
+      if (!["image/jpeg", "image/png", "image/webp"].includes(file.type) || file.size > 8 * 1024 * 1024) {
         backgroundInput.value = "";
         window.alert("Lütfen 8 MB altında JPG, PNG veya WebP görsel seçin.");
         return;
