@@ -10,8 +10,9 @@ on:
       - feature/expanded-app-themes
       - feature/button-display-options
       - feature/colored-bookmarks
+      - feature/chapter-list-panel
   pull_request:
-    branches: [feature/reader-paper-textures, feature/in-book-search, feature/button-display-options, feature/colored-bookmarks]
+    branches: [feature/reader-paper-textures, feature/in-book-search, feature/button-display-options, feature/colored-bookmarks, feature/chapter-list-panel]
   workflow_dispatch:
 
 permissions:

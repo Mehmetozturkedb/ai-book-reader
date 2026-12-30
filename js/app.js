@@ -42,7 +42,8 @@
     playBtn: ["Oynat", "▶", "Oynat"],
     bookSearchPrev: ["Önceki sonuç", "↑", "Önceki sonuç"],
     bookSearchNext: ["Sonraki sonuç", "↓", "Sonraki sonuç"],
-    clearReaderPaperImage: ["Görseli kaldır", "⌫", "Görseli kaldır"]
+    clearReaderPaperImage: ["Görseli kaldır", "⌫", "Görseli kaldır"],
+    chapterListBtn: ["Bölüm listesi", "☷", "Bölüm listesi"]
   };
   function applyButtonDisplay() {
     const mode = $("buttonDisplaySelect") && $("buttonDisplaySelect").value || "both";
@@ -148,6 +149,7 @@
     state.paragraphIndex = pi;
     state.sentenceOffset = Math.max(0, Number(charOffset) || 0);
     if (el.chapter) el.chapter.value = String(ci);
+    updateChapterListActive();
     if (chapterChanged) renderChapter();
     const paragraph = el.reader && el.reader.querySelectorAll("p")[pi];
     if (paragraph) {
@@ -245,6 +247,55 @@
     });
     el.chapter.value = String(state.chapterIndex);
   }
+  function updateChapterListActive() {
+    const list = $("chapterList");
+    if (!list) return;
+    list.querySelectorAll("[data-chapter-index]").forEach((button) => {
+      const active = Number(button.dataset.chapterIndex) === state.chapterIndex;
+      button.classList.toggle("active", active);
+      button.setAttribute("aria-current", active ? "true" : "false");
+    });
+  }
+  function renderChapterList() {
+    const list = $("chapterList");
+    if (!list) return;
+    list.replaceChildren();
+    if (!state.book) {
+      const empty = document.createElement("p");
+      empty.className = "placeholder";
+      empty.textContent = "Önce bir kitap açın.";
+      list.appendChild(empty);
+      return;
+    }
+    state.book.chapters.forEach((chapter, index) => {
+      const item = document.createElement("button");
+      item.type = "button";
+      item.className = "chapter-list-item";
+      item.dataset.chapterIndex = String(index);
+      item.setAttribute("aria-current", index === state.chapterIndex ? "true" : "false");
+      const title = document.createElement("strong");
+      title.textContent = chapter.title || ("Bölüm " + (index + 1));
+      const detail = document.createElement("span");
+      detail.textContent = chapter.paragraphs.length + " paragraf";
+      item.append(title, detail);
+      if (index === state.chapterIndex) item.classList.add("active");
+      item.addEventListener("click", () => {
+        stop();
+        setPosition(index, 0);
+        openChapterList(false);
+        showView("reader");
+      });
+      list.appendChild(item);
+    });
+  }
+  function openChapterList(open) {
+    const panel = $("chapterListPanel");
+    const button = $("chapterListBtn");
+    if (!panel) return;
+    panel.hidden = !open;
+    if (button) button.setAttribute("aria-expanded", String(Boolean(open)));
+    if (open) renderChapterList();
+  }
   function saveProgress() {
     if (!state.bookId || !window.BookLibrary) return;
     window.BookLibrary.updateProgress(state.bookId, state.chapterIndex, state.paragraphIndex, state.completed).catch((error) => { console.warn(error); status("Okuma konumu kaydedilemedi", true); });
@@ -256,6 +307,7 @@
     state.sentenceOffset = 0;
     state.completed = Boolean(completed);
     if (el.chapter) el.chapter.value = String(ci);
+    updateChapterListActive();
     renderChapter();
     updateProgress();
     updateReadingTime();
@@ -583,6 +635,8 @@
     if (el.searchPrev) el.searchPrev.addEventListener("click", () => goToSearchResult(-1));
     if (el.searchNext) el.searchNext.addEventListener("click", () => goToSearchResult(1));
     if ($("addBookmarkBtn")) $("addBookmarkBtn").addEventListener("click", addCurrentBookmark);
+    if ($("chapterListBtn")) $("chapterListBtn").addEventListener("click", () => openChapterList($("chapterListPanel").hidden));
+    if ($("closeChapterListBtn")) $("closeChapterListBtn").addEventListener("click", () => openChapterList(false));
     if ($("toggleViewBtn")) $("toggleViewBtn").addEventListener("click", () => showView(state.view === "player" ? "reader" : "player"));
     if ($("toggleSettingsBtn")) $("toggleSettingsBtn").addEventListener("click", () => openSettings(true));
     if ($("toggleLibraryBtn")) $("toggleLibraryBtn").addEventListener("click", async () => { if (el.library) el.library.hidden = false; await refreshLibrary(); });

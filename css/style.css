@@ -563,3 +563,22 @@ body[data-button-display="both"] .transport-controls .play-btn {
 .bookmark-list { display:flex; gap:7px; flex-wrap:wrap; margin:0 0 10px; }
 .bookmark-chip { display:inline-flex; align-items:center; gap:6px; border:1px solid var(--border); border-left:5px solid var(--bookmark-color, var(--accent)); border-radius:9px; padding:6px 9px; background:var(--surface-2); color:var(--text); font-size:.78rem; }
 .bookmark-chip button { border:0; background:transparent; color:inherit; padding:2px; }
+
+
+/* Accessible, compact chapter browser for long books. */
+.chapter-navigation { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: center; }
+.chapter-navigation button { white-space: nowrap; }
+.chapter-list-panel { border: 1px solid var(--border); border-radius: 14px; background: var(--surface-2); padding: 12px; margin: 0 0 12px; max-height: 42dvh; overflow-y: auto; }
+.chapter-list-panel[hidden] { display: none; }
+.chapter-list-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+.chapter-list-heading h3 { margin: 0; font-size: .95rem; }
+.chapter-list { display: flex; flex-direction: column; gap: 6px; }
+.chapter-list-item { display: flex; justify-content: space-between; align-items: center; gap: 10px; width: 100%; text-align: left; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--bg); color: var(--text); cursor: pointer; }
+.chapter-list-item strong { min-width: 0; overflow-wrap: anywhere; font-weight: 600; }
+.chapter-list-item span { flex: 0 0 auto; color: var(--muted); font-size: .76rem; }
+.chapter-list-item.active { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, var(--bg)); }
+@media (max-width: 420px) {
+  .chapter-navigation { grid-template-columns: 1fr; }
+  .chapter-navigation button { width: 100%; }
+  .chapter-list-item { align-items: flex-start; flex-direction: column; gap: 3px; }
+}
