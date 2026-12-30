@@ -44,9 +44,20 @@ Every handoff must include:
 - Next owner and requested action
 
 ## Automation boundary
-GitHub Issues, pull requests, branch protections, and GitHub Actions can store and validate work, run tests, and expose handoffs. They do not by themselves invoke the free consumer chat sessions of Gemini or Claude. No model-to-model background messaging is considered active until a supported, zero-cost integration is demonstrated end-to-end. Do not add a paid API or imply that a workflow has contacted an AI model when it has not.
+GitHub Issues, pull requests, branch protections, and GitHub Actions can store and validate work, run tests, and expose handoffs. They do not by themselves invoke the free consumer chat sessions of Gemini or Claude.
+
+A first Gemini implementation workflow has been added at `.github/workflows/gemini-agent-implementation.yml`. It is deliberately restricted:
+- It responds only to a newly opened issue created by the repository owner and assigned to Gemini.
+- It accepts only explicitly backticked, existing file paths from a small allowlist.
+- It asks Gemini for complete replacement contents, validates every returned path, runs project JavaScript syntax checks, validates the manifest, and creates a draft PR on a task branch.
+- It cannot edit workflow files, add dependencies, push to main, or merge.
+- The repository variable `GEMINI_ZERO_COST_CONFIRMED` must equal `YES_FREE_TIER_ONLY` before any generation request is sent. Keep this unset until the Google AI Studio project is confirmed to have billing disabled and the key is confirmed to be using only the free tier.
+- GitHub Actions workflows triggered by issue events must exist on the repository's default branch. This workflow is staged on the feature branch and cannot run until the owner reviews and merges the PR containing it.
+- Because GitHub's workflow token does not automatically trigger other workflows when it pushes code, this first version runs the repository checks itself before opening the draft PR.
+
+Claude is not yet connected to GitHub automation. Do not add a Claude API key or any paid service. A reviewer integration must be independently proven free before activation. Do not imply that model-to-model background messaging is active until a complete end-to-end test succeeds.
 
 ## Current rollout
-Phase 1: establish GitHub task records, handoff format, and automated repository checks.
-Phase 2: investigate and test genuinely free agent execution/integration options.
-Phase 3: enable only integrations proven to stay within the 0 TL rule.
+Phase 1: GitHub task records, handoff format, and repository CI — established.
+Phase 2: guarded Gemini issue-to-draft-PR workflow — staged on the feature branch; awaiting owner review and merge, with zero-cost gate disabled by default.
+Phase 3: investigate a genuinely free Claude review path; no paid API or subscription.
