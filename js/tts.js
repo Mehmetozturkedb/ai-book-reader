@@ -97,6 +97,8 @@
       if (!this.native) throw new Error("Yerel Android ses motoru kullanılamıyor.");
       this._activeToken++;
       const token = this._activeToken;
+      await this.native.stop().catch(() => {});
+      if (token !== this._activeToken) return;
       this.isPlaying = true;
       this.isPaused = false;
       this._nativeDone = () => {
