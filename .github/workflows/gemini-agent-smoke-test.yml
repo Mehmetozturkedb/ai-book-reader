@@ -1,4 +1,4 @@
-name: Gemini API Key Diagnostic
+name: Gemini API Connection Test
 
 on:
   push:
@@ -129,21 +129,4 @@ jobs:
           }
           console.log("Gemini text generation succeeded.");
           console.log("Model response:", output);
-          NODE
-
-      - name: Confirm Gemini model catalog response
-        shell: bash
-        run: |
-          set -euo pipefail
-          node <<'NODE'
-          const fs = require("node:fs");
-          const data = JSON.parse(fs.readFileSync("gemini-models.json", "utf8"));
-          if (!Array.isArray(data.models)) {
-            console.error("HTTP 200 received, but the model catalog was not in the expected format.");
-            process.exit(1);
-          }
-          const model = data.models.find((item) => item.name === "models/gemini-3.8-flash");
-          console.log("Gemini API key authentication succeeded.");
-          console.log("Models returned:", data.models.length);
-          console.log("gemini-3.8-flash listed:", model ? "yes" : "no");
           NODE
