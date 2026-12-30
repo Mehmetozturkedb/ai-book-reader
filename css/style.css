@@ -456,3 +456,46 @@ input[type="range"] {
 .setting-row-stack > label:first-child { font-weight: 600; }
 .setting-row-stack .btn { text-align: center; }
 .setting-help { color: var(--muted); font-size: .76rem; line-height: 1.4; }
+
+
+/* In-book search controls and occurrence highlighting. */
+.reader-header {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+}
+.reader-search {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+}
+.reader-search input {
+  min-width: 0;
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface-2);
+  color: var(--text);
+  font: inherit;
+}
+.reader-search button { min-width: 38px; padding: 8px 10px; }
+.reader-search span {
+  grid-column: 1 / -1;
+  min-height: 1.2em;
+  color: var(--muted);
+  font-size: .78rem;
+}
+.reader-content .search-match {
+  background: rgba(250, 204, 21, .55);
+  color: inherit;
+  border-radius: 3px;
+  padding: 0 1px;
+}
+.reader-content .search-match-active {
+  background: rgba(249, 115, 22, .72);
+  outline: 1px solid rgba(234, 88, 12, .7);
+}
