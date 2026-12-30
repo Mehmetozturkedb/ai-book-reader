@@ -446,3 +446,9 @@ input[type="range"] {
   background: var(--bg);
   color: var(--text);
 }
+
+.bookshelf-custom-art{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.bookshelf-layout[data-custom-background="true"] .bookshelf-shelf{
+  background-image:linear-gradient(180deg,rgba(12,14,18,.48),rgba(12,14,18,.68)),var(--bookshelf-custom-image);
+  background-size:cover;background-position:center;border-bottom-color:rgba(28,22,18,.82);
+}

@@ -44,6 +44,11 @@
             <option value="minimal">Minimal</option>
           </select>
         </label>
+        <div class="bookshelf-custom-art">
+          <label class="btn btn-ghost" for="bookshelfBackgroundInput">Raf görseli yükle</label>
+          <input id="bookshelfBackgroundInput" type="file" accept="image/png,image/jpeg,image/webp" hidden />
+          <button id="clearBookshelfBackgroundBtn" class="btn btn-ghost" type="button">Görseli kaldır</button>
+        </div>
         <div class="bookshelf-add-genre">
           <input id="newGenreInput" type="text" maxlength="24" placeholder="Yeni tür ekle" aria-label="Yeni kitap türü" />
           <button id="addGenreBtn" class="btn" type="button">Tür ekle</button>
