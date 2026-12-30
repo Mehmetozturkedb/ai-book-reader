@@ -7,8 +7,9 @@ on:
       - feature/reading-sentence-progress
       - feature/reader-paper-textures
       - feature/in-book-search
+      - feature/expanded-app-themes
   pull_request:
-    branches: [feature/reader-paper-textures]
+    branches: [feature/reader-paper-textures, feature/in-book-search]
   workflow_dispatch:
 
 permissions:
