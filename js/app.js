@@ -481,7 +481,9 @@
         paragraphs: (chapter.paragraphs || []).filter((p) => typeof p === "string" && p.trim())
       })).filter((chapter) => chapter.paragraphs.length);
       if (!parsed.chapters.length) throw new Error("Dosyada okunabilir metin bulunamadı.");
-      state.book = parsed; state.flat = null; state.chapterIndex = 0; state.paragraphIndex = 0; state.sentenceOffset = 0; state.completed = false; state.elapsedMs = 0; state.elapsedStartedAt = 0; state.searchResults = []; state.activeSearchIndex = -1; updateReadingTime();\n      if (el.searchInput) el.searchInput.value = "";\n      if (el.searchStatus) el.searchStatus.textContent = "Kitapta ara";
+      state.book = parsed; state.flat = null; state.chapterIndex = 0; state.paragraphIndex = 0; state.sentenceOffset = 0; state.completed = false; state.elapsedMs = 0; state.elapsedStartedAt = 0; state.searchResults = []; state.activeSearchIndex = -1; updateReadingTime();
+      if (el.searchInput) el.searchInput.value = "";
+      if (el.searchStatus) el.searchStatus.textContent = "Kitapta ara";
       state.bookId = savedRecord ? savedRecord.id : makeBookId();
       renderBook(); showView("player");
       if (!savedRecord && window.BookLibrary) {
