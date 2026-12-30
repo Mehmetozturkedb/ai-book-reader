@@ -48,25 +48,42 @@ jobs:
             --data '{"contents":[{"parts":[{"text":"You are the Gemini implementation agent in a zero-cost, human-approved GitHub project. Reply with exactly: GEMINI_CONNECTION_OK"}]}],"generationConfig":{"temperature":0,"maxOutputTokens":32}}' \
             --output gemini-response.json
 
-      - name: Validate and save the model response
+      - name: Validate response and report safe diagnostics
         shell: bash
         run: |
           set -euo pipefail
           node <<'NODE'
           const fs = require("node:fs");
           const data = JSON.parse(fs.readFileSync("gemini-response.json", "utf8"));
-          const text = data.candidates?.[0]?.content?.parts
+          if (data.error) {
+            console.error("Gemini API error:", JSON.stringify(data.error));
+            process.exit(1);
+          }
+          const candidate = data.candidates?.[0];
+          const text = candidate?.content?.parts
             ?.map((part) => part.text || "")
             .join("")
             .trim();
           if (!text) {
-            throw new Error("Gemini returned no text candidate.");
+            console.error("Gemini response had no text candidate.");
+            console.error("Top-level fields:", Object.keys(data).join(", "));
+            if (data.promptFeedback) {
+              console.error("Prompt feedback:", JSON.stringify(data.promptFeedback));
+            }
+            if (candidate) {
+              console.error("Candidate finish reason:", candidate.finishReason || "not provided");
+              console.error("Candidate safety ratings:", JSON.stringify(candidate.safetyRatings || []));
+            } else {
+              console.error("Candidate count:", data.candidates?.length ?? 0);
+            }
+            process.exit(1);
           }
           fs.writeFileSync("gemini-smoke-test.txt", text + "\n");
           console.log("Gemini returned a valid text response.");
           NODE
 
       - name: Upload test result
+        if: success()
         uses: actions/upload-artifact@v4
         with:
           name: gemini-smoke-test-result
