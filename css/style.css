@@ -413,3 +413,8 @@ input[type="range"] {
 .book-card .library-item-actions .btn{flex:1;padding:7px 5px;font-size:.75rem}
 .book-card-genre{width:100%;min-width:0;padding:6px;border:1px solid var(--border);border-radius:8px;background:var(--bg);color:var(--text);font-size:.72rem}
 @media(max-width:560px){.bookshelf-shelf{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;padding:10px 8px 18px}.book-card-cover{height:104px}.bookshelf-toolbar label{flex:1}.bookshelf-add-genre{width:100%}.bookshelf-add-genre input{flex:1}}
+
+.book-card-cover-image{width:100%;height:112px;object-fit:cover;display:block;border-radius:5px 9px 5px 5px;box-shadow:inset 5px 0 0 rgba(0,0,0,.15),0 5px 9px rgba(0,0,0,.25)}
+.book-rating-controls{display:grid;grid-template-columns:minmax(0,1fr) 74px;gap:5px;width:100%}
+.book-rating-controls select,.book-rating-controls input{min-width:0;width:100%;padding:6px 5px;border:1px solid var(--border);border-radius:7px;background:var(--bg);color:var(--text);font-size:.68rem}
+@media(max-width:560px){.book-card-cover-image{height:104px}}

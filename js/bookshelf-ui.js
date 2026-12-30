@@ -41,12 +41,26 @@
       if (card.querySelector(".book-card-genre")) return;
       const info = card.querySelector(".library-item-info");
       const title = info && info.querySelector("strong");
-      const cover = document.createElement("div"); cover.className = "book-card-cover";
-      cover.textContent = coverInitials(title ? title.textContent : "");
-      const hash = Array.from(String(title ? title.textContent : "book")).reduce((n, ch) => (n * 31 + ch.charCodeAt(0)) >>> 0, 7);
-      cover.style.setProperty("--book-cover-a", "hsl(" + (hash % 360) + " 35% 42%)");
-      cover.style.setProperty("--book-cover-b", "hsl(" + ((hash + 47) % 360) + " 28% 22%)");
-      card.prepend(cover);
+      if (!card.querySelector(".book-card-cover-image")) {
+        const cover = document.createElement("div"); cover.className = "book-card-cover";
+        cover.textContent = coverInitials(title ? title.textContent : "");
+        const hash = Array.from(String(title ? title.textContent : "book")).reduce((n, ch) => (n * 31 + ch.charCodeAt(0)) >>> 0, 7);
+        cover.style.setProperty("--book-cover-a", "hsl(" + (hash % 360) + " 35% 42%)");
+        cover.style.setProperty("--book-cover-b", "hsl(" + ((hash + 47) % 360) + " 28% 22%)");
+        card.prepend(cover);
+      }
+      const ratingWrap = document.createElement("div"); ratingWrap.className = "book-rating-controls";
+      const ratings = read("aiBookReaderRatings", {});
+      const savedRating = ratings[card.dataset.bookId] || {};
+      const stars = document.createElement("select"); stars.className = "book-rating-stars"; stars.setAttribute("aria-label", "10 üzerinden yıldız puanı");
+      const noStar = document.createElement("option"); noStar.value = ""; noStar.textContent = "Yıldız puanı"; stars.appendChild(noStar);
+      for (let score = 1; score <= 10; score++) { const option = document.createElement("option"); option.value = String(score); option.textContent = "★".repeat(score) + "☆".repeat(10-score) + " (" + score + "/10)"; stars.appendChild(option); }
+      stars.value = savedRating.stars ? String(savedRating.stars) : "";
+      const numeric = document.createElement("input"); numeric.type = "number"; numeric.min = "0"; numeric.max = "100"; numeric.step = "1"; numeric.placeholder = "0–100"; numeric.className = "book-rating-number"; numeric.setAttribute("aria-label", "100 üzerinden puan");
+      numeric.value = savedRating.score == null ? "" : String(savedRating.score);
+      const saveRating = () => { const next = read("aiBookReaderRatings", {}); next[card.dataset.bookId] = { stars: stars.value ? Number(stars.value) : null, score: numeric.value === "" ? null : Math.max(0, Math.min(100, Number(numeric.value))) }; write("aiBookReaderRatings", next); };
+      stars.addEventListener("change", saveRating); numeric.addEventListener("change", saveRating);
+      ratingWrap.append(stars, numeric);
       const select = document.createElement("select"); select.className = "book-card-genre"; select.setAttribute("aria-label", "Kitap türü");
       const empty = document.createElement("option"); empty.value = ""; empty.textContent = "Tür seç"; select.appendChild(empty);
       options.forEach((genre) => { const option = document.createElement("option"); option.value = genre; option.textContent = genre; select.appendChild(option); });
@@ -58,7 +72,8 @@
         render();
       });
       const actions = card.querySelector(".library-item-actions");
-      if (actions) card.insertBefore(select, actions); else card.appendChild(select);
+      if (actions) { card.insertBefore(select, actions); card.insertBefore(ratingWrap, actions); }
+      else { card.append(select, ratingWrap); }
       card.classList.add("book-card");
     });
   }
