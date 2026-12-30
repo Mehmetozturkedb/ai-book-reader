@@ -1,16 +1,17 @@
 name: AI Agent Task
-description: Create a traceable task for the ChatGPT–Gemini–Claude team.
+description: Create a traceable task for the four-role AI Book Reader team.
 title: "[AGENT TASK] "
 body:
   - type: dropdown
     id: owner
     attributes:
       label: Task owner
-      description: Select the agent responsible for the next action.
+      description: Select the agent responsible for the next action. Only Gemini currently has a GitHub Actions implementation workflow.
       options:
-        - Gemini — implementation
-        - Claude — independent review
-        - ChatGPT — orchestration and integration
+        - Gemini — implementation (automated draft PR)
+        - Claude — independent code review (manual free web)
+        - DeepSeek — logic and algorithm second opinion (manual free web)
+        - ChatGPT — coordination and integration
     validations:
       required: true
   - type: dropdown
@@ -19,7 +20,8 @@ body:
       label: Task type
       options:
         - Implementation
-        - Independent review
+        - Independent code review
+        - Logic and algorithm second opinion
         - Bug investigation
         - Test and verification
         - Architecture decision

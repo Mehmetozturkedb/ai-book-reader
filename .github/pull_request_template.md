@@ -12,8 +12,9 @@
 
 ## AI ekip incelemesi
 - Gemini uygulama raporu:
-- Claude bağımsız inceleme raporu:
-- ChatGPT son teknik denetim:
+- Claude bağımsız kod incelemesi:
+- DeepSeek mantık/algoritma ikinci görüşü:
+- ChatGPT koordinasyon ve son teknik sentez:
 
 ## Güvenlik ve bütçe
 - [ ] Ücretli API/abonelik/servis eklenmedi (0 TL kuralı)
