@@ -392,3 +392,14 @@ input[type="range"] {
   .library-item-actions { width: 100%; }
   .library-item-actions .btn { flex: 1; }
 }
+
+
+/* Live sentence tracking and estimated reading time */
+.reader-content .active-sentence {
+  background: color-mix(in srgb, var(--accent) 30%, transparent);
+  border-radius: 4px;
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 30%, transparent);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+.reading-time { color: var(--muted); font-size: .82rem; text-align: center; font-variant-numeric: tabular-nums; padding: 2px 0; }

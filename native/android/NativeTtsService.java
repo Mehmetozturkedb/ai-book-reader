@@ -92,7 +92,10 @@ public class NativeTtsService extends Service implements TextToSpeech.OnInitList
             }
             @Override public void onError(String id, int errorCode) { onError(id); }
             @Override public void onRangeStart(String id, int start, int end, int frame) {
-                if (id.equals(activeUtteranceId)) resumeOffset = Math.max(resumeOffset, chunkStart + start);
+                if (id.equals(activeUtteranceId)) {
+                    resumeOffset = Math.max(resumeOffset, chunkStart + start);
+                    broadcastRange("range", completedCount, chunkStart + start, chunkStart + end);
+                }
             }
         });
     }
@@ -305,6 +308,16 @@ public class NativeTtsService extends Service implements TextToSpeech.OnInitList
             NotificationManager manager = getSystemService(NotificationManager.class);
             if (manager != null) manager.createNotificationChannel(channel);
         }
+    }
+
+    private void broadcastRange(String event, int count, int start, int end) {
+        Intent intent = new Intent(EVENT_ACTION);
+        intent.setPackage(getPackageName());
+        intent.putExtra("event", event);
+        intent.putExtra("completedCount", count);
+        intent.putExtra("rangeStart", start);
+        intent.putExtra("rangeEnd", end);
+        sendBroadcast(intent);
     }
 
     private void broadcast(String event, int count) {
