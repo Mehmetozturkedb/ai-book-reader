@@ -381,7 +381,7 @@
     const theme = $("themeSelect"), accent = $("accentInput"), size = $("fontSizeRange");
     const family = $("fontFamilySelect"), blur = $("blurToggle"), wave = $("waveformToggle");
     if (theme) {
-      document.body.classList.remove("theme-amoled", "theme-slate", "theme-sepia", "theme-light");
+      document.body.classList.remove("theme-amoled", "theme-slate", "theme-sepia", "theme-light", "theme-ocean", "theme-forest", "theme-rose", "theme-paper");
       document.body.classList.add(theme.value);
     }
     if (accent) document.documentElement.style.setProperty("--accent", accent.value);
@@ -397,7 +397,7 @@
   function loadSettings() {
     try {
       const data = JSON.parse(localStorage.getItem("aiBookReaderSettings") || "{}");
-      if (data.theme) { document.body.classList.remove("theme-amoled", "theme-slate", "theme-sepia", "theme-light"); document.body.classList.add(data.theme); if ($("themeSelect")) $("themeSelect").value = data.theme; }
+      if (data.theme) { document.body.classList.remove("theme-amoled", "theme-slate", "theme-sepia", "theme-light", "theme-ocean", "theme-forest", "theme-rose", "theme-paper"); document.body.classList.add(data.theme); if ($("themeSelect")) $("themeSelect").value = data.theme; }
       if (data.accent && /^#[0-9a-f]{6}$/i.test(data.accent)) { document.documentElement.style.setProperty("--accent", data.accent); if ($("accentInput")) $("accentInput").value = data.accent; }
       if (data.fontSize) { document.documentElement.style.setProperty("--reader-size", data.fontSize + "px"); if ($("fontSizeRange")) $("fontSizeRange").value = String(data.fontSize); }
       if (data.fontFamily && $("fontFamilySelect")) $("fontFamilySelect").value = data.fontFamily;
