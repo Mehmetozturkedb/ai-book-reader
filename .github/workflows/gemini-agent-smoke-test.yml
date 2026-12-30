@@ -72,15 +72,13 @@ jobs:
           const fs = require("node:fs");
           const data = JSON.parse(fs.readFileSync("gemini-models.json", "utf8"));
           const models = data.models || [];
-          const preferred = ["models/gemini-3.5-flash-lite", "models/gemini-3.5-flash", "models/gemini-2.5-flash"];
+          const chosen = "models/gemini-3.5-flash-lite";
           const usable = models.filter(m =>
             Array.isArray(m.supportedGenerationMethods) &&
             m.supportedGenerationMethods.includes("generateContent")
           );
-          const chosen = preferred.find(name => usable.some(m => m.name === name))
-            || (usable.find(m => /flash/i.test(m.name)) || {}).name;
-          if (!chosen) {
-            console.error("No available Flash model with generateContent support was found.");
+          if (!usable.some(m => m.name === chosen)) {
+            console.error("The verified model gemini-3.5-flash-lite is unavailable. No alternative model will be used, to avoid unexpected costs.");
             process.exit(1);
           }
           fs.appendFileSync(process.env.GITHUB_OUTPUT, "model=" + chosen.replace(/^models\//, "") + "\n");
