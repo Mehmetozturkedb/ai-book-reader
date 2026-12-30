@@ -128,16 +128,11 @@ jobs:
               Array.isArray(model.supportedGenerationMethods) &&
               model.supportedGenerationMethods.includes("generateContent")
             );
-            const preferredModels = [
-              "models/gemini-3.5-flash-lite",
-              "models/gemini-3.5-flash",
-              "models/gemini-2.5-flash"
-            ];
-            const selectedModel = preferredModels.find(name =>
-              usableModels.some(model => model.name === name)
-            ) || (usableModels.find(model => /flash/i.test(model.name)) || {}).name;
-            if (!selectedModel) {
-              throw new Error("No available Flash model supporting generateContent was found.");
+            // Fail closed: use only the exact Flash model previously tested for this free-tier setup.
+            // Do not silently fall back to another model whose pricing may differ.
+            const selectedModel = "models/gemini-3.5-flash-lite";
+            if (!usableModels.some(model => model.name === selectedModel)) {
+              throw new Error("The verified model gemini-3.5-flash-lite is unavailable. No alternative model will be used, to avoid unexpected costs.");
             }
             console.log("Selected available Gemini model:", selectedModel);
 
