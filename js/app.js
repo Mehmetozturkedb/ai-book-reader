@@ -213,9 +213,11 @@
       ? window.crypto.randomUUID()
       : "book-" + Date.now() + "-" + Math.random().toString(36).slice(2);
   }
+  const libraryCoverUrls = [];
   async function refreshLibrary() {
     if (!el.libraryList || !window.BookLibrary) return;
     try {
+      libraryCoverUrls.splice(0).forEach((url) => URL.revokeObjectURL(url));
       const books = await window.BookLibrary.list();
       el.libraryList.replaceChildren();
       if (!books.length) {
@@ -227,6 +229,15 @@
         const item = document.createElement("div"); item.className = "library-item";
         item.dataset.bookId = book.id;
         item.dataset.completed = book.completed ? "true" : "false";
+        if (book.coverBlob instanceof Blob && book.coverBlob.size > 0) {
+          const cover = document.createElement("img");
+          cover.className = "book-card-cover-image";
+          cover.alt = (book.title || "Kitap") + " kapak";
+          const coverUrl = URL.createObjectURL(book.coverBlob);
+          libraryCoverUrls.push(coverUrl);
+          cover.src = coverUrl;
+          item.appendChild(cover);
+        }
         const info = document.createElement("div"); info.className = "library-item-info";
         const title = document.createElement("strong"); title.textContent = book.title || book.fileName || "Adsız kitap";
         const meta = document.createElement("span");
@@ -279,7 +290,8 @@
         try {
           await window.BookLibrary.save({
             id: state.bookId, title: parsed.title || file.name, fileName: file.name,
-            mimeType: file.type || "", blob: file, chapterIndex: 0, paragraphIndex: 0,
+            mimeType: file.type || "", blob: file, coverBlob: parsed.coverBlob || null,
+            chapterIndex: 0, paragraphIndex: 0,
             updatedAt: Date.now()
           });
           status("Kitap açıldı ve bu cihaza kaydedildi");

@@ -119,9 +119,26 @@
     const bookTitle = (titleEl && titleEl.textContent.trim()) || file.name.replace(/\.epub$/i, "");
 
     const manifest = {};
+    const manifestItems = {};
     opfDoc.querySelectorAll("manifest > item").forEach((item) => {
-      manifest[item.getAttribute("id")] = item.getAttribute("href");
+      const id = item.getAttribute("id");
+      manifest[id] = item.getAttribute("href");
+      manifestItems[id] = {
+        href: item.getAttribute("href"),
+        mediaType: item.getAttribute("media-type") || "",
+        properties: item.getAttribute("properties") || ""
+      };
     });
+    const legacyCoverId = opfDoc.querySelector('metadata meta[name="cover"]')?.getAttribute("content");
+    const coverItem = Object.values(manifestItems).find((item) =>
+      item.properties.split(/\\s+/).includes("cover-image")
+    ) || manifestItems[legacyCoverId];
+    let coverBlob = null;
+    if (coverItem && coverItem.href) {
+      const coverPath = opfDir + coverItem.href.split("#")[0];
+      const coverFile = zip.file(decodeURIComponent(coverPath)) || zip.file(coverPath);
+      if (coverFile) coverBlob = await coverFile.async("blob");
+    }
 
     const spineIds = Array.from(opfDoc.querySelectorAll("spine > itemref")).map((ref) =>
       ref.getAttribute("idref")
@@ -160,6 +177,7 @@
 
     return {
       title: bookTitle,
+      coverBlob,
       chapters: chapters.length
         ? chapters
         : [{ title: "İçerik", paragraphs: ["(EPUB içinde okunabilir metin bulunamadı.)"] }]
