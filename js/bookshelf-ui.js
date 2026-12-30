@@ -64,7 +64,7 @@
   }
   function render() {
     if (rendering) return;
-    const cards = Array.from(list.querySelectorAll(":scope > .library-item"));
+    const cards = Array.from(list.querySelectorAll(".library-item"));
     if (!cards.length) return;
     rendering = true;
     try {
