@@ -150,7 +150,7 @@
         p.appendChild(span);
       });
       if (index === state.paragraphIndex) p.classList.add("active-para");
-      p.addEventListener("click", () => { stop(); state.paragraphIndex = index; state.sentenceOffset = 0; renderChapter(); updateProgress(); saveProgress(); });
+      p.addEventListener("click", () => { stop(); state.paragraphIndex = index; state.sentenceOffset = 0; renderChapter(); updateProgress(); updateReadingTime(); saveProgress(); });
       fragment.appendChild(p);
     });
     el.reader.replaceChildren(fragment);
@@ -181,6 +181,7 @@
     if (el.chapter) el.chapter.value = String(ci);
     renderChapter();
     updateProgress();
+    updateReadingTime();
     saveProgress();
   }
   function renderBook() {
@@ -240,8 +241,9 @@
         if (!item) return;
         state.chapterIndex = item.ci;
         state.paragraphIndex = item.pi;
+        state.sentenceOffset = 0;
         if (el.chapter) el.chapter.value = String(item.ci);
-        renderChapter(); updateProgress(); saveProgress();
+        renderChapter(); updateProgress(); updateReadingTime(); saveProgress();
       }, () => {
         state.nativeQueueActive = false;
         state.isPlaying = false;
@@ -262,9 +264,9 @@
       if (!state.isPlaying) return;
       const next = flatParagraphs()[position() + 1];
       if (next) {
-        state.chapterIndex = next.ci; state.paragraphIndex = next.pi;
+        state.chapterIndex = next.ci; state.paragraphIndex = next.pi; state.sentenceOffset = 0;
         if (el.chapter) el.chapter.value = String(next.ci);
-        renderChapter(); updateProgress(); saveProgress(); speakCurrent();
+        renderChapter(); updateProgress(); updateReadingTime(); saveProgress(); speakCurrent();
       } else {
         state.isPlaying = false; pauseElapsedClock(); state.completed = true; releaseScreenWakeLock(); updateButton(); updateProgress(); saveProgress(); status("Kitap tamamlandı");
       }
