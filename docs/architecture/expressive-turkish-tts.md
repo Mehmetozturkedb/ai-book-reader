@@ -57,6 +57,22 @@ For an optional expressive engine, introduce an engine boundary rather than repl
 9. Download model assets only after the user chooses the optional engine, show exact size and storage needs, verify checksums, keep the download resumable, and allow deletion. The system TTS fallback must work without model files or internet.
 10. Do not add model files to the APK or Git repository. Model license and attribution must be shown in an in-app credits screen before release.
 
+
+## SEDA ONNX contract inspection (source-code review)
+
+The upstream implementation was inspected at `src/sedalib/tts.py`. This confirms a Java implementation is technically plausible without embedding Python, but it is a real port rather than a drop-in library.
+
+- Required files are `config.json`, `tokenizer.json`, `bert.onnx`, `encoder.onnx`, and `decoder.onnx`.
+- BERT session inputs: `input_ids`, `attention_mask`, `token_type_ids`; output token embeddings are mapped back to characters using tokenizer offsets.
+- Text preparation inserts a blank symbol between each character and aligns BERT features to the character sequence. The symbol table and Unicode normalization must match the model exactly.
+- Acoustic encoder inputs: `x`, `x_lengths`, `bert`, `sdp_noise`, `length_scale`, `sid`, `eid`, `stid`. Its outputs are prior mean, prior log-variance and conditioning vector (`m_p`, `logs_p`, `g`).
+- A seeded random-noise tensor is combined with the encoder outputs before decoding. Emotion/style/speaker IDs and defaults come from `config.json`; the auto-emotion ID is a real model input, not a separate cloud classifier.
+- Decoder inputs: `z_p` and `g`; decoder output is mono waveform samples. The Python implementation uses overlapping context windows (24 frames) while decoding to avoid audible seams.
+- Text normalization expands Turkish numbers, dates, times, currency and abbreviations before symbol mapping. The official implementation uses `normalizer-tr` and Hugging Face `tokenizers`; Android equivalents or a small compatible normalizer/tokenizer port must be tested against golden inputs.
+- Sentence splitting keeps pieces at or below 120 characters, groups short sentences where possible, and inserts a short pause after sentence-ending punctuation. We should preserve source offsets before normalization so the app can highlight the original book text.
+
+**Implementation implication:** The first proof-of-concept should be a native Android test harness that loads only the three ONNX sessions and a small local test corpus, synthesizes a few short sentences, and writes/plays PCM. It should not yet alter the production reader service. Compare Java tensor outputs against upstream Python reference WAVs on the same exact text, speaker, emotion and seed before attempting foreground-service integration.
+
 ## Required Huawei P20 Pro / Android 10 test gate
 
 No engine becomes the default until it passes on the physical target device.
