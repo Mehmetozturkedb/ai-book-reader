@@ -124,7 +124,6 @@ public class NativeTtsPlugin extends Plugin {
     private void send(String action) {
         Intent intent = new Intent(getContext(), NativeTtsService.class);
         intent.setAction(action);
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) getContext().startForegroundService(intent);
-        else getContext().startService(intent);
+        getContext().startService(intent);
     }
 }
