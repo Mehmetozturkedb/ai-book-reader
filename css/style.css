@@ -404,3 +404,55 @@ input[type="range"] {
   box-decoration-break: clone;
 }
 .reading-time { color: var(--muted); font-size: .82rem; text-align: center; font-variant-numeric: tabular-nums; padding: 2px 0; }
+
+
+/* Optional reading-page paper styles; independent from the app-wide theme. */
+.reader-view { min-width: 0; }
+.reader-content {
+  border-radius: 14px;
+  padding: 16px 14px;
+  transition: background-color .18s ease, color .18s ease;
+}
+.reader-content[data-paper-style="cream"] {
+  background-color: #f5edda;
+  color: #342b20;
+}
+.reader-content[data-paper-style="classic"] {
+  background-color: #e9d9b8;
+  color: #3b2b1d;
+  background-image: repeating-linear-gradient(0deg, rgba(120, 88, 48, .035) 0 1px, transparent 1px 4px);
+}
+.reader-content[data-paper-style="gray"] {
+  background-color: #e7e9ed;
+  color: #252a32;
+}
+.reader-content[data-paper-style="sage"] {
+  background-color: #e2eadf;
+  color: #26362b;
+}
+.reader-content[data-paper-style="night"] {
+  background-color: #101317;
+  color: #e6e8eb;
+}
+.reader-content[data-paper-image="true"] {
+  background-color: #f3eee3;
+  color: #28231c;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-attachment: local;
+}
+.reader-content[data-paper-style="cream"] .active-sentence,
+.reader-content[data-paper-style="classic"] .active-sentence,
+.reader-content[data-paper-style="gray"] .active-sentence,
+.reader-content[data-paper-style="sage"] .active-sentence,
+.reader-content[data-paper-image="true"] .active-sentence {
+  color: #211b16;
+}
+.setting-row-stack {
+  align-items: stretch;
+  flex-direction: column;
+}
+.setting-row-stack > label:first-child { font-weight: 600; }
+.setting-row-stack .btn { text-align: center; }
+.setting-help { color: var(--muted); font-size: .76rem; line-height: 1.4; }

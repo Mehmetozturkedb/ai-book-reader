@@ -5,6 +5,7 @@ on:
     branches:
       - feature/native-android-tts
       - feature/reading-sentence-progress
+      - feature/reader-paper-textures
   workflow_dispatch:
 
 permissions:
@@ -32,8 +33,7 @@ jobs:
       - name: Check JavaScript and unit tests
         run: |
           for file in js/*.js scripts/*.mjs; do node --check "$file"; done
-          node tests/core.test.cjs
-          node tests/library.test.cjs
+          node --test tests/*.test.cjs
 
       - name: Generate Capacitor Android project and install native TTS
         run: npm run android:prepare
