@@ -36,7 +36,7 @@ public final class MainActivity extends Activity {
     public void onCreate(Bundle state) {
         super.onCreate(state);
         buildUi();
-        status.setText("Üç SEDA ONNX dosyasını seçin. Modeller uygulamaya gömülü değildir.\n\nBu deney yalnızca model oturumlarının Android'de açılabildiğini doğrular; henüz ses üretmez.");
+        status.setText("Üç AYSUN ONNX dosyasını seçin. Modeller uygulamaya gömülü değildir.\n\nBu deney yalnızca model oturumlarının Android'de açılabildiğini doğrular; henüz ses üretmez.");
     }
 
     private void buildUi() {
@@ -47,7 +47,7 @@ public final class MainActivity extends Activity {
         scroll.addView(root);
 
         TextView title = new TextView(this);
-        title.setText("SEDA • Android ONNX denemesi");
+        title.setText("AYSUN • Android ONNX denemesi");
         title.setTextSize(22);
         root.addView(title);
 
