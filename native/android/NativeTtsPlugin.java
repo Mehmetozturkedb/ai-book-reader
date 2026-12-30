@@ -6,7 +6,7 @@ import android.content.Intent;
 import android.content.IntentFilter;
 import android.os.Build;
 
-import com.getcapacitor.JSObject;
+import com.getcapacitor.JSObject;\nimport com.getcapacitor.JSArray;\nimport java.util.ArrayList;
 import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
 import com.getcapacitor.PluginMethod;
@@ -42,6 +42,37 @@ public class NativeTtsPlugin extends Plugin {
             receiver = null;
         }
         super.handleOnDestroy();
+    }
+
+    @PluginMethod
+    public void speakQueue(PluginCall call) {
+        JSArray values = call.getArray("paragraphs");
+        if (values == null || values.length() == 0) {
+            call.reject("Okunacak paragraf listesi boş.");
+            return;
+        }
+        ArrayList<String> paragraphs = new ArrayList<>();
+        try {
+            for (int i = 0; i < values.length(); i++) {
+                String value = values.getString(i);
+                if (value != null && !value.trim().isEmpty()) paragraphs.add(value);
+            }
+        } catch (Exception error) {
+            call.reject("Paragraf listesi okunamadı.", error);
+            return;
+        }
+        if (paragraphs.isEmpty()) {
+            call.reject("Okunacak paragraf listesi boş.");
+            return;
+        }
+        Intent intent = new Intent(getContext(), NativeTtsService.class);
+        intent.setAction(NativeTtsService.ACTION_QUEUE);
+        intent.putStringArrayListExtra("paragraphs", paragraphs);
+        intent.putExtra("rate", (float) Math.max(0.5, Math.min(2.0, call.getDouble("rate", 1.0)));
+        intent.putExtra("language", call.getString("language", "tr-TR"));
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) getContext().startForegroundService(intent);
+        else getContext().startService(intent);
+        call.resolve();
     }
 
     @PluginMethod
