@@ -16,7 +16,8 @@
       this._nativeDone = null;
       this.native = window.Capacitor && typeof window.Capacitor.isNativePlatform === "function" && window.Capacitor.isNativePlatform() && window.NativeTts ? window.NativeTts : null;
       if (this.native && typeof this.native.addListener === "function") {
-        this.native.addListener("playbackEvent", (payload) => {\n          const event = payload && payload.event;
+        this.native.addListener("playbackEvent", (payload) => {
+          const event = payload && payload.event;
           if (event === "started") {
             if (this.onStart) this.onStart();
           } else if (event === "paragraphFinished") {
