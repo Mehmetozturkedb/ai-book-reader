@@ -1,11 +1,11 @@
-# SEDA Android ONNX loading proof-of-concept
+# AYSUN (SEDA) Android ONNX loading proof-of-concept
 
-This is a **separate experimental APK**, not part of the reader app. It is intentionally limited to arm64-v8a (the target device family) and Android API 28+.
+This is a **separate experimental APK**, not part of the reader app. The model is technically published as SEDA TTS; the reader app's chosen display name for this voice engine is **AYSUN**. It is intentionally limited to arm64-v8a and Android API 28+.
 
 ## What this stage proves
 
 - The Android app can include the official ONNX Runtime Java package.
-- The user can select the three SEDA model files through Android's document picker.
+- The user can select the three AYSUN model files through Android's document picker.
 - ONNX Runtime can open BERT, encoder and decoder sessions and report their input/output names.
 
 It does **not** synthesize speech yet. Tokenizer/normalizer parity, tensor construction, waveform comparison, PCM playback, memory and speed are later gates.
@@ -25,12 +25,23 @@ The APK is arm64-only to avoid packaging unused CPU architectures. ONNX Runtime 
 
 ## Model files
 
-Obtain the SEDA v0.1 files only from the upstream project/model repository and review its Apache-2.0 notices:
+Download the following files from the official AYSUN model source (published model name: SEDA TTS v0.1):
+
+- `bert.onnx` (about 117 MB)
+- `encoder.onnx` (about 29 MB)
+- `decoder.onnx` (about 48 MB)
+
+Also required for a future speech-generation stage, but not loaded by this session-only test:
+
+- `tokenizer.json`
+- `config.json`
+
+Sources:
 
 - https://huggingface.co/atasoglu/seda-tts-v0.1
 - https://github.com/atasoglu/seda
 
-Select the BERT, encoder and decoder ONNX files separately in the test app. Do not commit model weights to Git. Keep the app on a charger for first-load tests and close other apps if Android reports memory pressure.
+License notes: the TTS model files (`encoder.onnx`, `decoder.onnx`, `config.json`) are Apache-2.0. The BERT model and tokenizer are MIT. Preserve upstream attribution and license notices when redistributing. Do not commit model weights to Git.
 
 ## Target-device test
 
