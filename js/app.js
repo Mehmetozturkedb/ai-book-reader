@@ -92,6 +92,7 @@
   function pauseElapsedClock() {
     if (state.elapsedStartedAt) state.elapsedMs += Date.now() - state.elapsedStartedAt;
     state.elapsedStartedAt = 0;
+    if (state.elapsedTimer) { clearInterval(state.elapsedTimer); state.elapsedTimer = null; }
     updateReadingTime();
   }
   function updateProgress() {
@@ -149,7 +150,7 @@
         p.appendChild(span);
       });
       if (index === state.paragraphIndex) p.classList.add("active-para");
-      p.addEventListener("click", () => { stop(); state.paragraphIndex = index; renderChapter(); updateProgress(); saveProgress(); });
+      p.addEventListener("click", () => { stop(); state.paragraphIndex = index; state.sentenceOffset = 0; renderChapter(); updateProgress(); saveProgress(); });
       fragment.appendChild(p);
     });
     el.reader.replaceChildren(fragment);
