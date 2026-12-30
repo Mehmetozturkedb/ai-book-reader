@@ -142,8 +142,12 @@
     if (!state.book) { status("Önce bir kitap dosyası açın", true); return; }
     const synth = window.speechSynthesis;
     if (state.isPlaying) {
-      if (synth && synth.speaking) synth.pause();
+      if (state.engine) state.engine.pause();
+      else if (synth && synth.speaking) synth.pause();
       state.isPlaying = false; releaseScreenWakeLock(); updateButton(); status("Duraklatıldı"); return;
+    }
+    if (state.engine && state.engine.isPaused) {
+      state.engine.resume(); state.isPlaying = true; requestScreenWakeLock(); updateButton(); status("Okunuyor"); return;
     }
     if (synth && synth.paused && synth.speaking) {
       synth.resume(); state.isPlaying = true; requestScreenWakeLock(); updateButton(); status("Okunuyor"); return;
