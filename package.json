@@ -1,0 +1,18 @@
+{
+  "name": "ai-book-reader",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Local-first PDF, EPUB and TXT reader with native Android TTS support",
+  "scripts": {
+    "prepare:web": "node scripts/prepare-web.mjs",
+    "android:prepare": "npm run prepare:web && npx cap add android && node scripts/install-native-android.mjs && npx cap sync android",
+    "android:build": "npm run android:prepare && cd android && gradle assembleDebug"
+  },
+  "dependencies": {
+    "@capacitor/android": "7.6.11",
+    "@capacitor/core": "7.6.11"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "7.6.11"
+  }
+}
