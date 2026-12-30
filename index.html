@@ -37,6 +37,13 @@
         </label>
         <label>Raf sayısı <input id="bookshelfCount" type="number" min="1" max="20" value="5" /></label>
         <label>Raf başına kitap <input id="booksPerShelf" type="number" min="1" max="12" value="4" /></label>
+        <label>Raf tasarımı
+          <select id="bookshelfTemplateSelect">
+            <option value="wood">Klasik ahşap</option>
+            <option value="walnut">Koyu ceviz</option>
+            <option value="minimal">Minimal</option>
+          </select>
+        </label>
         <div class="bookshelf-add-genre">
           <input id="newGenreInput" type="text" maxlength="24" placeholder="Yeni tür ekle" aria-label="Yeni kitap türü" />
           <button id="addGenreBtn" class="btn" type="button">Tür ekle</button>

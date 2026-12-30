@@ -418,3 +418,31 @@ input[type="range"] {
 .book-rating-controls{display:grid;grid-template-columns:minmax(0,1fr) 74px;gap:5px;width:100%}
 .book-rating-controls select,.book-rating-controls input{min-width:0;width:100%;padding:6px 5px;border:1px solid var(--border);border-radius:7px;background:var(--bg);color:var(--text);font-size:.68rem}
 @media(max-width:560px){.book-card-cover-image{height:104px}}
+
+
+/* Selectable bookshelf finishes */
+.bookshelf-layout[data-shelf-template="wood"] .bookshelf-shelf {
+  background: linear-gradient(180deg, rgba(142, 94, 54, .18), rgba(86, 54, 31, .28));
+  border-bottom-color: #765033;
+}
+.bookshelf-layout[data-shelf-template="walnut"] .bookshelf-shelf {
+  background: linear-gradient(180deg, rgba(74, 49, 39, .42), rgba(31, 24, 22, .62));
+  border-bottom-color: #3d2922;
+  box-shadow: 0 8px 14px rgba(0, 0, 0, .32), inset 0 1px rgba(255, 255, 255, .06);
+}
+.bookshelf-layout[data-shelf-template="minimal"] .bookshelf-shelf {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-bottom: 3px solid var(--muted);
+  border-radius: 12px;
+  box-shadow: none;
+}
+.bookshelf-toolbar select {
+  min-height: 38px;
+  min-width: 120px;
+  padding: 7px 9px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg);
+  color: var(--text);
+}
