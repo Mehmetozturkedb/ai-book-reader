@@ -68,13 +68,13 @@
   }
   function saveProgress() {
     if (!state.bookId || !window.BookLibrary) return;
-    window.BookLibrary.updateProgress(state.bookId, state.chapterIndex, state.paragraphIndex).catch((error) => { console.warn(error); status("Okuma konumu kaydedilemedi", true); });
+    window.BookLibrary.updateProgress(state.bookId, state.chapterIndex, state.paragraphIndex, state.completed).catch((error) => { console.warn(error); status("Okuma konumu kaydedilemedi", true); });
   }
-  function setPosition(ci, pi) {
+  function setPosition(ci, pi, completed) {
     if (!state.book || !state.book.chapters[ci]) return;
     state.chapterIndex = ci;
     state.paragraphIndex = Math.max(0, Math.min(pi, state.book.chapters[ci].paragraphs.length - 1));
-    state.completed = false;
+    state.completed = Boolean(completed);
     if (el.chapter) el.chapter.value = String(ci);
     renderChapter();
     updateProgress();
@@ -238,7 +238,7 @@
             if (!record || !record.blob) throw new Error("Kitap dosyası cihazda bulunamadı.");
             const file = new File([record.blob], record.fileName, { type: record.mimeType || record.blob.type || "" });
             await openBook(file, record);
-            if (state.bookId === record.id) { setPosition(record.chapterIndex || 0, record.paragraphIndex || 0); status("Kaldığınız yerden açıldı"); }
+            if (state.bookId === record.id) { setPosition(record.chapterIndex || 0, record.paragraphIndex || 0, record.completed); status("Kaldığınız yerden açıldı"); }
             if (el.library) el.library.hidden = true;
           } catch (error) { status(error.message || "Kitap açılamadı", true); }
         });
