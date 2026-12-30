@@ -2,7 +2,7 @@ name: AI Book Reader CI
 
 on:
   pull_request:
-    branches: [main]
+    branches: [main, feature/core-app-js]
   push:
     branches:
       - "automation/**"
@@ -57,6 +57,7 @@ jobs:
           test -f js/parser.js
           test -f js/tts.js
           test -f js/app.js
+          test -f js/library.js
           test -f css/style.css
           echo "Required project files are present."
 
