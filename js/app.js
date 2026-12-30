@@ -1,7 +1,7 @@
 (function () {
   "use strict";
   const $ = (id) => document.getElementById(id);
-  const state = { book: null, flat: null, bookId: null, chapterIndex: 0, paragraphIndex: 0, isPlaying: false, completed: false, view: "player", sleepTimer: null, engine: null };
+  const state = { book: null, flat: null, bookId: null, chapterIndex: 0, paragraphIndex: 0, isPlaying: false, completed: false, view: "player", sleepTimer: null, engine: null, wakeLock: null };
   const el = {
     status: $("statusText"), file: $("fileInput"), title: $("bookTitle"), meta: $("bookMeta"),
     initials: $("coverInitials"), play: $("playBtn"), seek: $("seekRange"), current: $("currentPosLabel"),
@@ -28,10 +28,28 @@
   function currentChapter() { return state.book && state.book.chapters[state.chapterIndex]; }
   function currentText() { const c = currentChapter(); return c && c.paragraphs[state.paragraphIndex]; }
   function updateButton() { if (el.play) el.play.textContent = state.isPlaying ? "Ⅱ" : "▶"; }
+  async function requestScreenWakeLock() {
+    if (!("wakeLock" in navigator) || document.visibilityState !== "visible" || !state.isPlaying) return;
+    try {
+      if (state.wakeLock && !state.wakeLock.released) return;
+      state.wakeLock = await navigator.wakeLock.request("screen");
+      state.wakeLock.addEventListener("release", () => { state.wakeLock = null; });
+    } catch (error) {
+      // Wake Lock is an optional battery-saving enhancement; speech must still work without it.
+      state.wakeLock = null;
+      console.info("Screen Wake Lock is unavailable:", error);
+    }
+  }
+  function releaseScreenWakeLock() {
+    const lock = state.wakeLock;
+    state.wakeLock = null;
+    if (lock && !lock.released) lock.release().catch(() => {});
+  }
   function stop() {
     if (state.engine) state.engine.stop();
     if (window.speechSynthesis) window.speechSynthesis.cancel();
     state.isPlaying = false;
+    releaseScreenWakeLock();
     updateButton();
   }
   function updateProgress() {
@@ -100,7 +118,7 @@
     state.completed = false;
     state.engine.rate = Number(el.rate && el.rate.value) || 1;
     state.engine.voiceURI = el.voice ? el.voice.value : "";
-    state.isPlaying = true; updateButton(); renderChapter(); updateProgress();
+    state.isPlaying = true; requestScreenWakeLock(); updateButton(); renderChapter(); updateProgress();
     state.engine.speakParagraph(text, () => {
       if (!state.isPlaying) return;
       const next = flatParagraphs()[position() + 1];
@@ -109,7 +127,7 @@
         if (el.chapter) el.chapter.value = String(next.ci);
         renderChapter(); updateProgress(); saveProgress(); speakCurrent();
       } else {
-        state.isPlaying = false; state.completed = true; updateButton(); updateProgress(); saveProgress(); status("Kitap tamamlandı");
+        state.isPlaying = false; state.completed = true; releaseScreenWakeLock(); updateButton(); updateProgress(); saveProgress(); status("Kitap tamamlandı");
       }
     });
   }
@@ -118,10 +136,10 @@
     const synth = window.speechSynthesis;
     if (state.isPlaying) {
       if (synth && synth.speaking) synth.pause();
-      state.isPlaying = false; updateButton(); status("Duraklatıldı"); return;
+      state.isPlaying = false; releaseScreenWakeLock(); updateButton(); status("Duraklatıldı"); return;
     }
     if (synth && synth.paused && synth.speaking) {
-      synth.resume(); state.isPlaying = true; updateButton(); status("Okunuyor"); return;
+      synth.resume(); state.isPlaying = true; requestScreenWakeLock(); updateButton(); status("Okunuyor"); return;
     }
     speakCurrent(); status("Okunuyor");
   }
@@ -328,10 +346,13 @@
   function init() {
     if (!window.TTSEngine || !window.BookParser) { status("Kitap veya ses modülü yüklenemedi", true); return; }
     state.engine = new window.TTSEngine();
-    state.engine.onError = (error) => { state.isPlaying = false; updateButton(); status(error && error.message ? error.message : "Seslendirme hatası", true); };
+    state.engine.onError = (error) => { state.isPlaying = false; releaseScreenWakeLock(); updateButton(); status(error && error.message ? error.message : "Seslendirme hatası", true); };
     state.engine.onStart = () => status("Okunuyor");
     loadSettings(); bindEvents(); populateVoices(); refreshLibrary();
     if (window.speechSynthesis) window.speechSynthesis.onvoiceschanged = populateVoices;
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible" && state.isPlaying) requestScreenWakeLock();
+    });
     status("Hazır · PDF, EPUB veya TXT açabilirsiniz");
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
