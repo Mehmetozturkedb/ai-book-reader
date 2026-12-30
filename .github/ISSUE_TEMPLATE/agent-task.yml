@@ -1,0 +1,67 @@
+name: AI Agent Task
+description: Create a traceable task for the ChatGPT–Gemini–Claude team.
+title: "[AGENT TASK] "
+body:
+  - type: dropdown
+    id: owner
+    attributes:
+      label: Task owner
+      description: Select the agent responsible for the next action.
+      options:
+        - Gemini — implementation
+        - Claude — independent review
+        - ChatGPT — orchestration and integration
+    validations:
+      required: true
+  - type: dropdown
+    id: task_type
+    attributes:
+      label: Task type
+      options:
+        - Implementation
+        - Independent review
+        - Bug investigation
+        - Test and verification
+        - Architecture decision
+    validations:
+      required: true
+  - type: textarea
+    id: goal
+    attributes:
+      label: Goal
+      description: What concrete result must be delivered?
+      placeholder: Describe one measurable outcome.
+    validations:
+      required: true
+  - type: textarea
+    id: scope
+    attributes:
+      label: Allowed files and boundaries
+      description: For Gemini implementation tasks, list each allowed existing file path in backticks (example: `js/parser.js`). Only approved project files can be edited. Also list files that must not be touched.
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      description: List observable conditions that prove completion.
+    validations:
+      required: true
+  - type: textarea
+    id: handoff
+    attributes:
+      label: Previous handoff / context
+      description: Paste the previous agent's report or link to the relevant PR/commit.
+    validations:
+      required: false
+  - type: checkboxes
+    id: safeguards
+    attributes:
+      label: Safety requirements
+      options:
+        - label: Keep the project at 0 TL; do not add paid APIs, subscriptions, or services.
+          required: true
+        - label: Do not push to or merge into main.
+          required: true
+        - label: Report tests honestly; distinguish passed, failed, and not run.
+          required: true
