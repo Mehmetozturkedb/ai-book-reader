@@ -1,6 +1,11 @@
 name: Gemini Agent Smoke Test
 
 on:
+  push:
+    branches:
+      - "automation/ci-and-review-guardrails"
+    paths:
+      - ".github/workflows/gemini-agent-smoke-test.yml"
   workflow_dispatch:
 
 permissions:
