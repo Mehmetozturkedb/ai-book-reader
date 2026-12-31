@@ -152,7 +152,7 @@
     const publisher = metadataText("publisher");
     const translators = Array.from(opfDoc.getElementsByTagName("*"))
       .filter((el) => el.localName && el.localName.toLowerCase() === "contributor")
-      .filter((el) => /translator|çevirmen/i.test(el.getAttribute("role") || "") || /translator|çevirmen/i.test(el.getAttribute("opf:role") || ""))
+      .filter((el) => /translator|çevirmen|trl/i.test(el.getAttribute("role") || "") || /translator|çevirmen|trl/i.test(el.getAttribute("opf:role") || ""))
       .map((el) => cleanText(el.textContent)).filter(Boolean);
 
     const manifest = {};
