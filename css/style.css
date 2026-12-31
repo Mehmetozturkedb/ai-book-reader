@@ -11,6 +11,7 @@
 }
 
 body.theme-amoled {
+  --accent: #38bdf8;
   --bg: #050608;
   --surface: rgba(14, 16, 20, 0.92);
   --surface-2: rgba(26, 30, 38, 0.95);
@@ -19,6 +20,7 @@ body.theme-amoled {
 }
 
 body.theme-slate {
+  --accent: #60a5fa;
   --bg: #14181f;
   --surface: rgba(27, 33, 43, 0.9);
   --surface-2: rgba(41, 49, 63, 0.92);
@@ -27,6 +29,7 @@ body.theme-slate {
 }
 
 body.theme-sepia {
+  --accent: #c49a6c;
   --bg: #1c1610;
   --surface: rgba(37, 29, 21, 0.92);
   --surface-2: rgba(56, 44, 32, 0.94);
@@ -35,6 +38,7 @@ body.theme-sepia {
 }
 
 body.theme-light {
+  --accent: #2563eb;
   --bg: #f3f4f6;
   --surface: rgba(255, 255, 255, 0.9);
   --surface-2: rgba(229, 231, 235, 0.95);
@@ -492,6 +496,45 @@ input[type="range"] {
 .setting-row-stack .btn { text-align: center; }
 .setting-help { color: var(--muted); font-size: .76rem; line-height: 1.4; }
 
+.theme-folder-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface-2);
+}
+.theme-folder-heading {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.theme-folder-heading h3 {
+  margin: 0;
+  color: var(--text);
+  font-size: .92rem;
+  font-weight: 650;
+}
+.theme-folder-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+  font-size: 1.05rem;
+}
+.theme-folder-section p {
+  margin: 0;
+  color: var(--muted);
+  font-size: .78rem;
+  line-height: 1.5;
+}
+
+
 
 /* In-book search controls and occurrence highlighting. */
 .reader-header {
@@ -863,9 +906,34 @@ body[data-button-display="both"] .transport-controls .play-btn {
   aspect-ratio:.68;
   background:rgba(0,0,0,.12);
 }
+
+.library-panel.moon-fullscreen-library .library-item.book-card.moon-book-card {
+  position:relative;
+}
+.library-panel.moon-fullscreen-library .book-card-pinned-marker {
+  position:absolute;
+  top:3px;
+  left:3px;
+  right:auto;
+  z-index:16;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  width:25px;
+  height:25px;
+  border:1px solid rgba(255,255,255,.75);
+  border-radius:50%;
+  background:var(--accent);
+  color:#fff;
+  font-size:13px;
+  line-height:1;
+  box-shadow:0 2px 6px rgba(0,0,0,.35);
+  pointer-events:none;
+}
+
 .library-panel.moon-fullscreen-library .book-card-options {
   position:absolute;
-  left:5px;
+  left:8px;
   bottom:5px;
   z-index:15;
   width:29px;
@@ -1980,4 +2048,236 @@ body.immersive-reader #readerContent.reader-content p {
 body.immersive-reader #readerContent.reader-content p.active-para {
   border: 0 !important;
   background: transparent !important;
+}
+
+
+/* Keep every bookshelf cover the same physical size, regardless of the
+   embedded image's intrinsic dimensions or aspect ratio. */
+.library-panel.moon-fullscreen-library .library-item.book-card.moon-book-card {
+  aspect-ratio: .68;
+  align-self: end;
+  min-height: 0;
+}
+.library-panel.moon-fullscreen-library .moon-book-card > .moon-book-cover-image,
+.library-panel.moon-fullscreen-library .moon-book-card > .moon-book-cover-fallback {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  max-width: none;
+  aspect-ratio: auto;
+  object-fit: cover;
+  box-sizing: border-box;
+}
+.library-panel.moon-fullscreen-library .moon-book-card > .moon-book-cover-fallback {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  padding: 8px;
+  text-align: center;
+}
+
+
+/* Auto-hide only the bookshelf's upper action bar while scrolling down.
+   The bar is restored on upward scroll and is visible on every entry. */
+.library-panel.moon-fullscreen-library .moon-topbar {
+  overflow: hidden;
+  max-height: 54px;
+  transition: max-height .2s ease, min-height .2s ease, flex-basis .2s ease,
+    padding .2s ease, opacity .16s ease, transform .2s ease;
+  will-change: max-height, transform;
+}
+.library-panel.moon-fullscreen-library.moon-controls-hidden .moon-topbar {
+  flex-basis: 0;
+  min-height: 0;
+  max-height: 0;
+  padding-top: 0;
+  padding-bottom: 0;
+  border-bottom-width: 0;
+  opacity: 0;
+  transform: translateY(-100%);
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .library-panel.moon-fullscreen-library .moon-topbar { transition: none; }
+}
+
+
+/* Direction-aware bookshelf controls: collapse the top button bar while
+   scrolling down through books, and restore it when scrolling upward. */
+.library-panel.moon-fullscreen-library .moon-topbar {
+  overflow:hidden;
+  transition:flex-basis .2s ease,min-height .2s ease,height .2s ease,
+    padding .2s ease,opacity .16s ease,transform .2s ease;
+}
+.library-panel.moon-fullscreen-library.moon-topbar-hidden .moon-topbar {
+  flex:0 0 0 !important;
+  min-height:0 !important;
+  height:0 !important;
+  padding-top:0 !important;
+  padding-bottom:0 !important;
+  border-bottom-width:0 !important;
+  opacity:0;
+  transform:translateY(-100%);
+  pointer-events:none;
+}
+
+
+/* Final cover-size normalization. The card itself owns one fixed grid-cell
+   ratio; its image fills that exact box, independent of the source cover's
+   intrinsic width, height, or aspect ratio. */
+.library-panel.moon-fullscreen-library .bookshelf-shelf > .moon-book-card {
+  display:block !important;
+  box-sizing:border-box !important;
+  width:100% !important;
+  min-width:0 !important;
+  max-width:none !important;
+  height:auto !important;
+  min-height:0 !important;
+  max-height:none !important;
+  aspect-ratio:2 / 3 !important;
+  align-self:end !important;
+  justify-self:stretch !important;
+  overflow:visible !important;
+}
+.library-panel.moon-fullscreen-library .bookshelf-shelf > .moon-book-card > .moon-book-cover-image,
+.library-panel.moon-fullscreen-library .bookshelf-shelf > .moon-book-card > .moon-book-cover-fallback {
+  display:block !important;
+  box-sizing:border-box !important;
+  width:100% !important;
+  min-width:0 !important;
+  max-width:none !important;
+  height:100% !important;
+  min-height:0 !important;
+  max-height:none !important;
+  aspect-ratio:auto !important;
+  object-fit:contain !important;
+}
+
+
+/* Smoother bookshelf top-button motion: a short, eased fade-and-lift instead of a snap. */
+.library-panel.moon-fullscreen-library .moon-topbar {
+  transition:
+    flex-basis 340ms cubic-bezier(.22,.61,.36,1),
+    min-height 340ms cubic-bezier(.22,.61,.36,1),
+    height 340ms cubic-bezier(.22,.61,.36,1),
+    max-height 340ms cubic-bezier(.22,.61,.36,1),
+    padding 340ms cubic-bezier(.22,.61,.36,1),
+    opacity 240ms ease-out,
+    transform 340ms cubic-bezier(.22,.61,.36,1);
+  will-change: flex-basis, height, opacity, transform;
+}
+.library-panel.moon-fullscreen-library.moon-topbar-hidden .moon-topbar {
+  transform: translateY(-12px);
+}
+@media (prefers-reduced-motion: reduce) {
+  .library-panel.moon-fullscreen-library .moon-topbar {
+    transition: none !important;
+    will-change: auto;
+  }
+}
+
+
+/* Reliable full-page text scrolling in the immersive reader, including Android WebView.
+   The reader view owns the viewport; the text article gets the remaining height and
+   becomes the single vertical scroll container instead of relying on percentage height. */
+body.immersive-reader #readerView.reader-view.active {
+  display: flex !important;
+  flex-direction: column !important;
+  min-height: 0 !important;
+}
+body.immersive-reader #readerContent.reader-content {
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  height: auto !important;
+  max-height: none !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
+  overscroll-behavior-y: contain;
+}
+
+
+/* Minimal blue ribbon marker for saving and revisiting a reading position. */
+.bookmark-ribbon-icon {
+  display: inline-block;
+  width: 20px;
+  height: 20px;
+  flex: 0 0 20px;
+  vertical-align: middle;
+}
+.bookmark-add-btn,
+.bookmark-go {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.bookmark-go {
+  cursor: pointer;
+  font: inherit;
+}
+
+
+/* Minimal clothespin emblem for books pinned to the top of the shelf. */
+.library-panel.moon-fullscreen-library .book-card-pinned-marker {
+  color: #246fc2;
+  background: rgba(255,255,255,.94);
+}
+.book-card-clothespin-icon {
+  display: block;
+  width: 19px;
+  height: 19px;
+}
+
+
+/* The pinned-book marker is a small wooden clothespin gripping the top edge. */
+.library-panel.moon-fullscreen-library .book-card-pinned-marker {
+  position: absolute;
+  top: -8px;
+  left: 50%;
+  right: auto;
+  z-index: 16;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 25px;
+  height: 25px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: #a66b35;
+  box-shadow: none;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+.library-panel.moon-fullscreen-library .book-card-clothespin-icon {
+  display: block;
+  width: 24px;
+  height: 24px;
+  transform: rotate(90deg);
+  filter: drop-shadow(0 1px 1px rgba(0,0,0,.28));
+}
+
+/* Approved wooden clothespin: centered on the cover edge, horizontal and visibly gripping it. */
+.library-panel.moon-fullscreen-library .book-card-pinned-marker {
+  top: -10px;
+  left: 50%;
+  width: 30px;
+  height: 30px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: #b8793d;
+  box-shadow: none;
+  transform: translateX(-50%);
+}
+.library-panel.moon-fullscreen-library .book-card-clothespin-icon {
+  display: block;
+  width: 30px;
+  height: 30px;
+  transform: rotate(90deg);
+  filter: drop-shadow(0 1px 1px rgba(44,25,12,.42));
 }

@@ -16,7 +16,9 @@ import com.getcapacitor.annotation.CapacitorPlugin;
 import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 @CapacitorPlugin(name = "NativeFolderImport")
 public class NativeFolderImportPlugin extends Plugin {
@@ -41,7 +43,7 @@ public class NativeFolderImportPlugin extends Plugin {
             String rootName = getDocumentName(tree, rootId);
             String rootPrefix = rootName.isEmpty() ? "" : rootName + "/";
             List<JSObject> found = new ArrayList<>();
-            walk(tree, rootId, rootPrefix, found, 0);
+            walk(tree, rootId, rootPrefix, found, new HashSet<String>());
             JSArray array = new JSArray();
             for (JSObject item : found) array.put(item);
             JSObject out = new JSObject(); out.put("files", array); call.resolve(out);
@@ -66,8 +68,10 @@ public class NativeFolderImportPlugin extends Plugin {
         return fallback.trim();
     }
 
-    private void walk(Uri tree, String parentId, String prefix, List<JSObject> out, int depth) throws Exception {
-        if (depth > 30) return;
+    private void walk(Uri tree, String parentId, String prefix, List<JSObject> out, Set<String> visited) throws Exception {
+        // Some document providers may expose repeated document IDs. Track visited
+        // directories to avoid cycles without silently truncating deep folder trees.
+        if (!visited.add(parentId)) return;
         Uri children = DocumentsContract.buildChildDocumentsUriUsingTree(tree, parentId);
         String[] columns = { DocumentsContract.Document.COLUMN_DOCUMENT_ID, DocumentsContract.Document.COLUMN_DISPLAY_NAME, DocumentsContract.Document.COLUMN_MIME_TYPE, DocumentsContract.Document.COLUMN_LAST_MODIFIED };
         try (Cursor cursor = getContext().getContentResolver().query(children, columns, null, null, null)) {
@@ -75,7 +79,7 @@ public class NativeFolderImportPlugin extends Plugin {
             while (cursor.moveToNext()) {
                 String id = cursor.getString(0), name = cursor.getString(1), mime = cursor.getString(2);
                 if (DocumentsContract.Document.MIME_TYPE_DIR.equals(mime)) {
-                    walk(tree, id, prefix + name + "/", out, depth + 1);
+                    walk(tree, id, prefix + name + "/", out, visited);
                 } else if (name != null && name.matches("(?i).*\\.(pdf|epub|txt)$")) {
                     JSObject item = new JSObject();
                     item.put("uri", DocumentsContract.buildDocumentUriUsingTree(tree, id).toString());
@@ -92,15 +96,27 @@ public class NativeFolderImportPlugin extends Plugin {
         String value = call.getString("uri");
         if (value == null) { call.reject("Dosya yolu eksik."); return; }
         try (InputStream in = getContext().getContentResolver().openInputStream(Uri.parse(value));
-             ByteArrayOutputStream out = new ByteArrayOutputStream()) {
+             ByteArrayOutputStream encoded = new ByteArrayOutputStream()) {
             if (in == null) throw new IllegalStateException("Dosya açılamadı.");
-            byte[] buffer = new byte[16384]; int n;
-            while ((n = in.read(buffer)) != -1) {
-                if (out.size() + n > 100 * 1024 * 1024) throw new IllegalArgumentException("Dosya 100 MB sınırını aşıyor.");
-                out.write(buffer, 0, n);
+            // Encode while reading so we do not also retain a second full-size
+            // raw byte array via ByteArrayOutputStream.toByteArray().
+            android.util.Base64OutputStream base64 = new android.util.Base64OutputStream(encoded, Base64.NO_WRAP);
+            byte[] buffer = new byte[16384];
+            int n;
+            long totalBytes = 0;
+            try {
+                while ((n = in.read(buffer)) != -1) {
+                    totalBytes += n;
+                    if (totalBytes > 100L * 1024L * 1024L) {
+                        throw new IllegalArgumentException("Dosya 100 MB sınırını aşıyor.");
+                    }
+                    base64.write(buffer, 0, n);
+                }
+            } finally {
+                base64.close();
             }
             JSObject result = new JSObject();
-            result.put("base64", Base64.encodeToString(out.toByteArray(), Base64.NO_WRAP));
+            result.put("base64", encoded.toString("US-ASCII"));
             call.resolve(result);
         } catch (Exception error) { call.reject("Dosya okunamadı: " + error.getMessage(), error); }
     }

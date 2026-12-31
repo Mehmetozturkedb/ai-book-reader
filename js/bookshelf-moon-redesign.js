@@ -330,6 +330,33 @@
   $("moonSearchHistory").addEventListener("click",(event)=>{const button=event.target.closest("button");if(button)saveSearch(button.textContent.replace(/^◷　/,""));});
   document.addEventListener("keydown",(event)=>{if(event.key==="Escape"){drawer.hidden=true;filter.hidden=true;search.hidden=true;top.classList.remove("moon-search-active");closeMenus();}});
   if(genreSelect)genreSelect.addEventListener("change",()=>{activeCategory=genreSelect.value==="all"||genreSelect.value==="read"?null:"genre";activeFolderPath="";categoryLabel();syncCategories();filterCards();});
+  // Keep the bookshelf controls visible on entry, hide them while scrolling
+  // down, and restore them as soon as the user scrolls back up.
+  panel.classList.remove("moon-controls-hidden", "moon-topbar-hidden");
+  // Use one direction-aware listener so the top bar has a single source of truth.
+  let lastShelfScrollTop = list.scrollTop;
+  function showShelfTopbar() {
+    panel.classList.remove("moon-topbar-hidden", "moon-controls-hidden");
+  }
+  list.addEventListener("scroll", () => {
+    const currentTop = list.scrollTop;
+    const delta = currentTop - lastShelfScrollTop;
+    if (currentTop <= 2 || delta < -4) {
+      showShelfTopbar();
+    } else if (delta > 4) {
+      panel.classList.add("moon-topbar-hidden");
+    }
+    lastShelfScrollTop = currentTop;
+  }, { passive: true });
+  // Every time the bookshelf is opened again, start with its controls visible.
+  const visibilityObserver = new MutationObserver(() => {
+    if (!panel.hidden) {
+      showShelfTopbar();
+      lastShelfScrollTop = list.scrollTop;
+    }
+  });
+  visibilityObserver.observe(panel, { attributes: true, attributeFilter: ["hidden"] });
+
   const observer=new MutationObserver(()=>{decorate();});
   observer.observe(list,{childList:true,subtree:true});
   decorate();

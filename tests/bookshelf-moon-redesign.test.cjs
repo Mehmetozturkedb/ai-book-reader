@@ -84,13 +84,15 @@ test("folder navigation displays the selected folder name, not its parent", () =
   assert.doesNotMatch(redesign, /path\.split\("\/"\)\.slice\(-2,-1\)\[0\]/);
 });
 
-test("folder import uses bounded parallel reads and parsing while retaining progress", () => {
-  assert.match(app, /const readWorker = async \(\) =>/);
-  assert.match(app, /Math\.min\(2, result\.files\.length\)/);
-  assert.match(app, /Math\.min\(2, total\)/);
-  assert.match(app, /await Promise\.all\(Array\.from\(\{ length: Math\.min\(2, total\) \}/);
-  assert.match(app, /processed\s*\+\s*" \/ "\s*\+\s*total/);
+test("Android folder import reads files in bounded parallel batches and retains progress", () => {
+  assert.match(app, /const batchSize = 2/);
+  assert.match(app, /for \(let offset = 0; offset < result\.files\.length; offset \+= batchSize\)/);
+  assert.match(app, /Promise\.all\(batchItems\.map\(async \(item\)/);
+  assert.match(app, /await window\.NativeFolderImport\.readFile\(\{ uri: item\.uri \}\)/);
+  assert.match(app, /if \(readyFiles\.length\) await importBookFolder\(readyFiles, counts, true\)/);
+  assert.match(app, /counts\.processed\+\+|counts\.processed\s*\+=\s*1/);
   assert.match(app, /known\.add\(key\)/);
+  assert.match(app, /item\.relativePath \|\| item\.name/);
 });
 
 test("the supplied wooden plank is applied once per shelf row without overriding user backgrounds or alternate layouts", () => {
@@ -119,4 +121,64 @@ test("immersive reader initially hides non-text controls and uses a paper-like s
   assert.match(css, /background-color: #eee2ca !important/);
   assert.match(css, /font-family: Georgia, "Times New Roman", serif !important/);
   assert.match(css, /reader-header,[\s\S]*?display: none !important/);
+});
+
+test("pinned books show a visible pin marker and the cover options button stays at the lower-right", () => {
+  assert.match(app, /if \(book\.pinned\)\s*\{[\s\S]*?book-card-pinned-marker/);
+  assert.match(app, /Başa tutturulmuş kitap/);
+  assert.match(css, /\.book-card-pinned-marker[\s\S]*?background:var\(--accent\)/, "The pinned marker must use the selected theme accent.");
+  const finalOptions = css.slice(css.lastIndexOf("Each book keeps its own options button"));
+  assert.match(finalOptions, /\.book-card-options[\s\S]*?left:auto !important[\s\S]*?right:14px !important[\s\S]*?bottom:2px !important/);
+});
+
+
+test("all bookshelf covers use the final uniform 2:3 card area without cropping", () => {
+  const finalSizing = css.slice(css.lastIndexOf("Final cover-size normalization"));
+  assert.match(finalSizing, /\.bookshelf-shelf > \.moon-book-card[\s\S]*?aspect-ratio:2 \/ 3 !important/);
+  assert.match(finalSizing, /\.moon-book-cover-image,[\s\S]*?object-fit:contain !important/);
+  assert.match(finalSizing, /\.moon-book-cover-fallback[\s\S]*?object-fit:contain !important/);
+  assert.doesNotMatch(finalSizing, /object-fit:cover !important/);
+});
+
+test("bookshelf top buttons hide while scrolling down and reappear while scrolling up", () => {
+  assert.match(redesign, /const delta = currentTop - lastShelfScrollTop/);
+  assert.match(redesign, /delta > 4[\s\S]*?moon-topbar-hidden/);
+  assert.match(redesign, /delta < -4[\s\S]*?showShelfTopbar\(\)/);
+  assert.match(redesign, /if \(currentTop <= 2 \|\| delta < -4\)/);
+  assert.match(redesign, /visibilityObserver\.observe\(panel, \{ attributes: true, attributeFilter: \["hidden"\] \}\)/);
+  assert.equal((redesign.match(/list\.addEventListener\("scroll"/g) || []).length, 1, "A single scroll listener must control topbar visibility.");
+  assert.match(css, /moon-topbar-hidden \.moon-topbar[\s\S]*?flex:0 0 0/);
+});
+
+
+test("every visible book card uses the same grid-cell dimensions regardless of source cover ratio", () => {
+  const finalSizing = css.slice(css.lastIndexOf("Final cover-size normalization"));
+  assert.match(finalSizing, /\.bookshelf-shelf > \.moon-book-card[\s\S]*?width:100% !important[\s\S]*?aspect-ratio:2 \/ 3 !important/);
+  assert.match(finalSizing, /\.moon-book-cover-image,[\s\S]*?width:100% !important[\s\S]*?height:100% !important[\s\S]*?object-fit:contain !important/);
+  assert.doesNotMatch(finalSizing, /object-fit:cover !important/);
+});
+
+
+test("reopening the bookshelf restores both legacy and direction-aware topbar states", () => {
+  assert.match(redesign, /panel\.classList\.remove\("moon-controls-hidden", "moon-topbar-hidden"\)/);
+  assert.match(redesign, /function showShelfTopbar\(\)\s*\{\s*panel\.classList\.remove\("moon-topbar-hidden", "moon-controls-hidden"\)/);
+});
+
+
+test("bookshelf topbar uses eased motion and respects reduced-motion preferences", () => {
+  const motion = css.slice(css.lastIndexOf("Smoother bookshelf top-button motion"));
+  assert.match(motion, /flex-basis 340ms cubic-bezier/);
+  assert.match(motion, /opacity 240ms ease-out/);
+  assert.match(motion, /transform: translateY\(-12px\)/);
+  assert.match(motion, /prefers-reduced-motion: reduce/);
+  assert.match(motion, /transition: none !important/);
+});
+
+
+
+test("pinned book marker uses a minimal clothespin emblem instead of a bookmark ribbon", () => {
+  assert.match(app, /book-card-clothespin-icon/);
+  assert.match(app, /aria-label", "Başa tutturulmuş kitap"/);
+  assert.doesNotMatch(app, /pinnedMarker\.textContent\s*=\s*"🔖"/);
+  assert.match(css, /\.book-card-clothespin-icon[\s\S]*?width: 19px[\s\S]*?height: 19px/);
 });

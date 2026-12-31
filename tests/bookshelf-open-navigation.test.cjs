@@ -9,7 +9,17 @@ const clickHandler = source.slice(source.indexOf('item.addEventListener("click",
 assert.ok(clickHandler.includes("await openBook(file, record);"), "Book card click must open the selected saved book.");
 assert.match(
   clickHandler,
-  /if \(el\.library && !el\.library\.hidden\) closeLibraryPanel\(\);/,
-  "Do not close the library a second time after openBook has already hidden it; that switches to the legacy player view."
+  /const hadLibraryHistory = state\.libraryHistoryOpen;\s*state\.libraryHistoryOpen = false;\s*await openBook\(file, record\);/,
+  "Selecting a book must leave library-history mode before opening so the reader can hide the bookshelf."
+);
+assert.doesNotMatch(
+  clickHandler,
+  /closeLibraryPanel\(\)/,
+  "Do not navigate backward after opening a book; that can restore the library instead of the reader."
+);
+assert.match(
+  clickHandler,
+  /state\.libraryHistoryOpen = hadLibraryHistory;/,
+  "Restore the library-history flag if parsing did not open the selected book."
 );
 console.log("Bookshelf book-open navigation regression check passed.");

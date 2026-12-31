@@ -1,0 +1,223 @@
+/* Empty first-launch bookshelf: full-screen, brighter continuous wood surface. */
+body.bookshelf-empty-launch-active {
+  margin:0 !important;
+  overflow:hidden !important;
+  background:#e8c18c !important;
+}
+body.bookshelf-empty-launch-active > #ambientBg,
+body.bookshelf-empty-launch-active .app-shell > :not(#libraryPanel) {
+  display:none !important;
+}
+body.bookshelf-empty-launch-active .app-shell {
+  display:block !important;
+  width:100vw !important;
+  height:100dvh !important;
+  min-height:100vh !important;
+  margin:0 !important;
+  padding:0 !important;
+}
+body.bookshelf-empty-launch-active #libraryPanel.moon-fullscreen-library {
+  position:fixed !important;
+  inset:0 !important;
+  display:flex !important;
+  flex-direction:column !important;
+  width:100vw !important;
+  height:100dvh !important;
+  min-height:100vh !important;
+  max-height:none !important;
+  margin:0 !important;
+  padding:0 !important;
+  border:0 !important;
+  border-radius:0 !important;
+  box-shadow:none !important;
+  overflow:hidden !important;
+}
+body.bookshelf-empty-launch-active #libraryPanel > :not(#libraryList) {
+  display:none !important;
+}
+body.bookshelf-empty-launch-active #libraryList.bookshelf-layout {
+  display:flex !important;
+  flex:1 1 auto !important;
+  align-items:center !important;
+  justify-content:center !important;
+  width:100% !important;
+  height:100% !important;
+  min-height:100% !important;
+  margin:0 !important;
+  padding:24px !important;
+  box-sizing:border-box !important;
+  border:0 !important;
+  border-radius:0 !important;
+  background-color:#e8c18c !important;
+  background-image:linear-gradient(rgba(255,239,215,.28),rgba(255,239,215,.28)),url("../assets/shelf-row.webp") !important;
+  background-size:cover !important;
+  background-position:center !important;
+  background-repeat:no-repeat !important;
+}
+.bookshelf-empty-state {
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  width:100%;
+  min-height:100%;
+}
+.bookshelf-empty-add {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  min-width:164px;
+  min-height:54px;
+  padding:0 25px;
+  border:0;
+  border-radius:12px;
+  color:#fff;
+  background:#43220f;
+  box-shadow:none;
+  font:600 16px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;
+  letter-spacing:.01em;
+  cursor:pointer;
+  -webkit-tap-highlight-color:transparent;
+}
+.bookshelf-empty-add:active {
+  transform:translateY(1px);
+  background:#32180b;
+}
+.bookshelf-empty-add:focus-visible {
+  outline:3px solid #d8a66b;
+  outline-offset:4px;
+}
+@media(max-width:560px) {
+  .bookshelf-empty-add {
+    min-width:154px;
+    min-height:52px;
+    font-size:15px;
+  }
+}
+
+/* First-screen file import progress: completed portion blue, remaining portion light blue. */
+.first-screen-import-progress {
+  display:flex;
+  flex-direction:column;
+  gap:9px;
+  width:min( min(82vw, 340px), 100%);
+  margin:22px auto 0;
+  color:var(--text);
+  text-align:center;
+  font:600 13px/1.35 system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+.first-screen-import-label { font-weight:700; }
+.first-screen-import-track {
+  width:100%;
+  height:10px;
+  overflow:hidden;
+  border-radius:999px;
+  background:var(--surface-2);
+}
+.first-screen-import-fill {
+  width:0;
+  height:100%;
+  border-radius:inherit;
+  background:var(--accent);
+  transition:width .2s ease;
+}
+.first-screen-import-detail {
+  color:var(--muted);
+  font-size:12px;
+  font-weight:500;
+}
+
+
+/* Count above the bar; completion percentage below it. */
+.first-screen-import-track {
+  position:relative;
+  width:100%;
+  height:10px;
+  overflow:hidden;
+  border-radius:999px;
+  background:#addcff;
+}
+.first-screen-import-fill {
+  position:relative;
+  width:0;
+  height:100%;
+  border-radius:inherit;
+  background:#1677e8;
+  transition:width .2s ease;
+}
+.first-screen-import-label {
+  display:block;
+  position:static;
+  padding:0;
+  color:var(--text);
+  font-weight:700;
+  line-height:1.35;
+  text-align:center;
+  text-shadow:none;
+}
+.first-screen-import-detail {
+  color:var(--muted);
+  font-size:12px;
+  font-weight:500;
+  text-align:center;
+}
+
+/* Launch screen responsive layout; content remains in normal flow. */
+.bookshelf-empty-state.launch-content{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:clamp(10px,2vh,20px);width:min(100%,560px);min-height:100%;margin:auto;padding:clamp(12px,2.5vh,24px) 12px max(12px,env(safe-area-inset-bottom));box-sizing:border-box;text-align:center}.launch-logo{display:block;flex:0 0 auto;width:clamp(72px,17vw,108px);aspect-ratio:1;object-fit:contain;border-radius:16px}.launch-special,.launch-quote{display:flex;flex:0 0 auto;flex-direction:column;align-items:center;width:100%;max-width:500px;padding:clamp(10px,1.8vh,17px) clamp(12px,3vw,22px);box-sizing:border-box;border-radius:14px;background:rgba(255,248,235,.72);color:#43220f;overflow-wrap:anywhere}.launch-special{gap:7px}.launch-special-title{margin:0;font:700 clamp(15px,3.8vw,19px)/1.25 system-ui,sans-serif}.launch-special-message{margin:0;font:500 clamp(13px,3.2vw,15px)/1.45 system-ui,sans-serif}.launch-section-label{margin:0 0 5px;font:700 11px/1.3 system-ui,sans-serif;letter-spacing:.1em;text-transform:uppercase;opacity:.72}.launch-quote-text{margin:0;font:italic 500 clamp(15px,3.8vw,19px)/1.5 Georgia,serif}.launch-quote-author{margin:7px 0 0;font:500 11px/1.4 system-ui,sans-serif;opacity:.78}.launch-add-button{flex:0 0 auto;margin:clamp(3px,1vh,10px) 0}.launch-footer{display:flex;flex:0 0 auto;flex-direction:column;align-items:center;gap:3px;width:100%;margin-top:auto;padding-top:clamp(8px,1.5vh,14px);color:#43220f;font:600 12px/1.35 system-ui,sans-serif}.launch-footer p{margin:0}.launch-footer small{font-size:10px;font-weight:500;opacity:.75}.launch-splash{position:fixed;z-index:100000;inset:0;display:flex;justify-content:center;overflow-y:auto;padding:env(safe-area-inset-top) 18px max(12px,env(safe-area-inset-bottom));box-sizing:border-box;background:linear-gradient(rgba(255,239,215,.28),rgba(255,239,215,.28)),url(../assets/shelf-row.webp) center/cover no-repeat,#e8c18c;opacity:1;transition:opacity .4s ease}.launch-splash .launch-content{display:flex;flex-direction:column;align-items:center;gap:clamp(10px,2vh,20px);width:min(100%,560px);min-height:100%;margin:auto;padding:clamp(12px,2.5vh,24px) 0;box-sizing:border-box;text-align:center}.launch-splash-hidden{opacity:0;pointer-events:none}body.bookshelf-empty-launch-active #libraryList.bookshelf-layout{align-items:stretch!important;justify-content:flex-start!important;overflow-y:auto!important}@media(max-height:700px){.bookshelf-empty-state.launch-content,.launch-splash .launch-content{gap:8px;padding-top:10px}.launch-logo{width:64px}.launch-special,.launch-quote{padding:8px 10px}.launch-special-message{line-height:1.3}}
+
+/* Launch-screen typography enlargement; keep the “Dosya ekle” button unchanged. */
+.launch-special-title{font-size:clamp(18px,4.5vw,23px)}
+.launch-special-message{font-size:clamp(16px,3.9vw,18px);line-height:1.45}
+.launch-section-label{font-size:13px}
+.launch-quote-text{font-size:clamp(18px,4.5vw,23px);line-height:1.5}
+.launch-quote-author{font-size:13px}
+.launch-footer{font-size:14px;line-height:1.4}
+.launch-footer small{font-size:12px}
+@media(max-height:700px){
+  .launch-special-title{font-size:clamp(17px,4.2vw,21px)}
+  .launch-special-message{font-size:clamp(15px,3.7vw,17px)}
+  .launch-section-label{font-size:12px}
+  .launch-quote-text{font-size:clamp(17px,4.2vw,21px)}
+  .launch-quote-author{font-size:12px}
+  .launch-footer{font-size:13px}
+  .launch-footer small{font-size:11px}
+}
+
+
+/* Add a little more breathing room above the unchanged add-file button. */
+.launch-add-button{margin-top:clamp(12px,2vh,18px);margin-bottom:0}
+@media(max-height:700px){.launch-add-button{margin-top:10px;margin-bottom:0}}
+
+
+/* Double all launch-screen text sizes again; the “Dosya ekle” button is intentionally excluded. */
+.launch-special-title{font-size:clamp(36px,9vw,46px)}
+.launch-special-message{font-size:clamp(32px,7.8vw,36px);line-height:1.35}
+.launch-section-label{font-size:26px}
+.launch-quote-text{font-size:clamp(36px,9vw,46px);line-height:1.35}
+.launch-quote-author{font-size:26px}
+.launch-footer{font-size:28px;line-height:1.3}
+.launch-footer small{font-size:24px}
+@media(max-height:700px){
+  .launch-special-title{font-size:clamp(34px,8.4vw,42px)}
+  .launch-special-message{font-size:clamp(30px,7.4vw,34px);line-height:1.3}
+  .launch-section-label{font-size:24px}
+  .launch-quote-text{font-size:clamp(34px,8.4vw,42px)}
+  .launch-quote-author{font-size:24px}
+  .launch-footer{font-size:26px}
+  .launch-footer small{font-size:22px}
+}
+/* Larger copy may need vertical scrolling on compact phones. */
+.launch-splash{overflow-y:auto}
+body.bookshelf-empty-launch-active #libraryList.bookshelf-layout{overflow-y:auto!important}
+
+
+/* Import progress: make both surrounding text lines 1.5x and keep the panel below the add button. */
+.first-screen-import-label{font-size:19.5px!important;line-height:1.4}
+.first-screen-import-detail{font-size:18px!important;line-height:1.4}
+.first-screen-import-progress{gap:10px;margin:16px auto 0}
+.first-screen-import-track{height:12px}
+
+
+/* App name directly beneath the launch logo. */
+.launch-app-name{flex:0 0 auto;margin:-4px 0 4px;color:#24170f;font:800 clamp(28px,7vw,36px)/1.15 system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:.01em;text-align:center}
+@media(max-height:700px){.launch-app-name{font-size:clamp(26px,6.5vw,32px);margin:-3px 0 2px}}
