@@ -627,7 +627,7 @@
     modal.hidden = false;
   }
   function coverSharePlugin() {
-    return window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.CoverShare;
+    return window.CoverShare || (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.CoverShare);
   }
   async function openCoverSearch(book) {
     const plugin = coverSharePlugin();
@@ -847,6 +847,7 @@
     });
     window.addEventListener("beforeunload", () => { stop(); if (state.sleepTimer) clearTimeout(state.sleepTimer); });
     window.addEventListener("focus", receiveSharedCover);
+    document.addEventListener("resume", receiveSharedCover);
     document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") receiveSharedCover(); });
   }
   function init() {
