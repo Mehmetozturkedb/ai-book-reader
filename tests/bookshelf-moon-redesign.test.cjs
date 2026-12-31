@@ -27,7 +27,7 @@ test("folder categories use saved book paths and filter metadata", () => {
   assert.match(shelfData, /parts\.slice\(1, -1\)\.join\(" › "\)/);
   assert.match(app, /window\.BookShelfData\.categoryFor\(book, savedBookGenres\)/);
   assert.match(app, /window\.BookShelfData\.categoriesFor\(books, savedBookGenres\)/);
-  for (const key of ["filePath", "fileName", "author", "rating", "lastRead"]) assert.match(app, new RegExp("dataset\\." + key));
+  for (const key of ["filePath", "fileName", "author", "rating", "lastRead"]) assert.match(shelfData, new RegExp(key + ": String"));
   assert.match(redesign, /activeFolderPath/);
 });
 test("all books render in groups of four per scrollable shelf without a page cap", () => {
