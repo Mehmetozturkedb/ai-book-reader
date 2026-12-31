@@ -37,12 +37,33 @@ public class NativeFolderImportPlugin extends Plugin {
         Uri tree = data.getData();
         try {
             getContext().getContentResolver().takePersistableUriPermission(tree, data.getFlags() & (Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION));
+            String rootId = DocumentsContract.getTreeDocumentId(tree);
+            String rootName = getDocumentName(tree, rootId);
+            String rootPrefix = rootName.isEmpty() ? "" : rootName + "/";
             List<JSObject> found = new ArrayList<>();
-            walk(tree, DocumentsContract.getTreeDocumentId(tree), "", found, 0);
+            walk(tree, rootId, rootPrefix, found, 0);
             JSArray array = new JSArray();
             for (JSObject item : found) array.put(item);
             JSObject out = new JSObject(); out.put("files", array); call.resolve(out);
         } catch (Exception error) { call.reject("Klasör okunamadı: " + error.getMessage(), error); }
+    }
+
+    private String getDocumentName(Uri tree, String documentId) {
+        Uri document = DocumentsContract.buildDocumentUriUsingTree(tree, documentId);
+        String[] columns = { DocumentsContract.Document.COLUMN_DISPLAY_NAME };
+        try (Cursor cursor = getContext().getContentResolver().query(document, columns, null, null, null)) {
+            if (cursor != null && cursor.moveToFirst()) {
+                String name = cursor.getString(0);
+                if (name != null && !name.trim().isEmpty()) return name.trim();
+            }
+        } catch (Exception error) {
+            android.util.Log.w("NativeFolderImport", "Seçilen ana klasörün adı okunamadı", error);
+        }
+        int separator = documentId.lastIndexOf('/');
+        String fallback = separator >= 0 ? documentId.substring(separator + 1) : documentId;
+        int colon = fallback.lastIndexOf(':');
+        if (colon >= 0) fallback = fallback.substring(colon + 1);
+        return fallback.trim();
     }
 
     private void walk(Uri tree, String parentId, String prefix, List<JSObject> out, int depth) throws Exception {
