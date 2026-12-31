@@ -492,6 +492,7 @@
   function showView(view) {
     if (navigationReady && !restoringNavigation && state.view !== view) pushNavigationState();
     state.view = view;
+    document.body.classList.toggle("immersive-reader", view === "reader" && Boolean(state.book));
     if (el.player) el.player.classList.toggle("active", view === "player");
     if (el.readerView) el.readerView.classList.toggle("active", view === "reader");
     const button = $("toggleViewBtn");
@@ -522,7 +523,7 @@
   function restoreNavigationState(nav) {
     const target = nav && nav.aiBookReaderNavigation ? nav : { view: "player", settingsOpen: false, chapterListOpen: false, libraryOpen: false };
     restoringNavigation = true;
-    showView(target.view === "reader" ? "reader" : "player");
+    showView(state.book && !target.libraryOpen ? "reader" : (target.view === "reader" ? "reader" : "player"));
     restoringNavigation = false;
     if (el.settings) {
       el.settings.classList.toggle("open", Boolean(target.settingsOpen));
@@ -928,7 +929,8 @@
       if (el.searchInput) el.searchInput.value = "";
       if (el.searchStatus) el.searchStatus.textContent = "Kitapta ara";
       state.bookId = savedRecord ? savedRecord.id : makeBookId();
-      renderBook(); showView("player"); refreshBookmarks();
+      renderBook(); showView("reader"); refreshBookmarks();
+      if (el.library && !el.library.hidden && !state.libraryHistoryOpen) el.library.hidden = true;
       if (savedRecord && window.BookLibrary) {
         const metadataPatch = {};
         ["author","publicationDate","firstPublicationYear","translator","description","language","publisher","filePath"].forEach((key) => {
