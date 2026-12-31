@@ -30,5 +30,24 @@
     });
   }
 
-  root.BookShelfData = Object.freeze({ categoryFor, categoriesFor, coverPresentation });
+  function cardMetadata(book, category) {
+    const hasProgress = Number(book && book.chapterIndex || 0) > 0 || Number(book && book.paragraphIndex || 0) > 0;
+    return Object.freeze({
+      bookId: String(book && book.id || ""),
+      addedAt: String(book && book.updatedAt || 0),
+      pinned: String(Boolean(book && book.pinned)),
+      bookTitle: String(book && (book.title || book.fileName) || ""),
+      genre: String(category || "Diğer"),
+      filePath: String(book && book.filePath || ""),
+      fileName: String(book && book.fileName || ""),
+      author: String(book && book.author || ""),
+      series: String(book && book.series || ""),
+      rating: String(book && (book.ratingScore || book.ratingStars) || 0),
+      lastRead: String(book && (book.lastReadAt || book.updatedAt) || 0),
+      readState: book && book.completed ? "finished" : hasProgress ? "reading" : "unread",
+      completed: book && book.completed ? "true" : ""
+    });
+  }
+
+  root.BookShelfData = Object.freeze({ categoryFor, categoriesFor, coverPresentation, cardMetadata });
 })(typeof window !== "undefined" ? window : globalThis);
