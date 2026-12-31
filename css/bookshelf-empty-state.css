@@ -1,4 +1,4 @@
-/* Empty first-launch bookshelf: reuse the same wooden shelf artwork as populated rows. */
+/* Empty first-launch bookshelf: keep a continuous, brighter wood surface behind the single action. */
 .library-panel.moon-fullscreen-library .library-list.bookshelf-layout.bookshelf-empty-state {
   display:flex !important;
   flex:1 1 auto !important;
@@ -7,9 +7,9 @@
   min-height:0 !important;
   padding:24px !important;
   box-sizing:border-box !important;
-  background-color:#5c3a1e !important;
-  background-image:url("../assets/shelf-row.webp") !important;
-  background-size:auto 150% !important;
+  background-color:#e8c18c !important;
+  background-image:linear-gradient(rgba(255,239,215,.28),rgba(255,239,215,.28)),url("../assets/shelf-row.webp") !important;
+  background-size:cover !important;
   background-position:center !important;
   background-repeat:no-repeat !important;
 }
@@ -27,11 +27,11 @@
   min-width:164px;
   min-height:54px;
   padding:0 25px;
-  border:1px solid rgba(255,255,255,.42);
+  border:0;
   border-radius:12px;
   color:#fff;
-  background:rgba(37,25,17,.88);
-  box-shadow:0 5px 18px rgba(0,0,0,.32),inset 0 1px rgba(255,255,255,.12);
+  background:#43220f;
+  box-shadow:none;
   font:600 16px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;
   letter-spacing:.01em;
   cursor:pointer;
@@ -39,10 +39,10 @@
 }
 .bookshelf-empty-add:active {
   transform:translateY(1px);
-  background:rgba(25,17,12,.94);
+  background:#32180b;
 }
 .bookshelf-empty-add:focus-visible {
-  outline:3px solid #fff;
+  outline:3px solid #d8a66b;
   outline-offset:4px;
 }
 @media(max-width:560px) {
@@ -57,7 +57,7 @@
 body.bookshelf-empty-launch-active {
   margin:0 !important;
   overflow:hidden !important;
-  background:#5c3a1e !important;
+  background:#e8c18c !important;
 }
 body.bookshelf-empty-launch-active > #ambientBg,
 body.bookshelf-empty-launch-active .app-shell > :not(#libraryPanel) {
