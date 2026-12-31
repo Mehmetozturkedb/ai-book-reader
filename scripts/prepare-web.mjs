@@ -6,7 +6,7 @@ const root = process.cwd();
 const out = path.join(root, "www");
 await rm(out, { recursive: true, force: true });
 await mkdir(out, { recursive: true });
-for (const item of ["index.html", "manifest.json", "service-worker.js", "css", "js"]) {
+for (const item of ["index.html", "manifest.json", "service-worker.js", "css", "js", "assets"]) {
   const source = path.join(root, item);
   if (existsSync(source)) await cp(source, path.join(out, item), { recursive: true });
 }
