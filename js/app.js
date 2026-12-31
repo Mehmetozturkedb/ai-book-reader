@@ -772,10 +772,41 @@
       el.libraryList.className = "library-list bookshelf-layout";
       libraryCoverUrls.splice(0).forEach((url) => URL.revokeObjectURL(url));
       const books = await window.BookLibrary.list();
+      const genreFilter = $("bookshelfGenreFilter");
+      const savedBookGenres = (() => {
+        try { const value = JSON.parse(localStorage.getItem("aiBookReaderBookGenres") || "{}"); return value && typeof value === "object" ? value : {}; }
+        catch (_) { return {}; }
+      })();
+      const folderCategory = (book) => {
+        const parts = String(book.filePath || "").replace(/\\/g, "/").split("/").filter(Boolean);
+        return parts.length > 2 ? parts.slice(1, -1).join(" › ") : "";
+      };
+      const categoryFor = (book) => folderCategory(book) || savedBookGenres[book.id] || "Diğer";
+      const categories = Array.from(new Set(books.map(categoryFor))).sort((a, b) => a.localeCompare(b, "tr"));
+      if (genreFilter) {
+        const selected = genreFilter.value || "all";
+        genreFilter.replaceChildren();
+        [["all", "Tüm kitaplar"], ["read", "Okuduklarım"]].concat(categories.map((category) => [category, category])).forEach(([value, label]) => {
+          const option = document.createElement("option"); option.value = value; option.textContent = label; genreFilter.appendChild(option);
+        });
+        genreFilter.value = Array.from(genreFilter.options).some((option) => option.value === selected) ? selected : "all";
+        if (!genreFilter.dataset.refreshBound) {
+          genreFilter.addEventListener("change", () => refreshLibrary());
+          genreFilter.dataset.refreshBound = "true";
+        }
+      }
+      const selectedCategory = genreFilter ? genreFilter.value : "all";
+      const visibleBooks = books.filter((book) => selectedCategory === "all" ||
+        (selectedCategory === "read" ? Boolean(book.completed) : categoryFor(book) === selectedCategory));
       el.libraryList.replaceChildren();
       if (!books.length) {
         const empty = document.createElement("p"); empty.className = "placeholder";
         empty.textContent = "Henüz kayıtlı kitap yok. Dosya Aç ile bir kitap ekleyebilirsiniz.";
+        el.libraryList.appendChild(empty); return;
+      }
+      if (!visibleBooks.length) {
+        const empty = document.createElement("p"); empty.className = "bookshelf-empty-filter";
+        empty.textContent = "Bu türde henüz kitap yok.";
         el.libraryList.appendChild(empty); return;
       }
       const shelfNodes = Array.from({ length: 5 }, (_, shelfIndex) => {
@@ -786,12 +817,12 @@
         el.libraryList.appendChild(shelf);
         return shelf;
       });
-      books.forEach((book, bookIndex) => {
-        const shelfIndex = Math.min(4, Math.floor(bookIndex * 5 / books.length));
+      visibleBooks.forEach((book, bookIndex) => {
+        const shelfIndex = Math.min(4, Math.floor(bookIndex * 5 / visibleBooks.length));
         const activeShelf = shelfNodes[shelfIndex];
         const item = document.createElement("div"); item.className = "library-item book-card moon-book-card";
         item.dataset.bookId = book.id; item.dataset.addedAt = String(book.updatedAt || 0);
-        item.dataset.pinned = String(Boolean(book.pinned)); item.dataset.bookTitle = book.title || book.fileName || "";
+        item.dataset.pinned = String(Boolean(book.pinned)); item.dataset.bookTitle = book.title || book.fileName || ""; item.dataset.genre = categoryFor(book);
         const hasProgress = Number(book.chapterIndex || 0) > 0 || Number(book.paragraphIndex || 0) > 0;
         item.dataset.readState = book.completed ? "finished" : hasProgress ? "reading" : "unread";
         if (book.completed) item.dataset.completed = "true";
