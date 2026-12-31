@@ -753,3 +753,22 @@ body[data-button-display="both"] .transport-controls .play-btn {
   }
   .library-panel.moon-fullscreen-library .moon-book-cover-image { width:100%; }
 }
+
+
+/* The user's uploaded shelf photo stays square-edged and unmodified.
+   Fill the phone viewport with one continuous image; never round its corners
+   or place a dark overlay over the photograph. */
+.library-panel.moon-fullscreen-library,
+.library-panel.moon-fullscreen-library .library-list.bookshelf-layout,
+.library-panel.moon-fullscreen-library .bookshelf-shelf {
+  border-radius: 0 !important;
+}
+.library-panel.moon-fullscreen-library .library-list.bookshelf-layout {
+  background-size: cover;
+  background-position: center center;
+  background-repeat: no-repeat;
+}
+.library-panel.moon-fullscreen-library .bookshelf-shelf {
+  background: transparent !important;
+  background-image: none !important;
+}
