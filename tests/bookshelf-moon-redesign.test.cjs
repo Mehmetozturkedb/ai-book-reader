@@ -101,3 +101,21 @@ test("the supplied wooden plank is applied once per shelf row without overriding
   assert.match(css, /background-repeat:no-repeat !important/);
   assert.doesNotMatch(css, /\.bookshelf-shelf::after/);
 });
+
+
+test("the app launches into the bookshelf instead of the playback screen", () => {
+  assert.match(html, /<section id="libraryPanel" class="library-panel"(?! hidden)/);
+  assert.match(html, /<section id="playerView" class="player-view">/);
+});
+test("opening a book enters the immersive text reader, not the player", () => {
+  assert.match(app, /renderBook\(\); showView\("reader"\); refreshBookmarks\(\);/);
+  assert.match(app, /document\.body\.classList\.toggle\("immersive-reader"/);
+  assert.match(css, /body\.immersive-reader #readerView \.reader-header/);
+  assert.match(css, /body\.immersive-reader #readerContent\.reader-content/);
+});
+test("immersive reader initially hides non-text controls and uses a paper-like serif page", () => {
+  assert.match(css, /body\.immersive-reader > \.app-shell > \.topbar/);
+  assert.match(css, /background-color: #eee2ca !important/);
+  assert.match(css, /font-family: Georgia, "Times New Roman", serif !important/);
+  assert.match(css, /reader-header,[\s\S]*?display: none !important/);
+});
