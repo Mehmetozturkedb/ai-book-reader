@@ -1363,3 +1363,13 @@ body[data-button-display="both"] .transport-controls .play-btn {
     gap:4px;
   }
 }
+
+
+/* Keep book covers inside each of the five shelf bands on short phone screens. */
+.library-panel.moon-fullscreen-library .bookshelf-shelf > .moon-book-card > .moon-book-cover-image,
+.library-panel.moon-fullscreen-library .bookshelf-shelf > .moon-book-card > .moon-book-cover-fallback {
+  height:min(100%, 16vh) !important;
+  max-height:100% !important;
+  width:auto !important;
+  max-width:100% !important;
+}
