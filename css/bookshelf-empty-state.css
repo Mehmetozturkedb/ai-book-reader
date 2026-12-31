@@ -52,3 +52,55 @@
     font-size:15px;
   }
 }
+
+/* On an empty first launch, show only the centered file action. */
+body.bookshelf-empty-launch-active {
+  margin:0 !important;
+  overflow:hidden !important;
+  background:#5c3a1e !important;
+}
+body.bookshelf-empty-launch-active > #ambientBg,
+body.bookshelf-empty-launch-active .app-shell > :not(#libraryPanel) {
+  display:none !important;
+}
+body.bookshelf-empty-launch-active .app-shell {
+  display:block !important;
+  width:100vw !important;
+  height:100dvh !important;
+  min-height:100vh !important;
+  margin:0 !important;
+  padding:0 !important;
+}
+body.bookshelf-empty-launch-active #libraryPanel.moon-fullscreen-library {
+  position:fixed !important;
+  inset:0 !important;
+  display:flex !important;
+  flex-direction:column !important;
+  width:100vw !important;
+  height:100dvh !important;
+  min-height:100vh !important;
+  max-height:none !important;
+  margin:0 !important;
+  padding:0 !important;
+  border:0 !important;
+  border-radius:0 !important;
+  box-shadow:none !important;
+  overflow:hidden !important;
+}
+body.bookshelf-empty-launch-active #libraryPanel > :not(#libraryList) {
+  display:none !important;
+}
+body.bookshelf-empty-launch-active #libraryList.bookshelf-layout {
+  flex:1 1 auto !important;
+  width:100% !important;
+  height:100% !important;
+  min-height:100% !important;
+  margin:0 !important;
+  padding:0 !important;
+  border:0 !important;
+  border-radius:0 !important;
+}
+body.bookshelf-empty-launch-active .bookshelf-empty-state {
+  min-height:100% !important;
+  width:100% !important;
+}
