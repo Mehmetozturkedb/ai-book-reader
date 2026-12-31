@@ -1,7 +1,7 @@
 (function () {
   "use strict";
   const $ = (id) => document.getElementById(id);
-  const state = { book: null, flat: null, bookId: null, chapterIndex: 0, paragraphIndex: 0, isPlaying: false, completed: false, view: "player", sleepTimer: null, engine: null, wakeLock: null, nativeQueueActive: false, elapsedMs: 0, elapsedStartedAt: 0, elapsedTimer: null, sentenceOffset: 0, searchResults: [], activeSearchIndex: -1, searchQuery: "" };
+  const state = { book: null, flat: null, bookId: null, chapterIndex: 0, paragraphIndex: 0, isPlaying: false, completed: false, view: "player", sleepTimer: null, engine: null, wakeLock: null, nativeQueueActive: false, elapsedMs: 0, elapsedStartedAt: 0, elapsedTimer: null, sentenceOffset: 0, searchResults: [], activeSearchIndex: -1, searchQuery: "", libraryHistoryOpen: false };
   const el = {
     status: $("statusText"), file: $("fileInput"), title: $("bookTitle"), meta: $("bookMeta"),
     initials: $("coverInitials"), play: $("playBtn"), seek: $("seekRange"), current: $("currentPosLabel"),
@@ -491,6 +491,33 @@
     const button = $("toggleViewBtn");
     if (button) button.textContent = view === "reader" ? "Ses Modu" : "Metin Modu";
   }
+  function openLibraryPanel() {
+    if (!el.library) return;
+    if (!state.libraryHistoryOpen) {
+      try {
+        history.pushState({ ...(history.state || {}), aiBookReaderOverlay: "library" }, "", location.href);
+        state.libraryHistoryOpen = true;
+      } catch (error) {
+        console.warn("Kitaplık geri gezinme durumu oluşturulamadı:", error);
+      }
+    }
+    el.library.hidden = false;
+    refreshLibrary();
+  }
+  function closeLibraryPanel() {
+    if (state.libraryHistoryOpen) {
+      history.back();
+      return;
+    }
+    if (el.library) el.library.hidden = true;
+    showView("player");
+  }
+  window.addEventListener("popstate", () => {
+    if (!state.libraryHistoryOpen) return;
+    state.libraryHistoryOpen = false;
+    if (el.library) el.library.hidden = true;
+    showView("player");
+  });
   function openSettings(open) {
     if (!el.settings) return;
     el.settings.classList.toggle("open", open);
@@ -791,7 +818,7 @@
             const file = new File([record.blob], record.fileName, { type: record.mimeType || record.blob.type || "" });
             await openBook(file, record);
             if (state.bookId === record.id) { setPosition(record.chapterIndex || 0, record.paragraphIndex || 0, record.completed); status("Kaldığınız yerden açıldı"); }
-            if (el.library) el.library.hidden = true;
+            closeLibraryPanel();
           } catch (error) { status(error.message || "Kitap açılamadı", true); }
         });
         activeShelf.appendChild(item);
@@ -961,8 +988,8 @@
     if ($("closeChapterListBtn")) $("closeChapterListBtn").addEventListener("click", () => openChapterList(false));
     if ($("toggleViewBtn")) $("toggleViewBtn").addEventListener("click", () => showView(state.view === "player" ? "reader" : "player"));
     if ($("toggleSettingsBtn")) $("toggleSettingsBtn").addEventListener("click", () => openSettings(true));
-    if ($("toggleLibraryBtn")) $("toggleLibraryBtn").addEventListener("click", async () => { if (el.library) el.library.hidden = false; await refreshLibrary(); });
-    if ($("closeLibraryBtn")) $("closeLibraryBtn").addEventListener("click", () => { if (el.library) el.library.hidden = true; });
+    if ($("toggleLibraryBtn")) $("toggleLibraryBtn").addEventListener("click", openLibraryPanel);
+    if ($("closeLibraryBtn")) $("closeLibraryBtn").addEventListener("click", closeLibraryPanel);
     if ($("closeSettingsBtn")) $("closeSettingsBtn").addEventListener("click", () => openSettings(false));
     if ($("prevBtn")) $("prevBtn").addEventListener("click", () => { if (state.book) { stop(); setPosition(Math.max(0, state.chapterIndex - 1), 0); } });
     if ($("nextBtn")) $("nextBtn").addEventListener("click", () => { if (state.book) { stop(); setPosition(Math.min(state.book.chapters.length - 1, state.chapterIndex + 1), 0); } });
