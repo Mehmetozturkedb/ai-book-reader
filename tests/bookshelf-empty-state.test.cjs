@@ -8,6 +8,7 @@ const app = fs.readFileSync(path.join(root, "js", "app.js"), "utf8");
 const index = fs.readFileSync(path.join(root, "index.html"), "utf8");
 const css = fs.readFileSync(path.join(root, "css", "bookshelf-empty-state.css"), "utf8");
 const style = fs.readFileSync(path.join(root, "css", "style.css"), "utf8");
+const launch = fs.readFileSync(path.join(root, "js", "bookshelf-launch-screen.js"), "utf8");
 
 assert.match(app, /empty\.className = "bookshelf-empty-state"/, "An empty library must render its dedicated launch surface.");
 assert.match(app, /addButton\.type = "button"/, "The centered action must be a real button.");
@@ -47,7 +48,7 @@ assert.match(app, /clothespinWood/, "The pin illustration must have a wooden fin
 assert.match(style, /book-card-clothespin-icon[\s\S]*?transform: rotate\(90deg\)/, "The wooden clothespin must be horizontal.");
 assert.match(style, /book-card-pinned-marker[\s\S]*?left: 50%/, "The clothespin must be centered on the book cover edge.");
 
-assert.match(l, /logo\.className = "launch-logo"[\s\S]*?el\.append\(logo\)[\s\S]*?appName\.className = "launch-app-name"[\s\S]*?el\.append\(appName\)/, "The app name must sit immediately below the launch logo.");
+assert.match(launch, /logo\.className = "launch-logo"[\s\S]*?el\.append\(logo\)[\s\S]*?appName\.className = "launch-app-name"[\s\S]*?el\.append\(appName\)/, "The app name must sit immediately below the launch logo.");
 assert.match(l, /addButton\.insertAdjacentElement\("afterend", panel\)/, "The import progress panel must sit directly below Dosya ekle.");
 assert.match(l, /addButton\.insertAdjacentElement\("afterend",progress\)/, "The splash must preserve the progress panel below the add-file button.");
 assert.match(css, /\.launch-app-name\{[^}]*font:800 clamp\(28px/, "The launch app name must be prominent.");
