@@ -684,15 +684,17 @@
         empty.textContent = "Henüz kayıtlı kitap yok. Dosya Aç ile bir kitap ekleyebilirsiniz.";
         el.libraryList.appendChild(empty); return;
       }
-      let activeShelf = null;
+      const shelfNodes = Array.from({ length: 5 }, (_, shelfIndex) => {
+        const shelf = document.createElement("div");
+        shelf.className = "bookshelf-shelf";
+        shelf.setAttribute("role", "group");
+        shelf.setAttribute("aria-label", "Kitap rafı " + (shelfIndex + 1));
+        el.libraryList.appendChild(shelf);
+        return shelf;
+      });
       books.forEach((book, bookIndex) => {
-        if (bookIndex % 4 === 0) {
-          activeShelf = document.createElement("div");
-          activeShelf.className = "bookshelf-shelf";
-          activeShelf.setAttribute("role", "group");
-          activeShelf.setAttribute("aria-label", "Kitap rafı " + (Math.floor(bookIndex / 4) + 1));
-          el.libraryList.appendChild(activeShelf);
-        }
+        const shelfIndex = Math.min(4, Math.floor(bookIndex * 5 / books.length));
+        const activeShelf = shelfNodes[shelfIndex];
         const item = document.createElement("div"); item.className = "library-item book-card moon-book-card";
         item.dataset.bookId = book.id; item.dataset.addedAt = String(book.updatedAt || 0);
         item.dataset.pinned = String(Boolean(book.pinned)); item.dataset.bookTitle = book.title || book.fileName || "";
