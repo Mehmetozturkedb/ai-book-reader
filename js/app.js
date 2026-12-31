@@ -543,6 +543,73 @@
       : "book-" + Date.now() + "-" + Math.random().toString(36).slice(2);
   }
   const libraryCoverUrls = [];
+  const BOOK_CATEGORIES = ["Dram", "Biyografi", "Distopya", "Fantastik", "Bilim kurgu", "Tarih", "Şiir", "Gerilim", "Roman", "Felsefe", "Psikoloji", "Çocuk", "Diğer"];
+  function safeText(value) {
+    return String(value == null ? "" : value).replace(/[&<>"']/g, (ch) => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[ch]));
+  }
+  function downloadBlob(blob, name) {
+    if (!blob) { status("İndirilecek dosya bulunamadı", true); return; }
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a"); a.href = url; a.download = name || "kitap";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1500);
+  }
+  async function setBookPinned(book, pinned) {
+    await window.BookLibrary.update(book.id, { pinned: Boolean(pinned), pinnedAt: pinned ? Date.now() : 0 });
+    await refreshLibrary();
+    status(pinned ? "Kitap rafın en üstüne sabitlendi" : "Kitap sabitlemesi kaldırıldı");
+  }
+  async function showBookInfo(book) {
+    const record = await window.BookLibrary.get(book.id);
+    if (!record) { status("Kitap bilgisi bulunamadı", true); return; }
+    let modal = document.getElementById("bookInfoDialog");
+    if (!modal) {
+      modal = document.createElement("div");
+      modal.id = "bookInfoDialog";
+      modal.className = "book-info-backdrop";
+      modal.innerHTML = '<section class="book-info-dialog" role="dialog" aria-modal="true" aria-labelledby="bookInfoHeading"><header><button type="button" class="book-info-back" aria-label="Geri">‹</button><h2 id="bookInfoHeading">Kitap Bilgisi</h2></header><form class="book-info-form"><div class="book-info-top"><div class="book-info-cover-wrap"><img class="book-info-cover" alt="Kitap kapağı"><span class="book-info-no-cover" hidden>Kapak yok</span></div><div class="book-info-fields"><label>Kitap adı<input name="title" type="text"></label><label>Yazar adı<input name="author" type="text"></label><label>İlk baskı yılı<input name="firstPublicationYear" type="text" inputmode="numeric" maxlength="4"></label><label>Çeviri<input name="translator" type="text"></label></div></div><div class="book-info-rating"><label>Yıldız (1–10)<input name="ratingStars" type="number" min="0" max="10" step="1"></label><label>Puan (1–100)<input name="ratingScore" type="number" min="0" max="100" step="1"></label></div><label>Kitap hakkında / Arka kapak yazısı<textarea name="description" rows="5"></textarea></label><label>Kategori <span class="book-info-category-wrap"><select name="category"></select><span aria-hidden="true">▼</span></span></label><label>Dosya yolu<input name="filePath" type="text" readonly></label><footer><button type="button" class="book-info-cancel">İptal</button><button type="submit" class="book-info-save">Kaydet</button></footer></form></section>';
+      document.getElementById("libraryPanel").appendChild(modal);
+      const close = () => { modal.hidden = true; };
+      modal.querySelector(".book-info-back").addEventListener("click", close);
+      modal.querySelector(".book-info-cancel").addEventListener("click", close);
+      modal.addEventListener("click", (event) => { if (event.target === modal) close(); });
+      modal.querySelector(".book-info-form").addEventListener("submit", async (event) => {
+        event.preventDefault();
+        const form = event.currentTarget;
+        const values = Object.fromEntries(new FormData(form).entries());
+        const stars = Math.max(0, Math.min(10, Number(values.ratingStars) || 0));
+        const score = Math.max(0, Math.min(100, Number(values.ratingScore) || 0));
+        try {
+          await window.BookLibrary.update(modal.dataset.bookId, {
+            title: values.title.trim(), author: values.author.trim(),
+            firstPublicationYear: values.firstPublicationYear.trim(),
+            translator: values.translator.trim(), ratingStars: stars, ratingScore: score,
+            description: values.description.trim(), category: values.category
+          });
+          close(); await refreshLibrary(); status("Kitap bilgileri kaydedildi");
+        } catch (error) { status(error.message || "Kitap bilgileri kaydedilemedi", true); }
+      });
+    }
+    modal.dataset.bookId = record.id;
+    const form = modal.querySelector(".book-info-form");
+    const cover = modal.querySelector(".book-info-cover");
+    const noCover = modal.querySelector(".book-info-no-cover");
+    if (modal._coverUrl) URL.revokeObjectURL(modal._coverUrl);
+    if (record.coverBlob instanceof Blob && record.coverBlob.size) {
+      modal._coverUrl = URL.createObjectURL(record.coverBlob); cover.src = modal._coverUrl;
+      cover.hidden = false; noCover.hidden = true;
+    } else { cover.removeAttribute("src"); cover.hidden = true; noCover.hidden = false; }
+    ["title","author","firstPublicationYear","translator","ratingStars","ratingScore","description"].forEach((key) => {
+      form.elements[key].value = record[key] == null ? (key === "title" ? record.fileName || "" : "") : record[key];
+    });
+    const category = form.elements.category;
+    const allCategories = Array.from(new Set([...BOOK_CATEGORIES, ...(record.category ? [record.category] : [])]));
+    category.replaceChildren(...allCategories.map((name) => { const option = document.createElement("option"); option.value = name; option.textContent = name; return option; }));
+    category.value = record.category || "Dram";
+    // Browsers intentionally do not reveal an absolute local file path.
+    form.elements.filePath.value = record.filePath || record.fileName || "Tarayıcı güvenliği nedeniyle tam klasör yolu okunamıyor";
+    modal.hidden = false;
+  }
   async function refreshLibrary() {
     if (!el.libraryList || !window.BookLibrary) return;
     try {
@@ -555,29 +622,64 @@
         el.libraryList.appendChild(empty); return;
       }
       books.forEach((book) => {
-        const item = document.createElement("div"); item.className = "library-item";
-        item.dataset.bookId = book.id;
-        item.dataset.addedAt = String(book.updatedAt || 0);
+        const item = document.createElement("div"); item.className = "library-item book-card moon-book-card";
+        item.dataset.bookId = book.id; item.dataset.addedAt = String(book.updatedAt || 0);
+        item.dataset.pinned = String(Boolean(book.pinned));
         const hasProgress = Number(book.chapterIndex || 0) > 0 || Number(book.paragraphIndex || 0) > 0;
         item.dataset.readState = book.completed ? "finished" : hasProgress ? "reading" : "unread";
         if (book.completed) item.dataset.completed = "true";
         if (book.coverBlob instanceof Blob && book.coverBlob.size > 0) {
-          const cover = document.createElement("img");
-          cover.className = "book-card-cover-image";
-          cover.alt = (book.title || "Kitap") + " kapak";
-          const coverUrl = URL.createObjectURL(book.coverBlob);
-          libraryCoverUrls.push(coverUrl);
-          cover.src = coverUrl;
+          const cover = document.createElement("img"); cover.className = "book-card-cover-image moon-book-cover-image";
+          cover.alt = book.title ? book.title + " kitap kapağı" : "Kitap kapağı";
+          const coverUrl = URL.createObjectURL(book.coverBlob); libraryCoverUrls.push(coverUrl); cover.src = coverUrl;
           item.appendChild(cover);
+        } else {
+          const blank = document.createElement("div"); blank.className = "book-card-cover-empty"; blank.setAttribute("aria-label", "Kitap kapağı bulunamadı");
+          item.appendChild(blank);
         }
-        const info = document.createElement("div"); info.className = "library-item-info";
-        const title = document.createElement("strong"); title.textContent = book.title || book.fileName || "Adsız kitap";
-        const meta = document.createElement("span");
-        meta.textContent = (book.fileName || "Dosya") + " · " + new Date(book.updatedAt || Date.now()).toLocaleDateString("tr-TR");
-        info.append(title, meta);
-        const actions = document.createElement("div"); actions.className = "library-item-actions";
-        const open = document.createElement("button"); open.type = "button"; open.className = "btn"; open.textContent = "Aç";
-        open.addEventListener("click", async () => {
+        const options = document.createElement("button");
+        options.type = "button"; options.className = "book-card-options"; options.setAttribute("aria-label", "Kitap seçenekleri");
+        options.innerHTML = '<span></span><span></span>';
+        const menu = document.createElement("div"); menu.className = "book-card-options-menu"; menu.hidden = true;
+        const actions = [
+          { label: book.pinned ? "Üstten kaldır" : "Başa tuttur", run: () => setBookPinned(book, !book.pinned) },
+          { label: "Kitap bilgisi", run: () => showBookInfo(book) },
+          { label: "Kitabı gönder", run: async () => {
+            const record = await window.BookLibrary.get(book.id);
+            const file = new File([record.blob], record.fileName || "kitap", { type: record.mimeType || record.blob.type || "application/octet-stream" });
+            if (navigator.share && (!navigator.canShare || navigator.canShare({ files: [file] }))) await navigator.share({ files: [file], title: record.title || record.fileName });
+            else downloadBlob(record.blob, record.fileName || "kitap");
+          }},
+          { label: "Kitap kapağı indir", run: async () => {
+            const record = await window.BookLibrary.get(book.id);
+            if (!record || !record.coverBlob) { status("Bu kitap için kayıtlı kapak görseli yok", true); return; }
+            downloadBlob(record.coverBlob, (record.title || "kitap") + "-kapak.jpg");
+          }},
+          { label: "Kitabı sil", danger: true, run: async () => {
+            if (!window.confirm((book.title || book.fileName || "Bu kitap") + " cihaz kitaplığından silinsin mi?")) return;
+            await window.BookLibrary.remove(book.id);
+            if (state.bookId === book.id) state.bookId = null;
+            await refreshLibrary(); status("Kitap cihaz kitaplığından silindi");
+          }}
+        ];
+        actions.forEach((action) => {
+          const button = document.createElement("button"); button.type = "button"; button.textContent = action.label;
+          if (action.danger) button.className = "danger";
+          button.addEventListener("click", async () => {
+            menu.hidden = true;
+            try { await action.run(); } catch (error) { status(error.message || "İşlem tamamlanamadı", true); }
+          });
+          menu.appendChild(button);
+        });
+        options.addEventListener("click", (event) => {
+          event.stopPropagation();
+          const wasOpen = !menu.hidden;
+          el.libraryList.querySelectorAll(".book-card-options-menu").forEach((node) => { node.hidden = true; });
+          menu.hidden = wasOpen;
+        });
+        item.append(options, menu);
+        item.addEventListener("click", async (event) => {
+          if (event.target.closest(".book-card-options, .book-card-options-menu")) return;
           try {
             const record = await window.BookLibrary.get(book.id);
             if (!record || !record.blob) throw new Error("Kitap dosyası cihazda bulunamadı.");
@@ -587,16 +689,7 @@
             if (el.library) el.library.hidden = true;
           } catch (error) { status(error.message || "Kitap açılamadı", true); }
         });
-        const remove = document.createElement("button"); remove.type = "button"; remove.className = "btn btn-ghost"; remove.textContent = "Sil";
-        remove.addEventListener("click", async () => {
-          if (!window.confirm((book.title || book.fileName) + " kitabı bu cihazdan silinsin mi?")) return;
-          try {
-            await window.BookLibrary.remove(book.id);
-            if (state.bookId === book.id) state.bookId = null;
-            await refreshLibrary(); status("Kitap cihazdan silindi");
-          } catch (error) { status(error.message || "Kitap silinemedi", true); }
-        });
-        actions.append(open, remove); item.append(info, actions); el.libraryList.appendChild(item);
+        el.libraryList.appendChild(item);
       });
     } catch (error) {
       console.error(error);
