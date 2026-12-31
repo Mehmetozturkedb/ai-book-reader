@@ -2103,3 +2103,23 @@ body.immersive-reader #readerContent.reader-content p.active-para {
 @media (prefers-reduced-motion: reduce) {
   .library-panel.moon-fullscreen-library .moon-topbar { transition: none; }
 }
+
+
+/* Direction-aware bookshelf controls: collapse the top button bar while
+   scrolling down through books, and restore it when scrolling upward. */
+.library-panel.moon-fullscreen-library .moon-topbar {
+  overflow:hidden;
+  transition:flex-basis .2s ease,min-height .2s ease,height .2s ease,
+    padding .2s ease,opacity .16s ease,transform .2s ease;
+}
+.library-panel.moon-fullscreen-library.moon-topbar-hidden .moon-topbar {
+  flex:0 0 0 !important;
+  min-height:0 !important;
+  height:0 !important;
+  padding-top:0 !important;
+  padding-bottom:0 !important;
+  border-bottom-width:0 !important;
+  opacity:0;
+  transform:translateY(-100%);
+  pointer-events:none;
+}
