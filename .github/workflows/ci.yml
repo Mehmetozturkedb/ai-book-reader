@@ -12,6 +12,7 @@ on:
       - fix/add-shelf-row-background
       - feature/immersive-reader-entry
       - feature/bookshelf-rating-filter
+      - feature/bookshelf-drawer-banner
   workflow_dispatch:
 
 permissions:
