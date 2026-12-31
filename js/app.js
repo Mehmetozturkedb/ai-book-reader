@@ -976,13 +976,15 @@
       status("Okunuyor");
     };
     state.engine.onNativeStop = () => {
-      if (!state.isPlaying) return;
+      // A notification Stop can arrive while the UI is already paused.
+      // Always clear the native queue flag so the next in-app Play starts a fresh queue.
+      const hadActivePlayback = state.isPlaying || state.nativeQueueActive;
       state.isPlaying = false;
       state.nativeQueueActive = false;
       pauseElapsedClock();
       releaseScreenWakeLock();
       updateButton();
-      status("Bildirimden durduruldu");
+      if (hadActivePlayback) status("Sesli okuma durduruldu");
     };
     state.engine.onBoundary = (charIndex) => updateSentenceHighlight(state.chapterIndex, state.paragraphIndex, charIndex);
     loadSettings(); bindEvents(); populateVoices(); refreshLibrary(); updateReadingTime();
