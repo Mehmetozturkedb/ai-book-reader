@@ -64,6 +64,8 @@
   fab.textContent = "▤";
   panel.appendChild(fab);
 
+  let activeCategory = null;
+  let activeFolderPath = "";
   function allCards() { return Array.from(list.querySelectorAll(".moon-book-card")); }
   function selectedCategory() { return genreSelect ? genreSelect.value : "all"; }
   function closeMenus() { categoryMenu.hidden = true; more.hidden = true; }
@@ -92,6 +94,7 @@
       button.className = (selectedCategory() === value || (value === "folder" && selectedCategory() !== "all" && !entries.some((entry) => entry[0] === selectedCategory()))) ? "active" : "";
       button.addEventListener("click", () => {
         if (value === "folder") {
+          activeCategory = "folder";
           folderDetails.replaceChildren();
           const title = document.createElement("strong"); title.textContent = "Depolama Klasörü";
           folderDetails.appendChild(title);
@@ -105,15 +108,18 @@
             const name = document.createElement("strong"); name.textContent = path.split("/").slice(-2,-1)[0] || path;
             const meta = document.createElement("span"); meta.textContent = path + " · " + count + " kitap";
             item.append(name,meta);
-            item.addEventListener("click",()=>{ genreSelect.value="all"; filterCards("folder",path); categoryMenu.hidden=true; });
+            item.addEventListener("click",()=>{ genreSelect.value="all"; activeCategory="folder"; activeFolderPath=path; filterCards(); categoryMenu.hidden=true; $("moonCategoryLabel").textContent=name.textContent; });
             folderDetails.appendChild(item);
           });
           return;
         }
+        activeFolderPath = "";
         if (["favorites","series","author","tag","rating"].includes(value)) {
+          activeCategory = value;
           genreSelect.value = "all";
-          filterCards(value);
+          filterCards();
         } else {
+          activeCategory = value === "all" ? null : "genre";
           genreSelect.value = value;
           genreSelect.dispatchEvent(new Event("change",{bubbles:true}));
         }
@@ -149,12 +155,14 @@
       const state=card.dataset.readState||"unread";
       const ext=(card.dataset.fileName||"").split(".").pop().toLowerCase();
       let ok=Boolean(states[state]) && (type==="all"||type===ext);
-      if(kind==="folder") ok=ok&&folderPath(card)===value;
-      if(kind==="favorites") ok=ok&&card.dataset.pinned==="true";
-      if(kind==="series") ok=ok&&Boolean(card.dataset.series);
-      if(kind==="author") ok=ok&&Boolean(card.dataset.author);
-      if(kind==="tag") ok=ok&&Boolean(card.dataset.genre);
-      if(kind==="rating") ok=ok&&Number(card.dataset.rating||0)>0;
+      if(activeCategory==="folder") ok=ok&&folderPath(card)===activeFolderPath;
+      if(activeCategory==="favorites") ok=ok&&card.dataset.pinned==="true";
+      if(activeCategory==="series") ok=ok&&Boolean(card.dataset.series);
+      if(activeCategory==="author") ok=ok&&Boolean(card.dataset.author);
+      if(activeCategory==="tag") ok=ok&&Boolean(card.dataset.genre);
+      if(activeCategory==="rating") ok=ok&&Number(card.dataset.rating||0)>0;
+      if(activeCategory==="genre" && selectedCategory()!=="all") ok=ok&&card.dataset.genre===selectedCategory();
+      if(selectedCategory()==="read") ok=ok&&state!=="unread";
       const q=($("moonSearchInput")&&$("moonSearchInput").value||"").trim().toLocaleLowerCase("tr-TR");
       if(q) ok=ok&&((card.dataset.bookTitle||"")+" "+(card.dataset.author||"")).toLocaleLowerCase("tr-TR").includes(q);
       card.hidden=!ok;
@@ -253,7 +261,7 @@
   $("moonSearchInput").addEventListener("change",()=>saveSearch($("moonSearchInput").value));
   $("moonSearchHistory").addEventListener("click",(event)=>{const button=event.target.closest("button");if(button)saveSearch(button.textContent.replace(/^◷　/,""));});
   document.addEventListener("keydown",(event)=>{if(event.key==="Escape"){drawer.hidden=true;filter.hidden=true;search.hidden=true;closeMenus();}});
-  if(genreSelect)genreSelect.addEventListener("change",()=>{categoryLabel();syncCategories();filterCards();});
+  if(genreSelect)genreSelect.addEventListener("change",()=>{if(genreSelect.value==="all")activeCategory=null;else if(genreSelect.value!=="read")activeCategory="genre";activeFolderPath="";categoryLabel();syncCategories();filterCards();});
   const observer=new MutationObserver(()=>{decorate();});
   observer.observe(list,{childList:true,subtree:true});
   decorate();
