@@ -989,7 +989,7 @@
       console.error(error); status(error && error.message ? error.message : "Dosya açılamadı", true);
     } finally { if (el.file) el.file.value = ""; }
   }
-  async function importBookFolder(fileList) {
+  async function importBookFolder(fileList, progressState, deferRefresh) {
     const input = $("folderImportInput");
     const button = $("folderImportBtn");
     const panel = $("folderImportStatus");
@@ -999,14 +999,12 @@
     if (!fileList || !fileList.length || !window.BookParser || !window.BookLibrary) return;
     const supported = Array.from(fileList).filter(file => /\.(pdf|epub|txt)$/i.test(file.name));
     const total = supported.length;
-    let imported = 0;
-    let failed = 0;
-    let processed = 0;
+    const counts = progressState || { total, imported: 0, failed: 0, processed: 0 };
     let nextIndex = 0;
     if (panel) panel.hidden = false;
     if (button) button.setAttribute("aria-disabled", "true");
-    if (ratio) ratio.textContent = "0 / " + total;
-    if (progress) { progress.max = Math.max(1, total); progress.value = 0; }
+    if (ratio) ratio.textContent = counts.imported + " / " + counts.total;
+    if (progress) { progress.max = Math.max(1, counts.total); progress.value = counts.processed; }
     if (detail) detail.textContent = total ? "Dosyalar hazırlanıyor…" : "Desteklenen PDF, EPUB veya TXT dosyası bulunamadı.";
     try {
       const existing = await window.BookLibrary.list();
@@ -1021,8 +1019,6 @@
           let reserved = false;
           try {
             if (known.has(key)) throw new Error("Bu dosya kitaplıkta zaten var.");
-            // Reserve synchronously before awaiting parsing so parallel workers
-            // cannot import the same relative path twice.
             known.add(key);
             reserved = true;
             const parsed = await window.BookParser.parseFile(file);
@@ -1031,9 +1027,8 @@
               paragraphs: (chapter.paragraphs || []).filter(paragraph => typeof paragraph === "string" && paragraph.trim())
             })).filter(chapter => chapter.paragraphs.length);
             if (!chapters.length) throw new Error("Okunabilir metin bulunamadı.");
-            const id = makeBookId();
             await window.BookLibrary.save({
-              id,
+              id: makeBookId(),
               title: parsed.title || file.name,
               fileName: file.name,
               author: parsed.author || "",
@@ -1051,25 +1046,23 @@
               paragraphIndex: 0,
               updatedAt: Date.now()
             });
-            imported++;
+            counts.imported++;
           } catch (error) {
             if (reserved) known.delete(key);
-            failed++;
+            counts.failed++;
             console.warn("Klasör içe aktarma başarısız:", file.name, error);
           } finally {
-            processed++;
-            if (ratio) ratio.textContent = imported + " / " + total;
-            if (progress) progress.value = processed;
-            if (detail) detail.textContent = processed + " / " + total + " dosya işlendi · " + failed + " başarısız";
+            counts.processed++;
+            if (ratio) ratio.textContent = counts.imported + " / " + counts.total;
+            if (progress) progress.value = counts.processed;
+            if (detail) detail.textContent = counts.processed + " / " + counts.total + " dosya işlendi · " + counts.failed + " başarısız";
           }
         }
       };
-      // Two concurrent workers reduce end-to-end latency without loading every
-      // document into memory or overwhelming older Android WebViews.
       await Promise.all(Array.from({ length: Math.min(2, total) }, () => worker()));
-      await refreshLibrary();
-      if (detail) detail.textContent = "Tamamlandı · " + imported + " dosya içe aktarıldı · " + failed + " başarısız";
-      status(imported + " / " + total + " dosya içe aktarıldı");
+      if (!deferRefresh) await refreshLibrary();
+      if (detail) detail.textContent = "Tamamlandı · " + counts.imported + " dosya içe aktarıldı · " + counts.failed + " başarısız";
+      status(counts.imported + " / " + counts.total + " dosya içe aktarıldı");
     } catch (error) {
       if (detail) detail.textContent = "İçe aktarma durdu: " + (error.message || "Bilinmeyen hata");
       status("Klasör içe aktarılamadı", true);
@@ -1086,24 +1079,37 @@
       try {
         const result = await window.NativeFolderImport.pickFolder();
         if (!result || !result.files || !result.files.length) return;
-        const files = new Array(result.files.length);
-        let nextReadIndex = 0;
-        const readWorker = async () => {
-          while (true) {
-            const index = nextReadIndex++;
-            if (index >= result.files.length) return;
-            const item = result.files[index];
+        const counts = { total: result.files.length, imported: 0, failed: 0, processed: 0 };
+        const panel = $("folderImportStatus");
+        const ratio = $("folderImportRatio");
+        const progress = $("folderImportProgress");
+        const detail = $("folderImportDetail");
+        if (panel) panel.hidden = false;
+        if (ratio) ratio.textContent = "0 / " + counts.total;
+        if (progress) { progress.max = Math.max(1, counts.total); progress.value = 0; }
+        if (detail) detail.textContent = "Klasördeki dosyalar sırayla hazırlanıyor…";
+        // Read and import one file at a time to limit peak memory use on Android.
+        for (const item of result.files) {
+          try {
             const data = await window.NativeFolderImport.readFile({ uri: item.uri });
             const binary = atob(data.base64);
             const bytes = new Uint8Array(binary.length);
             for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
             const file = new File([bytes], item.name, { type: item.mimeType || "application/octet-stream", lastModified: item.lastModified || Date.now() });
             Object.defineProperty(file, "webkitRelativePath", { value: item.relativePath || item.name });
-            files[index] = file;
+            await importBookFolder([file], counts, true);
+          } catch (fileError) {
+            counts.failed++;
+            counts.processed++;
+            console.warn("Klasör dosyası okunamadı:", item.name, fileError);
+            if (ratio) ratio.textContent = counts.imported + " / " + counts.total;
+            if (progress) progress.value = counts.processed;
+            if (detail) detail.textContent = counts.processed + " / " + counts.total + " dosya işlendi · " + counts.failed + " başarısız";
           }
-        };
-        await Promise.all(Array.from({ length: Math.min(2, result.files.length) }, () => readWorker()));
-        await importBookFolder(files);
+        }
+        await refreshLibrary();
+        if (detail) detail.textContent = "Tamamlandı · " + counts.imported + " dosya içe aktarıldı · " + counts.failed + " başarısız";
+        status(counts.imported + " / " + counts.total + " dosya içe aktarıldı");
       } catch (error) {
         console.error("Klasör seçimi başarısız:", error);
         status("Klasör seçilemedi: " + (error.message || "Erişim hatası"), true);
