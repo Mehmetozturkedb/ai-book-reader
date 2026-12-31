@@ -1199,55 +1199,6 @@ body[data-button-display="both"] .transport-controls .play-btn {
   }
 }
 
-/* Five-shelf full-screen correction: stretch the original shelf photo vertically only. */
-.library-panel.moon-fullscreen-library .library-list.bookshelf-layout {
-  box-sizing:border-box !important;
-  display:flex !important;
-  flex-direction:column !important;
-  width:100% !important;
-  height:100dvh !important;
-  min-height:100dvh !important;
-  max-height:100dvh !important;
-  margin:0 !important;
-  padding:0 !important;
-  gap:0 !important;
-  overflow:hidden !important;
-  background-color:#3c281b !important;
-  background-image:var(--bookshelf-custom-image, url("../assets/bookshelf/bookshelf-original.jpg")) !important;
-  background-size:100% 100% !important;
-  background-position:center top !important;
-  background-repeat:no-repeat !important;
-  background-attachment:scroll !important;
-}
-.library-panel.moon-fullscreen-library .library-list.bookshelf-layout > .bookshelf-shelf {
-  box-sizing:border-box !important;
-  flex:1 1 20% !important;
-  width:100% !important;
-  height:20% !important;
-  min-height:0 !important;
-  max-height:20% !important;
-  margin:0 !important;
-  padding:6px 10px 8px !important;
-  align-items:end !important;
-}
-.library-panel.moon-fullscreen-library .bookshelf-shelf > .moon-book-card {
-  box-sizing:border-box !important;
-  min-height:0 !important;
-  height:100% !important;
-  max-height:100% !important;
-  align-self:end !important;
-}
-.library-panel.moon-fullscreen-library .bookshelf-shelf > .moon-book-card > img.moon-book-cover-image,
-.library-panel.moon-fullscreen-library .bookshelf-shelf > .moon-book-card > .book-card-cover-fallback {
-  width:auto !important;
-  height:18vh !important;
-  max-width:100% !important;
-  max-height:100% !important;
-  aspect-ratio:.68 !important;
-  object-fit:contain !important;
-}
-
-
 /* Folder-aware Moon bookshelf: keep a dedicated top control band and fill
    the remaining viewport with exactly five shelves. The original photo is
    vertically fitted to the shelf area without horizontal distortion. */
