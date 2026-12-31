@@ -1846,7 +1846,7 @@ body[data-button-display="both"] .transport-controls .play-btn {
 .library-panel.moon-fullscreen-library .bookshelf-shelf > .moon-book-card > .book-card-options {
   position:absolute !important;
   left:auto !important;
-  right:2px !important;
+  right:14px !important;
   top:auto !important;
   bottom:2px !important;
   width:min(24px,28%) !important;
