@@ -113,7 +113,7 @@
           });
           Array.from(groups.entries()).sort((a,b)=>a[0].localeCompare(b[0],"tr")).forEach(([path,count]) => {
             const item = document.createElement("button"); item.type = "button";
-            const name = document.createElement("strong"); name.textContent = path.split("/").slice(-2,-1)[0] || path;
+            const name = document.createElement("strong"); name.textContent = path.split("/").pop() || path;
             const meta = document.createElement("span"); meta.textContent = path + " · " + count + " kitap";
             item.append(name,meta);
             item.addEventListener("click",()=>{ genreSelect.value="all"; activeCategory="folder"; activeFolderPath=path; filterCards(); categoryMenu.hidden=true; $("moonCategoryLabel").textContent=name.textContent; });
