@@ -7,6 +7,7 @@ const root = path.join(__dirname, "..");
 const app = fs.readFileSync(path.join(root, "js", "app.js"), "utf8");
 const index = fs.readFileSync(path.join(root, "index.html"), "utf8");
 const css = fs.readFileSync(path.join(root, "css", "bookshelf-empty-state.css"), "utf8");
+const style = fs.readFileSync(path.join(root, "css", "style.css"), "utf8");
 
 assert.match(app, /empty\.className = "bookshelf-empty-state"/, "An empty library must render its dedicated launch surface.");
 assert.match(app, /addButton\.type = "button"/, "The centered action must be a real button.");
