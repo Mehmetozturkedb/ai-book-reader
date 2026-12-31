@@ -182,3 +182,8 @@ body.bookshelf-empty-launch-active #libraryList.bookshelf-layout {
   .launch-footer{font-size:13px}
   .launch-footer small{font-size:11px}
 }
+
+
+/* Add a little more breathing room above the unchanged add-file button. */
+.launch-add-button{margin-top:clamp(12px,2vh,18px);margin-bottom:0}
+@media(max-height:700px){.launch-add-button{margin-top:10px;margin-bottom:0}}
