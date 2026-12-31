@@ -24,4 +24,9 @@ const appSource = fs.readFileSync(path.join(__dirname, "..", "js", "app.js"), "u
 assert.match(appSource, /lastModified: Number\.isFinite\(Number\(item\.lastModified\)\) \? Number\(item\.lastModified\) : 0/);
 assert.doesNotMatch(appSource, /lastModified: item\.lastModified \|\| Date\.now\(\)/);
 
+assert.match(appSource, /const batchSize = 2/, "Native Android import should read files in bounded parallel batches.");
+assert.match(appSource, /Promise\.all\(batchItems\.map\(async \(item\)/, "Each batch should overlap native file reads instead of reading every file sequentially.");
+assert.match(appSource, /if \(readyFiles\.length\) await importBookFolder\(readyFiles, counts, true\)/, "Parsed imports should be handed to the existing bounded parser workers as a batch.");
+
+
 console.log("Native Android folder import regression checks passed.");
