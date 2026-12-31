@@ -705,8 +705,23 @@
           const coverUrl = URL.createObjectURL(book.coverBlob); libraryCoverUrls.push(coverUrl); cover.src = coverUrl;
           item.appendChild(cover);
         } else {
-          const blank = document.createElement("div"); blank.className = "book-card-cover-empty"; blank.setAttribute("aria-label", "Kitap kapağı bulunamadı");
-          item.appendChild(blank);
+          // Older saved books and TXT/PDF files may not contain an embedded
+          // cover. Give them a visible, title-based fallback instead of an
+          // empty transparent rectangle that looks like a missing book.
+          const fallback = document.createElement("div");
+          fallback.className = "book-card-cover-empty book-card-cover-fallback";
+          fallback.setAttribute("role", "img");
+          fallback.setAttribute("aria-label", (book.title || book.fileName || "Kitap") + " için oluşturulmuş kapak");
+          const title = String(book.title || book.fileName || "Kitap").replace(/\.[^.]+$/, "");
+          const words = title.trim().split(/\s+/).filter(Boolean);
+          const initials = (words.length > 1 ? words[0][0] + words[1][0] : title.slice(0, 2)).toLocaleUpperCase("tr-TR");
+          const hash = Array.from(title).reduce((n, ch) => (n * 31 + ch.charCodeAt(0)) >>> 0, 7);
+          fallback.style.setProperty("--fallback-cover-a", "hsl(" + (hash % 360) + " 38% 43%)");
+          fallback.style.setProperty("--fallback-cover-b", "hsl(" + ((hash + 53) % 360) + " 32% 22%)");
+          const monogram = document.createElement("strong"); monogram.textContent = initials;
+          const caption = document.createElement("span"); caption.textContent = title;
+          fallback.append(monogram, caption);
+          item.appendChild(fallback);
         }
         const options = document.createElement("button");
         options.type = "button"; options.className = "book-card-options"; options.setAttribute("aria-label", "Kitap seçenekleri");
