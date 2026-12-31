@@ -11,6 +11,7 @@ on:
       - fix/remove-bookshelf-row-height-conflict
       - fix/add-shelf-row-background
       - feature/immersive-reader-entry
+      - feature/bookshelf-rating-filter
   workflow_dispatch:
 
 permissions:
