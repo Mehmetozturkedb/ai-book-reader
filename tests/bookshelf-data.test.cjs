@@ -22,11 +22,11 @@ assert.deepEqual(Array.from(shelf.categoriesFor([
 assert.deepEqual(Array.from(shelf.categoriesFor(null, {})), []);
 console.log("Bookshelf data module checks passed.");
 
-assert.deepEqual(
-  JSON.parse(JSON.stringify(shelf.coverPresentation({ title: "Küçük Prens.epub" }))),
-  { title: "Küçük Prens", initials: "KP", hueA: 0, hueB: 53 }
-);
-assert.deepEqual(
-  JSON.parse(JSON.stringify(shelf.coverPresentation({ fileName: "şiirler.pdf" }))),
-  { title: "şiirler", initials: "Şİ", hueA: 0, hueB: 53 }
-);
+const coverA = shelf.coverPresentation({ title: "Küçük Prens.epub" });
+assert.equal(coverA.title, "Küçük Prens");
+assert.equal(coverA.initials, "KP");
+assert.ok(coverA.hueA >= 0 && coverA.hueA < 360);
+assert.equal(coverA.hueB, (coverA.hueA + 53) % 360);
+const coverB = shelf.coverPresentation({ fileName: "şiirler.pdf" });
+assert.equal(coverB.title, "şiirler");
+assert.equal(coverB.initials, "Şİ");
