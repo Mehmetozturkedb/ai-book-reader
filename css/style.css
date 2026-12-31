@@ -1778,3 +1778,38 @@ body[data-button-display="both"] .transport-controls .play-btn {
 .library-panel.moon-fullscreen-library .shelf-row { background-repeat:no-repeat; }
 
 .library-panel.moon-fullscreen-library .moon-topbar.moon-search-active { display:none !important; }
+
+
+/* Moon+ style bookshelf: prevent cover shrinkage and vertical clipping. */
+.library-panel.moon-fullscreen-library .bookshelf-shelf > .moon-book-card {
+  box-sizing:border-box;
+  min-width:0 !important;
+  width:100% !important;
+  max-width:none !important;
+  flex:none !important;
+}
+.library-panel.moon-fullscreen-library .bookshelf-shelf .moon-book-cover-image,
+.library-panel.moon-fullscreen-library .bookshelf-shelf .moon-book-cover-fallback {
+  display:block !important;
+  box-sizing:border-box;
+  width:100% !important;
+  min-width:0 !important;
+  max-width:100% !important;
+  height:auto !important;
+  max-height:none !important;
+  aspect-ratio:2 / 3 !important;
+  object-fit:cover !important;
+}
+@supports not (aspect-ratio:2 / 3) {
+  .library-panel.moon-fullscreen-library .bookshelf-shelf .moon-book-cover-image,
+  .library-panel.moon-fullscreen-library .bookshelf-shelf .moon-book-cover-fallback {
+    height:150px !important;
+  }
+}
+@media(max-width:560px) {
+  .library-panel.moon-fullscreen-library .bookshelf-shelf .moon-book-cover-image,
+  .library-panel.moon-fullscreen-library .bookshelf-shelf .moon-book-cover-fallback {
+    width:min(100%,132px) !important;
+    max-height:190px !important;
+  }
+}
