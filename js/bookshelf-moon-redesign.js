@@ -65,6 +65,7 @@
   panel.appendChild(fab);
 
   let activeCategory = null;
+  let activeCategoryValue = "";
   let activeFolderPath = "";
   function allCards() { return Array.from(list.querySelectorAll(".moon-book-card")); }
   function selectedCategory() { return genreSelect ? genreSelect.value : "all"; }
@@ -99,7 +100,7 @@
       const button = document.createElement("button");
       button.type = "button";
       button.textContent = label + (value === "folder" ? "　›" : "");
-      button.className = (selectedCategory() === value || (value === "folder" && selectedCategory() !== "all" && !entries.some((entry) => entry[0] === selectedCategory()))) ? "active" : "";
+      button.className = (selectedCategory() === value || activeCategory === value || (value === "folder" && selectedCategory() !== "all" && !entries.some((entry) => entry[0] === selectedCategory()))) ? "active" : "";
       button.addEventListener("click", () => {
         if (value === "folder") {
           activeCategory = "folder";
@@ -122,12 +123,55 @@
           return;
         }
         activeFolderPath = "";
-        if (["favorites","series","author","tag","rating"].includes(value)) {
+        if (["series", "author", "tag"].includes(value)) {
           activeCategory = value;
+          activeCategoryValue = "";
+          genreSelect.value = "all";
+          const field = value === "series" ? "series" : value === "author" ? "author" : "genre";
+          const headingText = value === "series" ? "Diziler" : value === "author" ? "Yazarlar" : "Etiketler";
+          folderDetails.replaceChildren();
+          const heading = document.createElement("strong");
+          heading.textContent = headingText;
+          const hint = document.createElement("span");
+          hint.textContent = "Görüntülemek istediğiniz grubu seçin.";
+          folderDetails.append(heading, hint);
+          const groups = new Map();
+          allCards().forEach((card) => {
+            const name = (card.dataset[field] || "").trim();
+            if (name) groups.set(name, (groups.get(name) || 0) + 1);
+          });
+          Array.from(groups.entries()).sort((a, b) => a[0].localeCompare(b[0], "tr")).forEach(([name, count]) => {
+            const item = document.createElement("button");
+            item.type = "button";
+            const label = document.createElement("strong");
+            label.textContent = name;
+            const meta = document.createElement("span");
+            meta.textContent = count + " kitap";
+            item.append(label, meta);
+            item.addEventListener("click", () => {
+              activeCategory = value;
+              activeCategoryValue = name;
+              filterCards();
+              categoryMenu.hidden = true;
+              $("moonCategoryLabel").textContent = headingText + " · " + name;
+            });
+            folderDetails.appendChild(item);
+          });
+          if (!groups.size) {
+            const empty = document.createElement("span");
+            empty.textContent = "Henüz gruplandırılabilecek kitap bulunmuyor.";
+            folderDetails.appendChild(empty);
+          }
+          return;
+        }
+        if (["favorites", "rating"].includes(value)) {
+          activeCategory = value;
+          activeCategoryValue = "";
           genreSelect.value = "all";
           filterCards();
         } else {
           activeCategory = value === "all" ? null : "genre";
+          activeCategoryValue = "";
           genreSelect.value = value;
           genreSelect.dispatchEvent(new Event("change",{bubbles:true}));
         }
@@ -172,9 +216,9 @@
       let ok=Boolean(states[state]) && (type==="all"||type===ext);
       if(activeCategory==="folder") ok=ok&&folderPath(card)===activeFolderPath;
       if(activeCategory==="favorites") ok=ok&&card.dataset.pinned==="true";
-      if(activeCategory==="series") ok=ok&&Boolean(card.dataset.series);
-      if(activeCategory==="author") ok=ok&&Boolean(card.dataset.author);
-      if(activeCategory==="tag") ok=ok&&Boolean(card.dataset.genre);
+      if(activeCategory==="series") ok=ok&&Boolean(card.dataset.series)&&(!activeCategoryValue||card.dataset.series===activeCategoryValue);
+      if(activeCategory==="author") ok=ok&&Boolean(card.dataset.author)&&(!activeCategoryValue||card.dataset.author===activeCategoryValue);
+      if(activeCategory==="tag") ok=ok&&Boolean(card.dataset.genre)&&(!activeCategoryValue||card.dataset.genre===activeCategoryValue);
       if(activeCategory==="rating") ok=ok&&Number(card.dataset.rating||0)>0;
       if(activeCategory==="genre" && selectedCategory()!=="all") ok=ok&&card.dataset.genre===selectedCategory();
       if(selectedCategory()==="read") ok=ok&&state!=="unread";
