@@ -117,6 +117,9 @@
     });
   }
   function render() {
+    // The app's Moon bookshelf owns its nested shelf/card DOM. Never let this
+    // legacy flat-list renderer move or replace those native book cards.
+    if (panel && panel.classList.contains("moon-fullscreen-library")) return;
     if (rendering) return;
     const cards = Array.from(list.querySelectorAll(".library-item"));
     if (!cards.length && !allCards.size) return;
