@@ -55,7 +55,7 @@ public class NativeFolderImportPlugin extends Plugin {
                 String id = cursor.getString(0), name = cursor.getString(1), mime = cursor.getString(2);
                 if (DocumentsContract.Document.MIME_TYPE_DIR.equals(mime)) {
                     walk(tree, id, prefix + name + "/", out, depth + 1);
-                } else if (name != null && name.matches("(?i).*\\\\.(pdf|epub|txt)$")) {
+                } else if (name != null && name.matches("(?i).*\\.(pdf|epub|txt)$")) {
                     JSObject item = new JSObject();
                     item.put("uri", DocumentsContract.buildDocumentUriUsingTree(tree, id).toString());
                     item.put("name", name); item.put("relativePath", prefix + name);
