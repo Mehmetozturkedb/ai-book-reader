@@ -9,7 +9,7 @@ const css = fs.readFileSync("css/style.css", "utf8");
 
 test("Moon-inspired bookshelf loads its redesign controller", () => {
   assert.match(html, /js\/bookshelf-moon-redesign\.js/);
-  assert.match(redesign, /moonGenreBtn/);
+  assert.match(redesign, /moonCategoryBtn/);
   assert.match(redesign, /moonFilterBtn/);
 });
 test("filter dialog exposes unread, reading and finished states", () => {
@@ -40,9 +40,33 @@ test("selected root folder hierarchy becomes automatic bookshelf categories", ()
 });
 test("Moon bookshelf shows the requested all-books dropdown label", () => {
   assert.match(redesign, /id="moonGenreBtn">Tüm kitaplar <span[^>]*>🔽<\/span>/);
-  assert.match(redesign, /selectedOption\.textContent/);
+  assert.match(redesign, /moonCategoryLabel/);
 });
 test("bookshelf photo fills only the shelf area vertically", () => {
   assert.match(css, /\.library-list\.bookshelf-layout[\s\S]*?background-size:100% 100% !important/);
   assert.match(css, /\.bookshelf-shelf[\s\S]*?height:20%/);
+});
+
+test("Moon bookshelf exposes top bar, search, drawer, category, filter and overflow menus", () => {
+  for (const id of ["moonDrawerBtn", "moonCategoryBtn", "moonSearchBtn", "moonFilterBtn", "moonMoreBtn", "moonFab"]) {
+    assert.match(redesign, new RegExp(id));
+  }
+  assert.match(redesign, /moonSearchHistory/);
+  assert.match(redesign, /moonDrawerBackdrop/);
+  assert.match(redesign, /moonMoreMenu/);
+});
+test("filter panel includes the requested sort, reading, layout and file-type controls", () => {
+  for (const key of ["author", "folder", "recent", "moonUnread", "moonReading", "moonFinished", "data-layout", "moonFileType"]) {
+    assert.match(redesign, new RegExp(key));
+  }
+});
+test("book records expose persistent metadata for folder and file filters", () => {
+  for (const key of ["filePath", "fileName", "author", "rating", "lastRead"]) assert.match(app, new RegExp("dataset\\." + key));
+  assert.match(fs.readFileSync("js/library.js", "utf8"), /indexedDB\.open\(DB_NAME/);
+  assert.match(fs.readFileSync("js/library.js", "utf8"), /coverBlob/);
+});
+test("five independent shelf rows are retained", () => {
+  assert.match(app, /length: 5/);
+  assert.match(app, /bookshelf-shelf shelf-row/);
+  assert.match(css, /background-repeat:no-repeat/);
 });
