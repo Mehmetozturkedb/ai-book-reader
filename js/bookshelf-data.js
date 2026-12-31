@@ -17,5 +17,18 @@
       .sort((a, b) => a.localeCompare(b, "tr"));
   }
 
-  root.BookShelfData = Object.freeze({ categoryFor, categoriesFor });
+  function coverPresentation(book) {
+    const title = String(book && (book.title || book.fileName) || "Kitap").replace(/\.[^.]+$/, "");
+    const words = title.trim().split(/\s+/).filter(Boolean);
+    const initials = (words.length > 1 ? words[0][0] + words[1][0] : title.slice(0, 2)).toLocaleUpperCase("tr-TR");
+    const hash = Array.from(title).reduce((n, ch) => (n * 31 + ch.charCodeAt(0)) >>> 0, 7);
+    return Object.freeze({
+      title,
+      initials,
+      hueA: hash % 360,
+      hueB: (hash + 53) % 360
+    });
+  }
+
+  root.BookShelfData = Object.freeze({ categoryFor, categoriesFor, coverPresentation });
 })(typeof window !== "undefined" ? window : globalThis);
