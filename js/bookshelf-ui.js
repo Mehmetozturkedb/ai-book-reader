@@ -202,22 +202,19 @@
       }
       const reader = new FileReader();
       reader.onload = () => {
-        const image = new Image();
-        image.onload = () => {
-          const scale = Math.min(1, 1400 / Math.max(image.naturalWidth, image.naturalHeight));
-          const canvas = document.createElement("canvas");
-          canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
-          canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
-          const context = canvas.getContext("2d");
-          if (!context) { window.alert("Görsel işlenemedi."); return; }
-          context.drawImage(image, 0, 0, canvas.width, canvas.height);
-          const compressed = canvas.toDataURL("image/jpeg", 0.72);
-          if (compressed.length > 2500000) { window.alert("Görsel çok büyük. Daha küçük bir görsel deneyin."); return; }
-          write(BACKGROUND_KEY, compressed);
-          render();
-        };
-        image.onerror = () => window.alert("Görsel açılamadı.");
-        image.src = String(reader.result || "");
+        const originalDataUrl = String(reader.result || "");
+        if (!originalDataUrl.startsWith("data:image/")) {
+          window.alert("Görsel dosyası okunamadı.");
+          return;
+        }
+        // Preserve the user's exact selected image bytes: no canvas,
+        // resizing, recompression, cropping, or color changes.
+        if (originalDataUrl.length > 2500000) {
+          window.alert("Görsel çok büyük. 8 MB altında daha küçük bir dosya deneyin.");
+          return;
+        }
+        write(BACKGROUND_KEY, originalDataUrl);
+        render();
       };
       reader.onerror = () => window.alert("Dosya okunamadı.");
       reader.readAsDataURL(file);
