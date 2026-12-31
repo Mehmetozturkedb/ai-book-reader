@@ -7,6 +7,8 @@
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#0b0d10" />
   <link rel="stylesheet" href="css/style.css" />
+  <link rel="icon" type="image/svg+xml" href="assets/icons/app-icon.svg" />
+  <link rel="apple-touch-icon" href="assets/icons/app-icon.svg" />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 </head>
@@ -16,8 +18,11 @@
   <div class="app-shell">
     <header class="topbar">
       <div class="brand">
-        <span class="brand-title">AI Book Reader</span>
-        <span id="statusText" class="brand-status">Hazır</span>
+        <img class="brand-logo" src="assets/icons/app-icon.svg" alt="" aria-hidden="true" />
+        <div class="brand-copy">
+          <span class="brand-title">AI Book Reader</span>
+          <span id="statusText" class="brand-status">Hazır</span>
+        </div>
       </div>
       <div class="top-actions">
         <label id="fileOpenBtn" class="btn btn-ghost" for="fileInput">Dosya Aç</label>
