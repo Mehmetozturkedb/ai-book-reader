@@ -21,7 +21,7 @@ test("the rating menu shows ten star levels and live book counts", () => {
 });
 
 test("a selected star level filters cards without replacing the existing bookshelf renderer", () => {
-  assert.match(script, /data-rating-filter-active/);
+  assert.match(script, /dataset\\.ratingFilterActive/);
   assert.match(script, /data-rating-filter-match/);
   assert.match(script, /applyFilter\(score\)/);
   assert.match(css, /data-rating-filter-match="false"/);
