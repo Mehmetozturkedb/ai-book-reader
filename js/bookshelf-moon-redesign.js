@@ -64,11 +64,8 @@
       const state = card.dataset.readState || (card.dataset.completed === "true" ? "finished" : "unread");
       card.hidden = !states[state];
     });
-    const shelves = Array.from(list.querySelectorAll(".bookshelf-shelf"));
-    shelves.forEach((shelf) => {
-      const visible = Array.from(shelf.querySelectorAll(".book-card")).some((card) => !card.hidden);
-      shelf.hidden = !visible;
-    });
+    // Keep all five shelf positions visible; books and their shelf stay
+    // in the same scrolling list even when a shelf currently has no books.
     const sort = modal.querySelector('input[name="moonSort"]:checked')?.value || "manual";
     if (sort !== "manual") {
       const sorted = cards.slice().sort((a, b) => {
@@ -80,14 +77,17 @@
       });
       const ids = sorted.map((card) => card.dataset.bookId);
       try { localStorage.setItem("aiBookReaderBookOrder", JSON.stringify(ids)); } catch (_) {}
-      const perShelf = Math.max(1, Math.min(12, Number(document.getElementById("booksPerShelf")?.value || 4)));
       const fragment = document.createDocumentFragment();
-      for (let offset = 0; offset < sorted.length; offset += perShelf) {
+      const shelves = Array.from({ length: 5 }, () => {
         const shelf = document.createElement("section");
         shelf.className = "bookshelf-shelf";
-        sorted.slice(offset, offset + perShelf).forEach((card) => shelf.appendChild(card));
         fragment.appendChild(shelf);
-      }
+        return shelf;
+      });
+      sorted.forEach((card, index) => {
+        const shelfIndex = Math.min(4, Math.floor(index * 5 / Math.max(sorted.length, 1)));
+        shelves[shelfIndex].appendChild(card);
+      });
       list.replaceChildren(fragment);
     }
   }
