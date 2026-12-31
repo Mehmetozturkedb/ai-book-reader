@@ -646,3 +646,65 @@ body[data-button-display="both"] .transport-controls .play-btn {
 }
 
 .bookshelf-empty-filter{padding:22px 14px;text-align:center;color:var(--muted);border:1px dashed var(--border);border-radius:12px;background:var(--surface-2)}
+
+
+/* Moon+ Reader inspired bookshelf refinement */
+.bookshelf-settings-source { display:none; }
+.bookshelf-settings-source.moon-settings-open { display:flex; }
+.bookshelf-settings-source.moon-settings-open + .bookshelf-hint { display:block; }
+.moon-library-controls { display:flex; justify-content:space-between; align-items:center; gap:12px; position:relative; z-index:5; margin:14px 0 18px; }
+.moon-control-left,.moon-control-right { display:flex; align-items:center; gap:9px; position:relative; }
+.moon-control-btn { min-height:42px; padding:0 16px; border:1px solid var(--border); border-radius:12px; background:var(--surface-2); color:var(--text); font-weight:600; font-size:.9rem; box-shadow:0 3px 10px rgba(0,0,0,.12); }
+.moon-control-btn:active { transform:translateY(1px); }
+.moon-filter-btn { display:flex; align-items:center; gap:8px; }
+.moon-genre-menu { position:absolute; top:calc(100% + 8px); left:0; width:min(270px,82vw); max-height:55vh; overflow:auto; padding:12px; border:1px solid var(--border); border-radius:15px; background:var(--surface); box-shadow:0 18px 45px rgba(0,0,0,.35); z-index:30; }
+.moon-genre-menu[hidden],.moon-filter-backdrop[hidden] { display:none; }
+.moon-menu-title { font-weight:700; margin:3px 5px 9px; }
+.moon-genre-option,.moon-menu-reset { width:100%; text-align:left; padding:10px 11px; border:0; border-radius:9px; background:transparent; color:var(--text); font:inherit; }
+.moon-genre-option[aria-pressed="true"] { background:color-mix(in srgb,var(--accent) 18%,var(--surface-2)); color:var(--text); font-weight:700; }
+.moon-menu-reset { margin-top:6px; border-top:1px solid var(--border); color:var(--accent); font-weight:700; }
+.moon-filter-backdrop { position:fixed; inset:0; z-index:100; display:grid; place-items:center; padding:18px; background:rgba(0,0,0,.62); backdrop-filter:blur(4px); }
+.moon-filter-dialog { width:min(650px,100%); padding:22px; border:1px solid rgba(255,255,255,.12); border-radius:25px; background:#343434; color:#f6f6f6; box-shadow:0 24px 70px rgba(0,0,0,.5); }
+.moon-filter-heading { display:flex; justify-content:space-between; align-items:center; margin-bottom:18px; }
+.moon-filter-heading h3 { margin:0; font-size:1.15rem; }
+.moon-filter-heading button { border:0; background:transparent; color:#fff; font-size:1.8rem; }
+.moon-filter-columns { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+.moon-filter-columns fieldset { min-width:0; margin:0; padding:14px; border:1px solid rgba(255,255,255,.13); border-radius:17px; }
+.moon-filter-columns legend { padding:0 5px; font-weight:700; }
+.moon-filter-columns label { display:flex; align-items:center; gap:10px; padding:10px 2px; font-size:.92rem; }
+.moon-filter-columns input { width:19px; height:19px; accent-color:#8dc8ef; }
+.moon-filter-footer { display:flex; justify-content:flex-end; gap:10px; margin-top:20px; }
+.moon-filter-footer button { min-height:42px; padding:0 18px; border-radius:11px; font-weight:700; }
+.moon-filter-clear { border:1px solid rgba(255,255,255,.18); background:transparent; color:#eee; }
+.moon-filter-apply { border:0; background:#8fc7ec; color:#18232b; }
+.library-list.bookshelf-layout { gap:0; padding:8px 4px 18px; border-radius:16px; background:linear-gradient(90deg,#25180f,#68452a 8%,#3d2819 50%,#6e492c 92%,#24170f); box-shadow:inset 0 0 0 2px rgba(232,190,137,.14),0 16px 32px rgba(0,0,0,.28); }
+.bookshelf-shelf { grid-template-columns:repeat(4,minmax(0,1fr)); align-items:end; gap:clamp(10px,2.1vw,22px); padding:24px 20px 17px; min-height:210px; border:0; border-radius:0; border-bottom:14px solid #6f4525; background:linear-gradient(180deg,rgba(180,126,76,.28),rgba(46,27,15,.18)),repeating-linear-gradient(90deg,rgba(255,255,255,.025) 0 2px,transparent 2px 7px),linear-gradient(90deg,#4c2f1c,#9b6b40 22%,#5b371f 60%,#a17449); box-shadow:inset 0 -5px 8px rgba(0,0,0,.45),0 8px 10px rgba(0,0,0,.25); }
+.bookshelf-shelf + .bookshelf-shelf { margin-top:0; }
+.bookshelf-shelf-title { display:none; }
+.library-item.book-card.moon-book-card { position:relative; display:flex; align-items:center; flex-direction:column; gap:9px; min-width:0; padding:0 0 8px; border:0; border-radius:0; background:transparent; box-shadow:none; }
+.moon-book-cover { position:relative; width:100%; max-width:138px; aspect-ratio: .68; min-height:130px; overflow:visible; border-radius:2px 5px 5px 2px; background:linear-gradient(145deg,var(--moon-cover-one,#b6a17d),var(--moon-cover-two,#4e3b2b)); box-shadow:inset 7px 0 8px rgba(0,0,0,.22),inset -2px 0 2px rgba(255,255,255,.22),3px 5px 9px rgba(0,0,0,.48); transform:perspective(700px) rotateY(-5deg); }
+.moon-book-cover::before { content:""; position:absolute; top:0; bottom:0; left:-7px; width:8px; border-radius:2px 0 0 2px; background:linear-gradient(90deg,#17120e,#b49a75 48%,#433021); box-shadow:inset -2px 0 2px rgba(0,0,0,.45); transform:skewY(-1deg); }
+.moon-book-cover::after { content:""; position:absolute; top:3px; right:-4px; bottom:4px; width:5px; background:repeating-linear-gradient(180deg,#e8dfca 0 2px,#b8aa8d 2px 3px); transform:skewY(2deg); opacity:.85; }
+.moon-cover-art { position:absolute; inset:0; overflow:hidden; background:radial-gradient(ellipse at 65% 25%,rgba(255,255,255,.38),transparent 25%),radial-gradient(ellipse at 28% 76%,rgba(12,20,22,.34),transparent 30%),linear-gradient(135deg,transparent 35%,rgba(255,255,255,.18) 36% 38%,transparent 39%),linear-gradient(155deg,var(--moon-cover-one,#b6a17d),var(--moon-cover-two,#4e3b2b)); }
+.moon-cover-art::before { content:""; position:absolute; width:70%; height:70%; left:15%; top:15%; border-radius:50% 42% 48% 38%; border:1px solid rgba(255,255,255,.25); background:radial-gradient(ellipse at 40% 35%,rgba(255,255,255,.22),transparent 45%),linear-gradient(145deg,rgba(15,20,22,.1),rgba(0,0,0,.3)); transform:rotate(-22deg); }
+.moon-cover-art::after { content:""; position:absolute; left:0; right:0; bottom:0; height:25%; background:linear-gradient(0deg,rgba(0,0,0,.28),transparent); }
+.moon-book-card:nth-child(4n+1) .moon-book-cover { --moon-cover-one:#b8a17e;--moon-cover-two:#354a47; }
+.moon-book-card:nth-child(4n+2) .moon-book-cover { --moon-cover-one:#c6a35e;--moon-cover-two:#6b342b; }
+.moon-book-card:nth-child(4n+3) .moon-book-cover { --moon-cover-one:#d4c7ae;--moon-cover-two:#647b83; }
+.moon-book-card:nth-child(4n) .moon-book-cover { --moon-cover-one:#537f91;--moon-cover-two:#1e3346; }
+.moon-book-card .library-item-info { width:100%; max-width:150px; text-align:center; gap:3px; }
+.moon-book-card .library-item-info strong { min-height:2.4em; color:#f8eee0; font-size:.76rem; line-height:1.2; text-shadow:0 1px 3px #000; }
+.moon-book-card .library-item-info span { color:rgba(255,245,230,.72); font-size:.62rem; }
+.moon-book-card .book-card-order { justify-content:center; }
+.moon-book-card .book-card-genre,.moon-book-card .book-rating-controls { max-width:150px; }
+.moon-book-card[hidden] { display:none !important; }
+.bookshelf-shelf[hidden] { display:none !important; }
+.bookshelf-layout[data-shelf-template="minimal"] .bookshelf-shelf { border-radius:0; }
+@media(max-width:560px) {
+  .moon-filter-dialog { padding:16px; }
+  .moon-filter-columns { grid-template-columns:1fr; }
+  .bookshelf-shelf { grid-template-columns:repeat(4,minmax(0,1fr)); gap:9px; padding:18px 10px 14px; min-height:0; border-bottom-width:10px; }
+  .moon-book-cover { min-height:0; }
+  .moon-book-card .library-item-info strong { font-size:.65rem; }
+  .moon-control-btn { min-height:39px; padding:0 12px; }
+}
