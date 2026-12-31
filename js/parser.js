@@ -52,9 +52,32 @@
     };
   }
 
+  async function createPDFCover(pdf) {
+    try {
+      const page = await pdf.getPage(1);
+      const baseViewport = page.getViewport({ scale: 1 });
+      const scale = Math.min(1.25, 420 / Math.max(baseViewport.width, baseViewport.height));
+      const viewport = page.getViewport({ scale });
+      const canvas = document.createElement("canvas");
+      const context = canvas.getContext("2d", { alpha: false });
+      if (!context) return null;
+      canvas.width = Math.max(1, Math.ceil(viewport.width));
+      canvas.height = Math.max(1, Math.ceil(viewport.height));
+      await page.render({ canvasContext: context, viewport }).promise;
+      const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.82));
+      canvas.width = 0;
+      canvas.height = 0;
+      return blob && blob.size ? blob : null;
+    } catch (error) {
+      console.warn("PDF kapak görseli oluşturulamadı:", error);
+      return null;
+    }
+  }
+
   async function parsePDF(file) {
     const buffer = await file.arrayBuffer();
     const pdf = await window.pdfjsLib.getDocument({ data: buffer }).promise;
+    const coverBlob = await createPDFCover(pdf);
     const chapters = [];
 
     for (let p = 1; p <= pdf.numPages; p++) {
@@ -88,6 +111,7 @@
 
     return {
       title: file.name.replace(/\.pdf$/i, ""),
+      coverBlob,
       chapters: chapters.length
         ? chapters
         : [{ title: "Sayfa 1", paragraphs: ["(PDF içinde okunabilir metin bulunamadı. Taranmış görsel olabilir.)"] }]
@@ -119,9 +143,26 @@
     const bookTitle = (titleEl && titleEl.textContent.trim()) || file.name.replace(/\.epub$/i, "");
 
     const manifest = {};
+    const manifestItems = {};
     opfDoc.querySelectorAll("manifest > item").forEach((item) => {
-      manifest[item.getAttribute("id")] = item.getAttribute("href");
+      const id = item.getAttribute("id");
+      manifest[id] = item.getAttribute("href");
+      manifestItems[id] = {
+        href: item.getAttribute("href"),
+        mediaType: item.getAttribute("media-type") || "",
+        properties: item.getAttribute("properties") || ""
+      };
     });
+    const legacyCoverId = opfDoc.querySelector('metadata meta[name="cover"]')?.getAttribute("content");
+    const coverItem = Object.values(manifestItems).find((item) =>
+      item.properties.split(/\s+/).includes("cover-image")
+    ) || manifestItems[legacyCoverId];
+    let coverBlob = null;
+    if (coverItem && coverItem.href) {
+      const coverPath = opfDir + coverItem.href.split("#")[0];
+      const coverFile = zip.file(decodeURIComponent(coverPath)) || zip.file(coverPath);
+      if (coverFile) coverBlob = await coverFile.async("blob");
+    }
 
     const spineIds = Array.from(opfDoc.querySelectorAll("spine > itemref")).map((ref) =>
       ref.getAttribute("idref")
@@ -160,6 +201,7 @@
 
     return {
       title: bookTitle,
+      coverBlob,
       chapters: chapters.length
         ? chapters
         : [{ title: "İçerik", paragraphs: ["(EPUB içinde okunabilir metin bulunamadı.)"] }]
