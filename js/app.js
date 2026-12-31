@@ -966,13 +966,69 @@
     const modified = Number.isFinite(Number(record.fileLastModified)) ? Number(record.fileLastModified) : Number(record.blob && record.blob.lastModified) || 0;
     return [String(record.fileName || "").toLocaleLowerCase("tr-TR"), size, modified].join("|");
   }
+  // Compare files in bounded chunks. Metadata is only a candidate key, never proof
+  // that two books have identical contents (important for files copied from backups).
+  async function sameBookFileContents(left, right) {
+    if (!left || !right || typeof left.slice !== "function" || typeof right.slice !== "function" || Number(left.size) !== Number(right.size)) return false;
+    const chunkSize = 64 * 1024;
+    for (let offset = 0; offset < left.size; offset += chunkSize) {
+      const [a, b] = await Promise.all([
+        left.slice(offset, Math.min(offset + chunkSize, left.size)).arrayBuffer(),
+        right.slice(offset, Math.min(offset + chunkSize, right.size)).arrayBuffer()
+      ]);
+      if (a.byteLength !== b.byteLength) return false;
+      const av = new Uint8Array(a), bv = new Uint8Array(b);
+      for (let i = 0; i < av.length; i++) if (av[i] !== bv[i]) return false;
+    }
+    return true;
+  }
   async function findExistingBookRecord(file, relativePath) {
     if (!window.BookLibrary || !file) return null;
     const records = await window.BookLibrary.list();
     const pathKey = normalizeBookFilePath(relativePath || file.webkitRelativePath || file.name);
     const fingerprint = getBookFileFingerprint(file);
-    return records.find(record => pathKey && normalizeBookFilePath(record.filePath || record.fileName) === pathKey && getBookRecordFingerprint(record) === fingerprint) ||
-      (fingerprint ? records.find(record => getBookRecordFingerprint(record) === fingerprint) : null);
+    const candidates = records.filter(record =>
+      (pathKey && normalizeBookFilePath(record.filePath || record.fileName) === pathKey) ||
+      (fingerprint && getBookRecordFingerprint(record) === fingerprint)
+    );
+    for (const record of candidates) {
+      if (await sameBookFileContents(file, record.blob)) return record;
+    }
+    return null;
+  }
+  async function reserveBookFingerprint(counts, fingerprint, file) {
+    if (!fingerprint) return { duplicate: false, finish: () => {} };
+    const previous = counts.fingerprintLocks.get(fingerprint) || Promise.resolve();
+    let unlock;
+    const gate = new Promise(resolve => { unlock = resolve; });
+    const tail = previous.then(() => gate);
+    counts.fingerprintLocks.set(fingerprint, tail);
+    await previous;
+    const bucket = counts.fingerprintBlobs.get(fingerprint) || [];
+    try {
+      for (const existing of bucket) {
+        if (await sameBookFileContents(file, existing)) {
+          unlock();
+          return { duplicate: true, finish: () => {} };
+        }
+      }
+      bucket.push(file);
+      counts.fingerprintBlobs.set(fingerprint, bucket);
+      return {
+        duplicate: false,
+        finish: (saved) => {
+          if (!saved) {
+            const index = bucket.indexOf(file);
+            if (index >= 0) bucket.splice(index, 1);
+            if (!bucket.length) counts.fingerprintBlobs.delete(fingerprint);
+          }
+          unlock();
+        }
+      };
+    } catch (error) {
+      unlock();
+      throw error;
+    }
   }
   async function openBook(file, savedRecord) {
     if (!file || !window.BookParser) return;
@@ -1098,6 +1154,15 @@
         counts.knownPaths = new Set(existing.map(book => normalizeBookFilePath(book.filePath || book.fileName)));
         counts.knownPathFingerprints = new Map(existing.map(book => [normalizeBookFilePath(book.filePath || book.fileName), getBookRecordFingerprint(book)]));
         counts.knownFingerprints = new Set(existing.map(getBookRecordFingerprint).filter(Boolean));
+        counts.fingerprintBlobs = new Map();
+        existing.forEach(record => {
+          const fingerprint = getBookRecordFingerprint(record);
+          if (fingerprint && record.blob) {
+            if (!counts.fingerprintBlobs.has(fingerprint)) counts.fingerprintBlobs.set(fingerprint, []);
+            counts.fingerprintBlobs.get(fingerprint).push(record.blob);
+          }
+        });
+        counts.fingerprintLocks = new Map();
         counts.reservedPaths = new Set();
       }
       const known = counts.knownPaths;
@@ -1113,9 +1178,15 @@
           const previousPathFingerprint = counts.knownPathFingerprints.get(key);
           const hadKnownPath = known.has(key);
           let reservedPath = false;
-          let reservedFingerprint = false;
+          let fingerprintReservation = null;
           try {
-            if (counts.reservedPaths.has(key) || (hadKnownPath && (!previousPathFingerprint || previousPathFingerprint === fingerprint)) || (fingerprint && knownFingerprints.has(fingerprint))) {
+            if (counts.reservedPaths.has(key)) {
+              const duplicateError = new Error("Bu dosya yolu içe aktarma sırasında zaten işleniyor.");
+              duplicateError.code = "DUPLICATE_BOOK";
+              throw duplicateError;
+            }
+            fingerprintReservation = await reserveBookFingerprint(counts, fingerprint, file);
+            if (fingerprintReservation.duplicate) {
               const duplicateError = new Error("Bu dosya kitaplıkta zaten var.");
               duplicateError.code = "DUPLICATE_BOOK";
               throw duplicateError;
@@ -1124,7 +1195,6 @@
             counts.knownPathFingerprints.set(key, fingerprint);
             counts.reservedPaths.add(key);
             reservedPath = true;
-            if (fingerprint) { knownFingerprints.add(fingerprint); reservedFingerprint = true; }
             const parsed = await window.BookParser.parseFile(file);
             const chapters = (parsed.chapters || []).map(chapter => ({
               title: chapter.title || "Bölüm",
@@ -1153,13 +1223,14 @@
               updatedAt: Date.now()
             });
             counts.imported++;
+            if (fingerprintReservation) fingerprintReservation.finish(true);
           } catch (error) {
+            if (fingerprintReservation && !fingerprintReservation.duplicate) fingerprintReservation.finish(false);
             if (reservedPath) {
               counts.reservedPaths.delete(key);
               if (hadKnownPath) counts.knownPathFingerprints.set(key, previousPathFingerprint);
               else { known.delete(key); counts.knownPathFingerprints.delete(key); }
             }
-            if (reservedFingerprint) knownFingerprints.delete(fingerprint);
             if (error && error.code === "DUPLICATE_BOOK") counts.skipped++;
             else counts.failed++;
             console.warn("Klasör içe aktarma başarısız:", file.name, error);
