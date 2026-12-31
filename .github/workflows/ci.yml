@@ -9,6 +9,7 @@ on:
       - "perf/faster-folder-import"
       - "feature/bookshelf-four-book-pagination"
       - fix/remove-bookshelf-row-height-conflict
+      - fix/add-shelf-row-background
   workflow_dispatch:
 
 permissions:

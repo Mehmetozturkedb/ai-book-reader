@@ -1873,3 +1873,23 @@ body[data-button-display="both"] .transport-controls .play-btn {
 .library-panel.moon-fullscreen-library[data-bookshelf-layout="list"] .bookshelf-shelf {
   grid-template-columns:1fr !important;
 }
+
+/* Use the supplied wooden plank once for each generated shelf row.
+   Preserve custom backgrounds, alternate finishes and the one-column list mode. */
+.library-panel.moon-fullscreen-library:not([hidden]) .library-list.bookshelf-layout:not([data-bookshelf-layout="list"]):not([data-custom-background="true"]):not([data-shelf-template="walnut"]):not([data-shelf-template="minimal"]) {
+  background-color:#5c3a1e !important;
+  background-image:none !important;
+}
+.library-panel.moon-fullscreen-library:not([hidden]) .library-list.bookshelf-layout:not([data-bookshelf-layout="list"]):not([data-custom-background="true"]):not([data-shelf-template="walnut"]):not([data-shelf-template="minimal"]) > .bookshelf-shelf {
+  box-sizing:border-box;
+  width:100%;
+  margin:0;
+  padding:14px 8% 5.4vw;
+  column-gap:8px;
+  align-items:end;
+  background-image:url("../assets/shelf-row.webp") !important;
+  background-size:100% 100% !important;
+  background-position:center !important;
+  background-repeat:no-repeat !important;
+}
+
