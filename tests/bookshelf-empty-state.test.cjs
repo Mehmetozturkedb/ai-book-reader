@@ -12,6 +12,10 @@ assert.match(app, /empty\.className = "bookshelf-empty-state"/, "An empty librar
 assert.match(app, /addButton\.htmlFor = "fileInput"/, "The centered action must open the existing file picker.");
 assert.match(app, /addButton\.textContent = "Dosya ekle"/, "The empty bookshelf action must be labelled Dosya ekle.");
 assert.match(index, /css\/bookshelf-empty-state\.css/, "The empty bookshelf styles must be loaded.");
-assert.match(css, /assets\/shelf-row\.webp/, "The empty launch surface must reuse the existing wooden shelf texture.");
+assert.match(css, /assets\/shelf-row\.webp/, "The empty launch surface must reuse the existing wooden texture.");
+assert.match(css, /background-size:cover/, "The wooden texture must cover the full launch screen.");
+assert.match(css, /rgba\(255,239,215,.28\)/, "The wooden texture must use the brighter approved tone.");
+assert.match(css, /\.bookshelf-empty-add\s*\{[\s\S]*?border:0;/, "The add-file button must not have a border.");
+assert.match(css, /\.bookshelf-empty-add\s*\{[\s\S]*?box-shadow:none;/, "The add-file button must not have a shadow.");
 assert.match(css, /align-items:center[\s\S]*justify-content:center/, "The file action must be centered.");
 console.log("Wooden empty bookshelf launch screen checks passed.");
