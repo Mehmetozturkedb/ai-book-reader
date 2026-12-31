@@ -2199,3 +2199,23 @@ body.immersive-reader #readerContent.reader-content {
   touch-action: pan-y;
   overscroll-behavior-y: contain;
 }
+
+
+/* Minimal blue ribbon marker for saving and revisiting a reading position. */
+.bookmark-ribbon-icon {
+  display: inline-block;
+  width: 20px;
+  height: 20px;
+  flex: 0 0 20px;
+  vertical-align: middle;
+}
+.bookmark-add-btn,
+.bookmark-go {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.bookmark-go {
+  cursor: pointer;
+  font: inherit;
+}
