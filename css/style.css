@@ -1917,3 +1917,8 @@ body[data-button-display="both"] .transport-controls .play-btn {
     height:clamp(72px,18vw,132px) !important;
   }
 }
+
+/* Preserve the user's alternate one-column list mode; shelf/grid remain four-wide. */
+.library-panel.moon-fullscreen-library[data-bookshelf-layout="list"] .bookshelf-shelf {
+  grid-template-columns:1fr !important;
+}
