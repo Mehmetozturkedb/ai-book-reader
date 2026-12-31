@@ -11,6 +11,7 @@
 }
 
 body.theme-amoled {
+  --accent: #38bdf8;
   --bg: #050608;
   --surface: rgba(14, 16, 20, 0.92);
   --surface-2: rgba(26, 30, 38, 0.95);
@@ -19,6 +20,7 @@ body.theme-amoled {
 }
 
 body.theme-slate {
+  --accent: #60a5fa;
   --bg: #14181f;
   --surface: rgba(27, 33, 43, 0.9);
   --surface-2: rgba(41, 49, 63, 0.92);
@@ -27,6 +29,7 @@ body.theme-slate {
 }
 
 body.theme-sepia {
+  --accent: #c49a6c;
   --bg: #1c1610;
   --surface: rgba(37, 29, 21, 0.92);
   --surface-2: rgba(56, 44, 32, 0.94);
@@ -35,6 +38,7 @@ body.theme-sepia {
 }
 
 body.theme-light {
+  --accent: #2563eb;
   --bg: #f3f4f6;
   --surface: rgba(255, 255, 255, 0.9);
   --surface-2: rgba(229, 231, 235, 0.95);
@@ -880,7 +884,7 @@ body[data-button-display="both"] .transport-controls .play-btn {
   height:25px;
   border:1px solid rgba(255,255,255,.75);
   border-radius:50%;
-  background:rgba(22,119,232,.94);
+  background:var(--accent);
   color:#fff;
   font-size:13px;
   line-height:1;
