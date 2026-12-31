@@ -1,6 +1,6 @@
 "use strict";
 
-const CACHE_NAME = "ai-book-reader-shell-v2";
+const CACHE_NAME = "ai-book-reader-shell-v3";
 const SHELL_ASSETS = [
   "./",
   "./index.html",
@@ -10,8 +10,15 @@ const SHELL_ASSETS = [
   "./js/parser.js",
   "./js/tts.js",
   "./js/library.js",
+  "./js/bookmarks.js",
+  "./js/book-search.js",
   "./js/app.js",
-  "./js/pwa.js"
+  "./js/bookshelf-ui.js",
+  "./js/reader-paper.js",
+  "./js/bookshelf-moon-redesign.js",
+  "./js/native-folder-import.js",
+  "./js/native-tts.js",
+  "./js/pwa-register.js"
 ];
 const CDN_ASSETS = [
   "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js",
