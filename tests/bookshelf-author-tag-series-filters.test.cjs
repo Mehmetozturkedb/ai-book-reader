@@ -1,0 +1,12 @@
+"use strict";
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+const source = fs.readFileSync(path.join(__dirname, "..", "js", "bookshelf-moon-redesign.js"), "utf8");
+assert.match(source, /const headingText = value === "series" ? "Diziler" : value === "author" ? "Yazarlar" : "Etiketler"/);
+assert.match(source, /groups.set(name, (groups.get(name) || 0) + 1)/);
+assert.match(source, /activeCategoryValue = name/);
+assert.match(source, /card.dataset.author===activeCategoryValue/);
+assert.match(source, /card.dataset.genre===activeCategoryValue/);
+assert.match(source, /card.dataset.series===activeCategoryValue/);
+console.log("Bookshelf author/tag/series group filter checks passed.");
