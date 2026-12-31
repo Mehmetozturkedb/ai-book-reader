@@ -2155,3 +2155,26 @@ body.immersive-reader #readerContent.reader-content p.active-para {
   aspect-ratio:auto !important;
   object-fit:contain !important;
 }
+
+
+/* Smoother bookshelf top-button motion: a short, eased fade-and-lift instead of a snap. */
+.library-panel.moon-fullscreen-library .moon-topbar {
+  transition:
+    flex-basis 340ms cubic-bezier(.22,.61,.36,1),
+    min-height 340ms cubic-bezier(.22,.61,.36,1),
+    height 340ms cubic-bezier(.22,.61,.36,1),
+    max-height 340ms cubic-bezier(.22,.61,.36,1),
+    padding 340ms cubic-bezier(.22,.61,.36,1),
+    opacity 240ms ease-out,
+    transform 340ms cubic-bezier(.22,.61,.36,1);
+  will-change: flex-basis, height, opacity, transform;
+}
+.library-panel.moon-fullscreen-library.moon-topbar-hidden .moon-topbar {
+  transform: translateY(-12px);
+}
+@media (prefers-reduced-motion: reduce) {
+  .library-panel.moon-fullscreen-library .moon-topbar {
+    transition: none !important;
+    will-change: auto;
+  }
+}
