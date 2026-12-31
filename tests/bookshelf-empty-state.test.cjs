@@ -30,7 +30,7 @@ assert.match(app, /updateFirstScreenImportProgress\(counts\)/, "The first-screen
 assert.match(css, /\.first-screen-import-fill[\s\S]*?background:#1677e8/, "The completed progress portion must be blue.");
 assert.match(css, /\.first-screen-import-track[\s\S]*?background:#addcff/, "The remaining progress portion must be light blue.");
 
-assert.match(app, /pinnedMarker\.textContent = "🔖"/, "Pinned books must use the bookmark marker.");
+assert.match(app, /book-card-clothespin-icon/, "Pinned books must use the approved clothespin marker.");
 assert.match(app, /panel\.append\(label, track, detail\)/, "The book count label must appear above the progress track.");
 assert.match(css, /\.first-screen-import-label/, "The progress count must have its own overlay label.");
 assert.match(css, /justify-content:center/, "The progress count must be centered inside the bar.");
