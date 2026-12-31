@@ -84,13 +84,16 @@ test("folder navigation displays the selected folder name, not its parent", () =
   assert.doesNotMatch(redesign, /path\.split\("\/"\)\.slice\(-2,-1\)\[0\]/);
 });
 
-test("folder import uses bounded parallel reads and parsing while retaining progress", () => {
-  assert.match(app, /const readWorker = async \(\) =>/);
-  assert.match(app, /Math\.min\(2, result\.files\.length\)/);
+test("Android folder import reads and parses one file at a time while retaining progress", () => {
+  assert.match(app, /for \(const item of result\.files\)/);
+  assert.match(app, /await window\.NativeFolderImport\.readFile\(\{ uri: item\.uri \}\)/);
+  assert.match(app, /await importBookFolder\(\[file\], counts, true\)/);
+  assert.doesNotMatch(app, /const readWorker = async \(\) =>/);
   assert.match(app, /Math\.min\(2, total\)/);
   assert.match(app, /await Promise\.all\(Array\.from\(\{ length: Math\.min\(2, total\) \}/);
-  assert.match(app, /processed\s*\+\s*" \/ "\s*\+\s*total/);
+  assert.match(app, /counts\.processed\+\+|counts\.processed\s*\+=\s*1/);
   assert.match(app, /known\.add\(key\)/);
+  assert.match(app, /item\.relativePath \|\| item\.name/);
 });
 
 test("the supplied wooden plank is applied once per shelf row without overriding user backgrounds or alternate layouts", () => {
