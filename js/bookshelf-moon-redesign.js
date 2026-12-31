@@ -2,133 +2,259 @@
   "use strict";
   const panel = document.getElementById("libraryPanel");
   const list = document.getElementById("libraryList");
-  if (!panel || !list) return;
+  if (!panel || !list || panel.dataset.moonInterfaceReady) return;
+  panel.dataset.moonInterfaceReady = "true";
   panel.classList.add("moon-fullscreen-library");
+  const $ = (id) => document.getElementById(id);
+  const genreSelect = $("bookshelfGenreFilter");
   const oldToolbar = panel.querySelector(".bookshelf-toolbar");
   const oldHint = panel.querySelector(".bookshelf-hint");
+  const heading = panel.querySelector(".library-heading");
+  const note = panel.querySelector(".library-note");
   if (oldToolbar) oldToolbar.classList.add("bookshelf-settings-source");
   if (oldHint) oldHint.classList.add("bookshelf-settings-source");
-  const genreSelect = document.getElementById("bookshelfGenreFilter");
-  const ui = document.createElement("div");
-  ui.className = "moon-library-controls";
-  ui.innerHTML = '<div class="moon-control-left"><button type="button" class="moon-control-btn" id="moonGenreBtn">Tüm kitaplar <span aria-hidden="true">🔽</span></button><div class="moon-genre-menu" id="moonGenreMenu" hidden><div class="moon-menu-title">Kitap türü</div><div id="moonGenreOptions"></div><button type="button" class="moon-menu-reset" id="moonGenreReset">Bütün kitaplar</button></div></div><div class="moon-control-right"><button type="button" class="moon-control-btn moon-filter-btn" id="moonFilterBtn"><span aria-hidden="true">☷</span> Filtrele</button><button type="button" class="moon-control-btn" id="moonShelfSettingsBtn" aria-label="Raf ayarları">⚙</button></div>';
-  const heading = panel.querySelector(".library-heading");
-  if (heading) heading.insertAdjacentElement("afterend", ui); else panel.prepend(ui);
-  const modal = document.createElement("div");
-  modal.className = "moon-filter-backdrop";
-  modal.id = "moonFilterBackdrop";
-  modal.hidden = true;
-  modal.innerHTML = '<section class="moon-filter-dialog" role="dialog" aria-modal="true" aria-labelledby="moonFilterTitle"><div class="moon-filter-heading"><h3 id="moonFilterTitle">Kitapları filtrele</h3><button type="button" id="moonFilterClose" aria-label="Kapat">×</button></div><div class="moon-filter-columns"><fieldset><legend>Şuna göre sırala</legend><label><input type="radio" name="moonSort" value="manual" checked> Özel sıralama</label><label><input type="radio" name="moonSort" value="title"> Kitap adı</label><label><input type="radio" name="moonSort" value="date"> Eklenme zamanı</label></fieldset><fieldset><legend>Okuma süzgeci</legend><label><input type="checkbox" id="moonUnread" checked> Okunmamış</label><label><input type="checkbox" id="moonReading" checked> Okunan</label><label><input type="checkbox" id="moonFinished" checked> Bitirilen</label></fieldset></div><div class="moon-filter-footer"><button type="button" class="moon-filter-clear" id="moonFilterClear">Temizle</button><button type="button" class="moon-filter-apply" id="moonFilterApply">Uygula</button></div></section>';
-  panel.appendChild(modal);
-  const genreMenu = ui.querySelector("#moonGenreMenu");
-  const genreOptions = ui.querySelector("#moonGenreOptions");
-  function syncGenres() {
-    if (!genreSelect || !genreOptions) return;
-    const genreButton = ui.querySelector("#moonGenreBtn");
-    const selectedOption = genreSelect.options[genreSelect.selectedIndex];
-    if (genreButton && selectedOption) genreButton.firstChild.textContent = selectedOption.textContent + " ";
-    genreOptions.replaceChildren();
-    Array.from(genreSelect.options).forEach((option) => {
-      const b = document.createElement("button");
-      b.type = "button"; b.className = "moon-genre-option";
-      b.textContent = option.textContent;
-      b.setAttribute("aria-pressed", String(genreSelect.value === option.value));
-      b.addEventListener("click", () => {
-        genreSelect.value = option.value;
-        genreSelect.dispatchEvent(new Event("change", { bubbles: true }));
-        syncGenres(); genreMenu.hidden = true;
+  if (heading) heading.hidden = true;
+  if (note) note.hidden = true;
+
+  const top = document.createElement("header");
+  top.className = "moon-topbar";
+  top.innerHTML = '<div class="moon-top-left"><button type="button" id="moonDrawerBtn" class="moon-icon-btn" aria-label="Gezinme menüsü">☰</button><button type="button" id="moonCategoryBtn" class="moon-category-trigger"><span id="moonCategoryLabel">Bütün kitaplar</span><span aria-hidden="true">⌄</span></button></div><div class="moon-top-actions"><button type="button" id="moonSearchBtn" class="moon-icon-btn" aria-label="Ara">⌕</button><button type="button" id="moonFilterBtn" class="moon-icon-btn" aria-label="Filtrele">▽</button><button type="button" id="moonMoreBtn" class="moon-icon-btn" aria-label="Diğer işlemler">⋮</button></div>';
+  panel.insertBefore(top, panel.firstChild);
+
+  const search = document.createElement("section");
+  search.className = "moon-search-panel";
+  search.hidden = true;
+  search.innerHTML = '<div class="moon-search-row"><button type="button" class="moon-icon-btn" id="moonSearchBack" aria-label="Geri">☰</button><input id="moonSearchInput" type="search" placeholder="Kitap adı veya yazar ara…" autocomplete="off"><button type="button" class="moon-icon-btn" id="moonSearchClose" aria-label="Kapat">×</button><button type="button" class="moon-icon-btn" id="moonSearchFilter" aria-label="Filtre">▽</button></div><div id="moonSearchHistory" class="moon-search-history"></div>';
+  top.insertAdjacentElement("afterend", search);
+
+  const controls = document.createElement("div");
+  controls.className = "moon-library-controls";
+  controls.innerHTML = '<div class="moon-control-left"><div class="moon-genre-menu" id="moonGenreMenu" hidden><div class="moon-genre-left" id="moonGenreOptions"></div><div class="moon-genre-right" id="moonFolderDetails"><strong>Depolama Klasörü</strong><span>Kitaplar klasörlerine göre listelenir.</span></div></div></div><span class="moon-library-count" id="moonLibraryCount"></span>';
+  search.insertAdjacentElement("afterend", controls);
+
+  const drawer = document.createElement("div");
+  drawer.className = "moon-drawer-backdrop";
+  drawer.id = "moonDrawerBackdrop";
+  drawer.hidden = true;
+  drawer.innerHTML = '<aside class="moon-drawer" role="dialog" aria-modal="true" aria-label="Kitaplık menüsü"><div class="moon-drawer-banner"><span>☾ ✦</span><strong>AI Book Reader</strong></div><nav class="moon-drawer-main"><button data-drawer="recent">◷　Son liste</button><button class="active" data-drawer="library">▣　Kitaplığım <span>›</span></button><button data-drawer="files">▤　Dosyalar</button><button data-drawer="net">◎　Net Kütüphanesi</button><button data-drawer="bookmarks">🔖　Yer imleri</button></nav><div class="moon-drawer-bottom"><button data-drawer="options">⚙　Seçenekler</button><button data-drawer="about">ⓘ　Hakkında</button><button data-drawer="theme">☼　Gündüz Teması</button><button data-drawer="exit">↪　Çıkış</button></div></aside>';
+  panel.appendChild(drawer);
+
+  const categoryMenu = controls.querySelector("#moonGenreMenu");
+  const categoryOptions = controls.querySelector("#moonGenreOptions");
+  const folderDetails = controls.querySelector("#moonFolderDetails");
+  const filter = document.createElement("div");
+  filter.className = "moon-filter-backdrop";
+  filter.id = "moonFilterBackdrop";
+  filter.hidden = true;
+  filter.innerHTML = '<section class="moon-filter-dialog" role="dialog" aria-modal="true" aria-labelledby="moonFilterTitle"><div class="moon-filter-heading"><h3 id="moonFilterTitle">Filtrele ve sırala</h3><button type="button" id="moonFilterClose" aria-label="Kapat">×</button></div><div class="moon-filter-section"><strong>Şuna göre sırala</strong><div class="moon-filter-sort"><label><input type="radio" name="moonSort" value="title"> Kitap Adı</label><label><input type="radio" name="moonSort" value="author"> Yazar</label><label><input type="radio" name="moonSort" value="date" checked> İçe Aktarma Zamanı</label><label><input type="radio" name="moonSort" value="folder"> Depolama Klasörü</label><label><input type="radio" name="moonSort" value="recent"> Son liste</label></div></div><div class="moon-filter-section"><strong>Okuma süzgeci</strong><div class="moon-filter-sort"><label><input type="checkbox" id="moonUnread" checked> Okunmamış</label><label><input type="checkbox" id="moonReading" checked> Okunan</label><label><input type="checkbox" id="moonFinished" checked> Bitirilen</label></div></div><div class="moon-filter-section"><strong>Düzen</strong><div class="moon-layout-options"><button type="button" data-layout="list">☰ Liste</button><button type="button" data-layout="grid">▦ Izgara</button><button type="button" data-layout="shelf" class="active">▤ Raf</button></div></div><div class="moon-filter-section"><label class="moon-filetype-label">Dosya türü<select id="moonFileType"><option value="all">Tümü</option><option value="pdf">PDF</option><option value="epub">EPUB</option><option value="txt">TXT</option></select></label></div><div class="moon-filter-footer"><button type="button" id="moonFilterClear">Temizle</button><button type="button" id="moonFilterApply">Uygula</button></div></section>';
+  panel.appendChild(filter);
+
+  const more = document.createElement("div");
+  more.className = "moon-more-menu";
+  more.id = "moonMoreMenu";
+  more.hidden = true;
+  more.innerHTML = '<button data-more="import">Kitapları içe aktar</button><button data-more="default-cover">Set default cover</button><button data-more="rebuild">Rebuild book covers</button><button data-more="random">Rasgele bir kitap aç</button><button data-more="select">Tümünü seç</button><button data-more="cloud-up">Buluta senkronize et</button><button data-more="cloud-down">Buluttan senkronize et</button>';
+  top.appendChild(more);
+
+  const fab = document.createElement("button");
+  fab.type = "button";
+  fab.className = "moon-fab";
+  fab.id = "moonFab";
+  fab.setAttribute("aria-label", "Kitap ekle");
+  fab.textContent = "▤";
+  panel.appendChild(fab);
+
+  function allCards() { return Array.from(list.querySelectorAll(".moon-book-card")); }
+  function selectedCategory() { return genreSelect ? genreSelect.value : "all"; }
+  function closeMenus() { categoryMenu.hidden = true; more.hidden = true; }
+  function updateCount() {
+    const cards = allCards();
+    const visible = cards.filter((card) => !card.hidden);
+    const node = $("moonLibraryCount");
+    if (node) node.textContent = visible.length + " / " + cards.length + " kitap";
+  }
+  function folderPath(card) { return card.dataset.filePath || "Cihaz kitaplığı"; }
+  function categoryLabel() {
+    const option = genreSelect && genreSelect.options[genreSelect.selectedIndex];
+    $("moonCategoryLabel").textContent = option ? option.textContent : "Bütün kitaplar";
+  }
+  function syncCategories() {
+    if (!genreSelect) return;
+    categoryOptions.replaceChildren();
+    const entries = [
+      ["all", "Bütün kitaplar"], ["favorites", "Favorilerim"], ["series", "Dizi"],
+      ["author", "Yazara göre"], ["tag", "Etikete göre"], ["folder", "Depolama Klasörü"], ["rating", "Derecelendirmeler"]
+    ];
+    entries.forEach(([value, label]) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.textContent = label + (value === "folder" ? "　›" : "");
+      button.className = (selectedCategory() === value || (value === "folder" && selectedCategory() !== "all" && !entries.some((entry) => entry[0] === selectedCategory()))) ? "active" : "";
+      button.addEventListener("click", () => {
+        if (value === "folder") {
+          folderDetails.replaceChildren();
+          const title = document.createElement("strong"); title.textContent = "Depolama Klasörü";
+          folderDetails.appendChild(title);
+          const groups = new Map();
+          allCards().forEach((card) => {
+            const path = folderPath(card);
+            groups.set(path, (groups.get(path) || 0) + 1);
+          });
+          Array.from(groups.entries()).sort((a,b)=>a[0].localeCompare(b[0],"tr")).forEach(([path,count]) => {
+            const item = document.createElement("button"); item.type = "button";
+            const name = document.createElement("strong"); name.textContent = path.split("/").slice(-2,-1)[0] || path;
+            const meta = document.createElement("span"); meta.textContent = path + " · " + count + " kitap";
+            item.append(name,meta);
+            item.addEventListener("click",()=>{ genreSelect.value="all"; filterCards("folder",path); categoryMenu.hidden=true; });
+            folderDetails.appendChild(item);
+          });
+          return;
+        }
+        if (["favorites","series","author","tag","rating"].includes(value)) {
+          genreSelect.value = "all";
+          filterCards(value);
+        } else {
+          genreSelect.value = value;
+          genreSelect.dispatchEvent(new Event("change",{bubbles:true}));
+        }
+        categoryMenu.hidden = true;
+        categoryLabel(); syncCategories();
       });
-      genreOptions.appendChild(b);
+      categoryOptions.appendChild(button);
+    });
+    Array.from(genreSelect.options).filter((option)=>option.value!=="all"&&option.value!=="read").forEach((option)=>{
+      const button=document.createElement("button");button.type="button";button.textContent=option.textContent;
+      button.addEventListener("click",()=>{genreSelect.value=option.value;genreSelect.dispatchEvent(new Event("change",{bubbles:true}));categoryMenu.hidden=true;categoryLabel();syncCategories();});
+      categoryOptions.appendChild(button);
+    });
+    categoryLabel();
+    folderDetails.replaceChildren();
+    const title=document.createElement("strong");title.textContent="Depolama Klasörü";folderDetails.appendChild(title);
+    const hint=document.createElement("span");hint.textContent="Bir klasör seçerek yalnızca o klasördeki kitapları görüntüleyin.";folderDetails.appendChild(hint);
+    allCards().forEach((card)=>{
+      const path=folderPath(card);
+      const row=document.createElement("div");row.className="moon-folder-summary";
+      const name=document.createElement("strong");name.textContent=path.split("/").slice(-2,-1)[0]||path;
+      const count=document.createElement("span");count.textContent="1 kitap";
+      row.append(name,count);folderDetails.appendChild(row);
     });
   }
-  function refreshCover(card) {
-    // Keep the real cover extracted from the user's PDF/EPUB. Never replace it
-    // with generated decorative artwork.
-    const realCover = card.querySelector(".book-card-cover-image");
-    if (realCover) {
-      realCover.classList.add("moon-book-cover-image");
-      realCover.removeAttribute("aria-hidden");
-      return;
-    }
-    const fallback = card.querySelector(".book-card-cover");
-    if (fallback) fallback.classList.add("moon-book-cover-fallback");
+  function readStates() {
+    return { unread:$("moonUnread").checked, reading:$("moonReading").checked, finished:$("moonFinished").checked };
   }
-  function currentStates() {
-    return {
-      unread: document.getElementById("moonUnread").checked,
-      reading: document.getElementById("moonReading").checked,
-      finished: document.getElementById("moonFinished").checked
-    };
+  function filterCards(kind, value) {
+    const states=readStates();
+    const type=$("moonFileType").value;
+    allCards().forEach((card)=>{
+      const state=card.dataset.readState||"unread";
+      const ext=(card.dataset.fileName||"").split(".").pop().toLowerCase();
+      let ok=Boolean(states[state]) && (type==="all"||type===ext);
+      if(kind==="folder") ok=ok&&folderPath(card)===value;
+      if(kind==="favorites") ok=ok&&card.dataset.pinned==="true";
+      if(kind==="series") ok=ok&&Boolean(card.dataset.series);
+      if(kind==="author") ok=ok&&Boolean(card.dataset.author);
+      if(kind==="tag") ok=ok&&Boolean(card.dataset.genre);
+      if(kind==="rating") ok=ok&&Number(card.dataset.rating||0)>0;
+      const q=($("moonSearchInput")&&$("moonSearchInput").value||"").trim().toLocaleLowerCase("tr-TR");
+      if(q) ok=ok&&((card.dataset.bookTitle||"")+" "+(card.dataset.author||"")).toLocaleLowerCase("tr-TR").includes(q);
+      card.hidden=!ok;
+    });
+    updateCount();
   }
   function applyFilters() {
-    const states = currentStates();
-    const cards = Array.from(list.querySelectorAll(".book-card"));
-    cards.forEach((card) => {
-      const state = card.dataset.readState || (card.dataset.completed === "true" ? "finished" : "unread");
-      card.hidden = !states[state];
+    const sort=filter.querySelector('input[name="moonSort"]:checked').value;
+    const cards=allCards();
+    const sorted=cards.slice().sort((a,b)=>{
+      if(a.dataset.pinned!==b.dataset.pinned) return a.dataset.pinned==="true"?-1:1;
+      if(sort==="author") return (a.dataset.author||"").localeCompare(b.dataset.author||"","tr");
+      if(sort==="folder") return folderPath(a).localeCompare(folderPath(b),"tr");
+      if(sort==="recent") return Number(b.dataset.lastRead||b.dataset.addedAt||0)-Number(a.dataset.lastRead||a.dataset.addedAt||0);
+      if(sort==="title") return (a.dataset.bookTitle||"").localeCompare(b.dataset.bookTitle||"","tr");
+      return Number(b.dataset.addedAt||0)-Number(a.dataset.addedAt||0);
     });
-    // Keep all five shelf positions visible; books and their shelf stay
-    // in the same scrolling list even when a shelf currently has no books.
-    const sort = modal.querySelector('input[name="moonSort"]:checked')?.value || "manual";
-    if (sort !== "manual") {
-      const sorted = cards.slice().sort((a, b) => {
-        if (a.dataset.pinned !== b.dataset.pinned) return a.dataset.pinned === "true" ? -1 : 1;
-        const av = (a.dataset.bookTitle || "").toLocaleLowerCase("tr-TR");
-        const bv = (b.dataset.bookTitle || "").toLocaleLowerCase("tr-TR");
-        if (sort === "date") return Number(b.dataset.addedAt || 0) - Number(a.dataset.addedAt || 0);
-        return av.localeCompare(bv, "tr");
-      });
-      const ids = sorted.map((card) => card.dataset.bookId);
-      try { localStorage.setItem("aiBookReaderBookOrder", JSON.stringify(ids)); } catch (_) {}
-      const fragment = document.createDocumentFragment();
-      const shelves = Array.from({ length: 5 }, () => {
-        const shelf = document.createElement("section");
-        shelf.className = "bookshelf-shelf";
-        fragment.appendChild(shelf);
-        return shelf;
-      });
-      sorted.forEach((card, index) => {
-        const shelfIndex = Math.min(4, Math.floor(index * 5 / Math.max(sorted.length, 1)));
-        shelves[shelfIndex].appendChild(card);
-      });
-      list.replaceChildren(fragment);
-    }
+    const fragment=document.createDocumentFragment();
+    const shelves=Array.from({length:5},()=>{const row=document.createElement("section");row.className="bookshelf-shelf";fragment.appendChild(row);return row;});
+    sorted.forEach((card,index)=>shelves[Math.min(4,Math.floor(index*5/Math.max(sorted.length,1)))].appendChild(card));
+    list.replaceChildren(fragment);
+    filterCards();
   }
   function decorate() {
-    const cards = Array.from(list.querySelectorAll(".book-card"));
-    cards.forEach((card) => {
-      refreshCover(card);
+    allCards().forEach((card)=>{
       card.classList.add("moon-book-card");
-      const title = card.querySelector(".library-item-info strong");
-      if (title) title.setAttribute("title", title.textContent);
+      const cover=card.querySelector(".book-card-cover-image,.book-card-cover-fallback");
+      if(cover) cover.classList.add(cover.tagName==="IMG"?"moon-book-cover-image":"moon-book-cover-fallback");
     });
-    syncGenres();
-    applyFilters();
+    syncCategories();
+    filterCards();
   }
-  ui.querySelector("#moonGenreBtn").addEventListener("click", () => {
-    syncGenres(); genreMenu.hidden = !genreMenu.hidden;
+  function searchHistory() {
+    try { return JSON.parse(localStorage.getItem("aiBookReaderSearchHistory")||"[]").slice(0,8); } catch (_) { return []; }
+  }
+  function saveSearch(value) {
+    if(!value.trim()) return;
+    const next=[value,...searchHistory().filter((item)=>item!==value)].slice(0,8);
+    try { localStorage.setItem("aiBookReaderSearchHistory",JSON.stringify(next)); } catch (_) {}
+  }
+  function renderSearchHistory() {
+    const node=$("moonSearchHistory");node.replaceChildren();
+    searchHistory().forEach((term)=>{
+      const button=document.createElement("button");button.type="button";button.textContent="◷　"+term;
+      button.addEventListener("click",()=>{$("moonSearchInput").value=term;filterCards();});
+      node.appendChild(button);
+    });
+  }
+  $("moonDrawerBtn").addEventListener("click",()=>{drawer.hidden=false;});
+  drawer.addEventListener("click",(event)=>{
+    if(event.target===drawer){drawer.hidden=true;return;}
+    const button=event.target.closest("[data-drawer]");if(!button)return;
+    drawer.hidden=true;
+    const action=button.dataset.drawer;
+    if(action==="files") $("folderImportBtn").click();
+    else if(action==="options") $("toggleSettingsBtn").click();
+    else if(action==="bookmarks") {panel.hidden=true;$("toggleViewBtn").click();$("bookmarkList").scrollIntoView({behavior:"smooth",block:"start"});}
+    else if(action==="theme") {document.body.classList.toggle("theme-light");}
+    else if(action==="about") window.alert("AI Book Reader · PDF, EPUB ve TXT kitaplar için cihaz içi okuyucu.");
+    else if(action==="exit") {if(window.Capacitor&&window.Capacitor.App&&window.Capacitor.App.exitApp)window.Capacitor.App.exitApp();else panel.hidden=true;}
+    else if(action==="recent") {filterCards("recent");}
   });
-  ui.querySelector("#moonGenreReset").addEventListener("click", () => {
-    genreSelect.value = "all"; genreSelect.dispatchEvent(new Event("change", { bubbles: true }));
-    genreMenu.hidden = true; syncGenres();
-  });
-  ui.querySelector("#moonFilterBtn").addEventListener("click", () => { modal.hidden = false; });
-  modal.querySelector("#moonFilterClose").addEventListener("click", () => { modal.hidden = true; });
-  modal.addEventListener("click", (event) => { if (event.target === modal) modal.hidden = true; });
-  modal.querySelector("#moonFilterApply").addEventListener("click", () => { applyFilters(); modal.hidden = true; });
-  modal.querySelector("#moonFilterClear").addEventListener("click", () => {
-    ["moonUnread", "moonReading", "moonFinished"].forEach((id) => { document.getElementById(id).checked = true; });
-    modal.querySelector('input[name="moonSort"][value="manual"]').checked = true;
+  $("moonCategoryBtn").addEventListener("click",()=>{more.hidden=true;syncCategories();categoryMenu.hidden=!categoryMenu.hidden;});
+  $("moonFilterBtn").addEventListener("click",()=>{closeMenus();filter.hidden=false;});
+  $("moonSearchFilter").addEventListener("click",()=>{search.hidden=true;filter.hidden=false;});
+  $("moonFilterClose").addEventListener("click",()=>{filter.hidden=true;});
+  filter.addEventListener("click",(event)=>{if(event.target===filter)filter.hidden=true;});
+  $("moonFilterApply").addEventListener("click",()=>{applyFilters();filter.hidden=true;});
+  $("moonFilterClear").addEventListener("click",()=>{
+    ["moonUnread","moonReading","moonFinished"].forEach((id)=>$(id).checked=true);
+    $("moonFileType").value="all";
+    filter.querySelector('input[name="moonSort"][value="date"]').checked=true;
     applyFilters();
   });
-  ui.querySelector("#moonShelfSettingsBtn").addEventListener("click", () => {
-    if (oldToolbar) oldToolbar.classList.toggle("moon-settings-open");
+  filter.querySelectorAll("[data-layout]").forEach((button)=>button.addEventListener("click",()=>{
+    filter.querySelectorAll("[data-layout]").forEach((item)=>item.classList.toggle("active",item===button));
+    panel.dataset.bookshelfLayout=button.dataset.layout;
+  }));
+  $("moonMoreBtn").addEventListener("click",()=>{categoryMenu.hidden=true;more.hidden=!more.hidden;});
+  more.addEventListener("click",(event)=>{
+    const button=event.target.closest("[data-more]");if(!button)return;
+    more.hidden=true;
+    const action=button.dataset.more;
+    if(action==="import") $("folderImportBtn").click();
+    else if(action==="default-cover") $("bookshelfBackgroundInput").click();
+    else if(action==="rebuild") {window.dispatchEvent(new Event("ai-book-reader-rebuild-covers"));window.location.reload();}
+    else if(action==="random") {const cards=allCards().filter((card)=>!card.hidden);if(cards.length)cards[Math.floor(Math.random()*cards.length)].click();}
+    else if(action==="select") {allCards().forEach((card)=>card.classList.add("moon-selected"));}
+    else window.alert("Bulut eşitleme şu anda etkin değil. Kitaplar cihazdaki IndexedDB kitaplığında saklanır.");
   });
-  if (genreSelect) genreSelect.addEventListener("change", syncGenres);
-  const observer = new MutationObserver(() => {
-    const cards = Array.from(list.querySelectorAll(".book-card"));
-    if (cards.some((card) => !card.classList.contains("moon-book-card"))) decorate();
-  });
-  observer.observe(list, { childList: true, subtree: false });
+  $("moonFab").addEventListener("click",()=>$("fileInput").click());
+  $("moonSearchBtn").addEventListener("click",()=>{search.hidden=false;renderSearchHistory();$("moonSearchInput").focus();});
+  $("moonSearchClose").addEventListener("click",()=>{search.hidden=true;$("moonSearchInput").value="";filterCards();});
+  $("moonSearchBack").addEventListener("click",()=>{search.hidden=true;});
+  $("moonSearchInput").addEventListener("input",()=>filterCards());
+  $("moonSearchInput").addEventListener("change",()=>saveSearch($("moonSearchInput").value));
+  $("moonSearchHistory").addEventListener("click",(event)=>{const button=event.target.closest("button");if(button)saveSearch(button.textContent.replace(/^◷　/,""));});
+  document.addEventListener("keydown",(event)=>{if(event.key==="Escape"){drawer.hidden=true;filter.hidden=true;search.hidden=true;closeMenus();}});
+  if(genreSelect)genreSelect.addEventListener("change",()=>{categoryLabel();syncCategories();filterCards();});
+  const observer=new MutationObserver(()=>{decorate();});
+  observer.observe(list,{childList:true,subtree:true});
   decorate();
 })();
