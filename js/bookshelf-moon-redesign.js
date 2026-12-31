@@ -330,6 +330,24 @@
   $("moonSearchHistory").addEventListener("click",(event)=>{const button=event.target.closest("button");if(button)saveSearch(button.textContent.replace(/^◷　/,""));});
   document.addEventListener("keydown",(event)=>{if(event.key==="Escape"){drawer.hidden=true;filter.hidden=true;search.hidden=true;top.classList.remove("moon-search-active");closeMenus();}});
   if(genreSelect)genreSelect.addEventListener("change",()=>{activeCategory=genreSelect.value==="all"||genreSelect.value==="read"?null:"genre";activeFolderPath="";categoryLabel();syncCategories();filterCards();});
+  // Keep the bookshelf controls visible on entry, hide them while scrolling
+  // down, and restore them as soon as the user scrolls back up.
+  panel.classList.remove("moon-controls-hidden");
+  let lastBookshelfScrollTop = list.scrollTop || 0;
+  let scrollDirectionReady = false;
+  list.addEventListener("scroll", () => {
+    const currentTop = Math.max(0, list.scrollTop || 0);
+    const delta = currentTop - lastBookshelfScrollTop;
+    if (currentTop <= 4) {
+      panel.classList.remove("moon-controls-hidden");
+      scrollDirectionReady = true;
+    } else if (Math.abs(delta) >= 3) {
+      if (delta > 0) panel.classList.add("moon-controls-hidden");
+      else panel.classList.remove("moon-controls-hidden");
+      scrollDirectionReady = true;
+    }
+    lastBookshelfScrollTop = currentTop;
+  }, { passive: true });
   const observer=new MutationObserver(()=>{decorate();});
   observer.observe(list,{childList:true,subtree:true});
   decorate();
