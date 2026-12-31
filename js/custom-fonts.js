@@ -51,5 +51,34 @@
     document.documentElement.style.setProperty("--reader-font", '"' + family + '", sans-serif');
     return true;
   }
-  window.ReaderCustomFonts = { save, restore, apply };
+  const FREE_FONTS = [
+    { id: "custom-font-free-vollkorn", name: "Vollkorn.ttf", file: "https://raw.githubusercontent.com/google/fonts/main/ofl/vollkorn/Vollkorn%5Bwght%5D.ttf", license: "https://raw.githubusercontent.com/google/fonts/main/ofl/vollkorn/OFL.txt" },
+    { id: "custom-font-free-literata", name: "LiterataRegular-jMG7.ttf", file: "https://raw.githubusercontent.com/google/fonts/main/ofl/literata/Literata%5Bopsz%2Cwght%5D.ttf", license: "https://raw.githubusercontent.com/google/fonts/main/ofl/literata/OFL.txt" },
+    { id: "custom-font-free-carrois", name: "CARROISGOTHICSC-REGULAR.TTF", file: "https://raw.githubusercontent.com/google/fonts/main/ofl/carroisgothicsc/CarroisGothicSC-Regular.ttf", license: "https://raw.githubusercontent.com/google/fonts/main/ofl/carroisgothicsc/OFL.txt" },
+    { id: "custom-font-free-cutive", name: "CutiveMono.ttf", file: "https://raw.githubusercontent.com/google/fonts/main/ofl/cutivemono/CutiveMono-Regular.ttf", license: "https://raw.githubusercontent.com/google/fonts/main/ofl/cutivemono/OFL.txt" },
+    { id: "custom-font-free-dancing", name: "DancingScript-Regular.ttf", file: "https://raw.githubusercontent.com/google/fonts/main/ofl/dancingscript/DancingScript%5Bwght%5D.ttf", license: "https://raw.githubusercontent.com/google/fonts/main/ofl/dancingscript/OFL.txt" }
+  ];
+  async function installFreeFonts(onProgress) {
+    const installed = [], failed = [];
+    for (let index = 0; index < FREE_FONTS.length; index++) {
+      const font = FREE_FONTS[index];
+      try {
+        let existing = await transaction("readonly", store => store.get(font.id));
+        if (!existing || !existing.blob || !existing.license) {
+          const responses = await Promise.all([fetch(font.file), fetch(font.license)]);
+          if (!responses[0].ok || !responses[1].ok) throw new Error("İndirme sunucusuna ulaşılamadı.");
+          const blob = await responses[0].blob();
+          const license = await responses[1].text();
+          if (!blob.size || blob.size > 15 * 1024 * 1024) throw new Error("Font dosyası geçersiz veya 15 MB sınırını aşıyor.");
+          await transaction("readwrite", store => store.put({ id: font.id, name: font.name, blob, type: "font/ttf", license, licenseUrl: font.license, sourceUrl: font.file }));
+        }
+        installed.push({ id: font.id, name: font.name });
+      } catch (error) {
+        failed.push({ name: font.name, message: error && error.message ? error.message : "İndirilemedi." });
+      }
+      if (typeof onProgress === "function") onProgress(index + 1, FREE_FONTS.length, font.name);
+    }
+    return { installed, failed };
+  }
+  window.ReaderCustomFonts = { save, restore, apply, installFreeFonts };
 })();
