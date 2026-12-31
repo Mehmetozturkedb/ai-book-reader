@@ -982,3 +982,83 @@ body[data-button-display="both"] .transport-controls .play-btn {
   .book-info-top { grid-template-columns:104px minmax(0,1fr); gap:12px; padding:12px; }
   .book-info-cover { max-height:165px; }
 }
+
+
+/* Screenshot-driven correction: the bookshelf itself is a clean, text-free
+   shelf view. Keep all management controls out of the visual book display. */
+.library-panel.moon-fullscreen-library:not([hidden]) {
+  position:fixed !important;
+  inset:0 !important;
+  z-index:80 !important;
+  width:100vw !important;
+  height:100dvh !important;
+  max-height:100dvh !important;
+  margin:0 !important;
+  padding:0 !important;
+  overflow-x:hidden !important;
+  overflow-y:auto !important;
+  border:0 !important;
+  border-radius:0 !important;
+  background-color:#3c281b !important;
+  background-image:url("../assets/bookshelf/bookshelf-original.jpg") !important;
+  background-position:center top !important;
+  background-size:100% auto !important;
+  background-repeat:repeat-y !important;
+}
+.library-panel.moon-fullscreen-library > .library-heading,
+.library-panel.moon-fullscreen-library > .library-note,
+.library-panel.moon-fullscreen-library > .bookshelf-toolbar,
+.library-panel.moon-fullscreen-library > .bookshelf-hint,
+.library-panel.moon-fullscreen-library > .moon-library-controls,
+.library-panel.moon-fullscreen-library .moon-library-controls,
+.library-panel.moon-fullscreen-library .bookshelf-settings-source {
+  display:none !important;
+}
+.library-panel.moon-fullscreen-library .library-list.bookshelf-layout {
+  display:flex !important;
+  flex-direction:column !important;
+  width:100% !important;
+  min-height:100dvh !important;
+  margin:0 !important;
+  padding:12px 10px max(20px, env(safe-area-inset-bottom)) !important;
+  gap:0 !important;
+  background:transparent !important;
+  box-shadow:none !important;
+}
+.library-panel.moon-fullscreen-library .bookshelf-shelf {
+  display:grid !important;
+  grid-template-columns:repeat(4,minmax(0,1fr)) !important;
+  align-items:end !important;
+  min-height:clamp(190px,29vh,280px) !important;
+  padding:22px 12px 14px !important;
+  margin:0 !important;
+  border:0 !important;
+  background:transparent !important;
+  box-shadow:none !important;
+}
+.library-panel.moon-fullscreen-library .book-card-options-menu {
+  position:fixed !important;
+  left:50vw !important;
+  top:50dvh !important;
+  z-index:10000 !important;
+  width:min(280px, calc(100vw - 32px)) !important;
+  max-height:min(72dvh, 520px) !important;
+  overflow-y:auto !important;
+  padding:14px !important;
+  transform:translate(-50%,-50%) !important;
+  border:1px solid var(--border) !important;
+  border-radius:18px !important;
+  background:color-mix(in srgb, var(--surface) 82%, transparent) !important;
+  color:var(--text) !important;
+  box-shadow:0 16px 44px rgba(0,0,0,.48) !important;
+  backdrop-filter:blur(18px) !important;
+  -webkit-backdrop-filter:blur(18px) !important;
+}
+.library-panel.moon-fullscreen-library .book-card-options-menu button {
+  min-height:48px !important;
+  padding:12px 14px !important;
+  font-size:1rem !important;
+}
+.library-panel.moon-fullscreen-library .book-card-options-menu[hidden] {
+  display:none !important;
+}
