@@ -32,15 +32,18 @@ test("legacy records derive file identity from their stored File blob", () => {
   assert.equal(identity.getBookRecordFingerprint({ fileName: "Kitap.pdf", blob: { size: 900, lastModified: 17 } }), "kitap.pdf|900|17");
 });
 
-test("same file is found by path or by identical fingerprint", async () => {
-  const record = { id: "book-1", fileName: "Kitap.epub", filePath: "Raf/Kitap.epub", fileSize: 1200, fileLastModified: 42 };
+test("same file is found by path or matching metadata only after byte comparison", async () => {
+  const bytes = new Blob([new Uint8Array([1, 2, 3, 4])]);
+  const record = { id: "book-1", fileName: "Kitap.epub", filePath: "Raf/Kitap.epub", fileSize: 4, fileLastModified: 42, blob: bytes };
   const identity = loadIdentity([record]);
-  assert.equal(await identity.findExistingBookRecord({ name: "Kitap.epub", size: 1200, lastModified: 42 }, "Raf\\Kitap.epub"), record);
-  assert.equal(await identity.findExistingBookRecord({ name: "Kitap.epub", size: 1200, lastModified: 42 }, "YeniRaf/Kitap.epub"), record);
+  const file = Object.assign(bytes, { name: "Kitap.epub", lastModified: 42 });
+  assert.equal(await identity.findExistingBookRecord(file, "Raf\\Kitap.epub"), record);
+  assert.equal(await identity.findExistingBookRecord(file, "YeniRaf/Kitap.epub"), record);
 });
 
-test("a changed file at the same path is not mistaken for the saved copy", async () => {
-  const record = { id: "book-1", fileName: "Kitap.epub", filePath: "Raf/Kitap.epub", fileSize: 1200, fileLastModified: 42 };
+test("different contents at the same path are not mistaken for a saved copy", async () => {
+  const record = { id: "book-1", fileName: "Kitap.epub", filePath: "Raf/Kitap.epub", fileSize: 4, fileLastModified: 42, blob: new Blob([new Uint8Array([1, 2, 3, 4])]) };
   const identity = loadIdentity([record]);
-  assert.equal(await identity.findExistingBookRecord({ name: "Kitap.epub", size: 1400, lastModified: 43 }, "Raf/Kitap.epub"), undefined);
+  const changed = Object.assign(new Blob([new Uint8Array([1, 2, 9, 4])]), { name: "Kitap.epub", lastModified: 43 });
+  assert.equal(await identity.findExistingBookRecord(changed, "Raf/Kitap.epub"), null);
 });
