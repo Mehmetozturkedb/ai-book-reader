@@ -959,16 +959,20 @@
     if (!file || !Number.isFinite(Number(file.size))) return "";
     return [String(file.name || "").toLocaleLowerCase("tr-TR"), Number(file.size), Number(file.lastModified) || 0].join("|");
   }
+  function getBookRecordFingerprint(record) {
+    if (!record) return "";
+    const size = Number.isFinite(Number(record.fileSize)) ? Number(record.fileSize) : Number(record.blob && record.blob.size);
+    if (!Number.isFinite(size)) return "";
+    const modified = Number.isFinite(Number(record.fileLastModified)) ? Number(record.fileLastModified) : Number(record.blob && record.blob.lastModified) || 0;
+    return [String(record.fileName || "").toLocaleLowerCase("tr-TR"), size, modified].join("|");
+  }
   async function findExistingBookRecord(file, relativePath) {
     if (!window.BookLibrary || !file) return null;
     const records = await window.BookLibrary.list();
     const pathKey = normalizeBookFilePath(relativePath || file.webkitRelativePath || file.name);
     const fingerprint = getBookFileFingerprint(file);
-    return records.find(record => pathKey && normalizeBookFilePath(record.filePath || record.fileName) === pathKey) ||
-      (fingerprint ? records.find(record =>
-        String(record.fileName || "").toLocaleLowerCase("tr-TR") === String(file.name || "").toLocaleLowerCase("tr-TR") &&
-        Number(record.fileSize) === Number(file.size) && Number(record.fileLastModified) === (Number(file.lastModified) || 0)
-      ) : null);
+    return records.find(record => pathKey && normalizeBookFilePath(record.filePath || record.fileName) === pathKey && getBookRecordFingerprint(record) === fingerprint) ||
+      (fingerprint ? records.find(record => getBookRecordFingerprint(record) === fingerprint) : null);
   }
   async function openBook(file, savedRecord) {
     if (!file || !window.BookParser) return;
@@ -1091,7 +1095,7 @@
       if (!counts.knownPaths) {
         const existing = await window.BookLibrary.list();
         counts.knownPaths = new Set(existing.map(book => normalizeBookFilePath(book.filePath || book.fileName)));
-        counts.knownFingerprints = new Set(existing.filter(book => book.fileName && Number.isFinite(Number(book.fileSize))).map(book => [String(book.fileName).toLocaleLowerCase("tr-TR"), Number(book.fileSize), Number(book.fileLastModified) || 0].join("|")));
+        counts.knownFingerprints = new Set(existing.map(getBookRecordFingerprint).filter(Boolean));
       }
       const known = counts.knownPaths;
       const knownFingerprints = counts.knownFingerprints || (counts.knownFingerprints = new Set());
