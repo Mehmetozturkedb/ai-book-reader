@@ -216,3 +216,8 @@ body.bookshelf-empty-launch-active #libraryList.bookshelf-layout{overflow-y:auto
 .first-screen-import-detail{font-size:18px!important;line-height:1.4}
 .first-screen-import-progress{gap:10px;margin:16px auto 0}
 .first-screen-import-track{height:12px}
+
+
+/* App name directly beneath the launch logo. */
+.launch-app-name{flex:0 0 auto;margin:-4px 0 4px;color:#24170f;font:800 clamp(28px,7vw,36px)/1.15 system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:.01em;text-align:center}
+@media(max-height:700px){.launch-app-name{font-size:clamp(26px,6.5vw,32px);margin:-3px 0 2px}}
