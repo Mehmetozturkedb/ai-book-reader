@@ -137,3 +137,13 @@ test("all bookshelf covers use a uniform card ratio and fill the same fixed card
   assert.match(css, /\.moon-book-card\s*>\s*\.moon-book-cover-image,[\s\S]*?height:\s*100%/);
   assert.match(css, /\.moon-book-card\s*>\s*\.moon-book-cover-fallback[\s\S]*?object-fit:\s*cover/);
 });
+
+
+test("bookshelf top buttons hide while scrolling down and reappear while scrolling up", () => {
+  assert.match(redesign, /const delta = currentTop - lastShelfScrollTop/);
+  assert.match(redesign, /delta > 4[\s\S]*?moon-topbar-hidden/);
+  assert.match(redesign, /delta < -4[\s\S]*?showShelfTopbar\(\)/);
+  assert.match(redesign, /if \(currentTop <= 2 \|\| delta < -4\)/);
+  assert.match(redesign, /visibilityObserver\.observe\(panel, \{ attributes: true, attributeFilter: \["hidden"\] \}\)/);
+  assert.match(css, /moon-topbar-hidden \.moon-topbar[\s\S]*?flex:0 0 0/);
+});
