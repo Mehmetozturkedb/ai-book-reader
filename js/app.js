@@ -1070,7 +1070,8 @@
       if (detail) detail.textContent = "İçe aktarma durdu: " + (error.message || "Bilinmeyen hata");
       status("Klasör içe aktarılamadı", true);
     } finally {
-      if (button) button.removeAttribute("aria-disabled");
+      // Native folder import owns the lock for the entire multi-file session.
+      if (!progressState && button) button.removeAttribute("aria-disabled");
       if (input) input.value = "";
     }
   }
@@ -1079,6 +1080,9 @@
     if ($("folderImportBtn")) $("folderImportBtn").addEventListener("click", async (event) => {
       if (!window.NativeFolderImport || !window.NativeFolderImport.pickFolder) return;
       event.preventDefault();
+      const folderButton = $("folderImportBtn");
+      if (folderButton && folderButton.getAttribute("aria-disabled") === "true") return;
+      if (folderButton) folderButton.setAttribute("aria-disabled", "true");
       try {
         const result = await window.NativeFolderImport.pickFolder();
         if (!result || !result.files || !result.files.length) return;
@@ -1116,6 +1120,8 @@
       } catch (error) {
         console.error("Klasör seçimi başarısız:", error);
         status("Klasör seçilemedi: " + (error.message || "Erişim hatası"), true);
+      } finally {
+        if (folderButton) folderButton.removeAttribute("aria-disabled");
       }
     });
     if ($("folderImportInput")) $("folderImportInput").addEventListener("change", event => importBookFolder(event.target.files));
