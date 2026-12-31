@@ -1893,3 +1893,91 @@ body[data-button-display="both"] .transport-controls .play-btn {
   background-repeat:no-repeat !important;
 }
 
+
+
+/* Immersive reading entry: the library is the launch screen; opening a book
+   shows only its text. Reader controls are intentionally left for a later
+   user-defined overlay design. */
+body.immersive-reader {
+  overflow: hidden !important;
+  background: #eee2ca !important;
+  color: #30281f !important;
+}
+body.immersive-reader .app-shell {
+  min-height: 100vh !important;
+  min-height: 100dvh !important;
+  padding: 0 !important;
+  margin: 0 !important;
+}
+body.immersive-reader > .app-shell > .topbar,
+body.immersive-reader #playerView,
+body.immersive-reader #libraryPanel,
+body.immersive-reader #settingsDrawer {
+  display: none !important;
+}
+body.immersive-reader .main-stage {
+  position: fixed !important;
+  inset: 0 !important;
+  display: block !important;
+  width: 100vw !important;
+  height: 100vh !important;
+  height: 100dvh !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  z-index: 1 !important;
+}
+body.immersive-reader #readerView.reader-view.active {
+  position: fixed !important;
+  inset: 0 !important;
+  display: block !important;
+  box-sizing: border-box !important;
+  width: 100vw !important;
+  height: 100vh !important;
+  height: 100dvh !important;
+  max-height: none !important;
+  margin: 0 !important;
+  padding: max(30px, env(safe-area-inset-top)) 7vw max(26px, env(safe-area-inset-bottom)) !important;
+  overflow: hidden !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  color: #30281f !important;
+  background-color: #eee2ca !important;
+  background-image: linear-gradient(105deg,rgba(255,255,255,.12),transparent 35%,rgba(112,82,48,.035)) !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+}
+body.immersive-reader #readerView .reader-header,
+body.immersive-reader #readerView #chapterListPanel {
+  display: none !important;
+}
+body.immersive-reader #readerContent.reader-content {
+  display: block !important;
+  box-sizing: border-box !important;
+  width: 100% !important;
+  height: 100% !important;
+  max-height: none !important;
+  margin: 0 !important;
+  padding: 0 1vw !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  color: #30281f !important;
+  font-family: Georgia, "Times New Roman", serif !important;
+  font-size: var(--reader-size, 19px) !important;
+  line-height: 1.9 !important;
+  scrollbar-width: none;
+  overscroll-behavior: contain;
+}
+body.immersive-reader #readerContent.reader-content::-webkit-scrollbar { display: none; }
+body.immersive-reader #readerContent.reader-content p {
+  margin: 0 0 1.15em !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  color: #30281f !important;
+  background: transparent !important;
+  cursor: default !important;
+}
+body.immersive-reader #readerContent.reader-content p.active-para {
+  border: 0 !important;
+  background: transparent !important;
+}
