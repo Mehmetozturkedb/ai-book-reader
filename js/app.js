@@ -1018,8 +1018,8 @@
       fill.className = "first-screen-import-fill";
       const detail = document.createElement("div");
       detail.className = "first-screen-import-detail";
-      track.append(fill, label);
-      panel.append(track, detail);
+      track.appendChild(fill);
+      panel.append(label, track, detail);
       emptyState.appendChild(panel);
     }
     const processed = Math.min(counts.processed || 0, counts.total || 0);
