@@ -255,13 +255,13 @@
     else window.alert("Bulut eşitleme şu anda etkin değil. Kitaplar cihazdaki IndexedDB kitaplığında saklanır.");
   });
   $("moonFab").addEventListener("click",()=>$("fileInput").click());
-  $("moonSearchBtn").addEventListener("click",()=>{search.hidden=false;renderSearchHistory();$("moonSearchInput").focus();});
-  $("moonSearchClose").addEventListener("click",()=>{search.hidden=true;$("moonSearchInput").value="";filterCards();});
-  $("moonSearchBack").addEventListener("click",()=>{search.hidden=true;});
+  $("moonSearchBtn").addEventListener("click",()=>{search.hidden=false;top.classList.add("moon-search-active");renderSearchHistory();$("moonSearchInput").focus();});
+  $("moonSearchClose").addEventListener("click",()=>{search.hidden=true;top.classList.remove("moon-search-active");$("moonSearchInput").value="";filterCards();});
+  $("moonSearchBack").addEventListener("click",()=>{search.hidden=true;top.classList.remove("moon-search-active");drawer.hidden=false;});
   $("moonSearchInput").addEventListener("input",()=>filterCards());
   $("moonSearchInput").addEventListener("change",()=>saveSearch($("moonSearchInput").value));
   $("moonSearchHistory").addEventListener("click",(event)=>{const button=event.target.closest("button");if(button)saveSearch(button.textContent.replace(/^◷　/,""));});
-  document.addEventListener("keydown",(event)=>{if(event.key==="Escape"){drawer.hidden=true;filter.hidden=true;search.hidden=true;closeMenus();}});
+  document.addEventListener("keydown",(event)=>{if(event.key==="Escape"){drawer.hidden=true;filter.hidden=true;search.hidden=true;top.classList.remove("moon-search-active");closeMenus();}});
   if(genreSelect)genreSelect.addEventListener("change",()=>{activeCategory=genreSelect.value==="all"||genreSelect.value==="read"?null:"genre";activeFolderPath="";categoryLabel();syncCategories();filterCards();});
   const observer=new MutationObserver(()=>{decorate();});
   observer.observe(list,{childList:true,subtree:true});
