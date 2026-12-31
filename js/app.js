@@ -1095,7 +1095,9 @@
       if (!counts.knownPaths) {
         const existing = await window.BookLibrary.list();
         counts.knownPaths = new Set(existing.map(book => normalizeBookFilePath(book.filePath || book.fileName)));
+        counts.knownPathFingerprints = new Map(existing.map(book => [normalizeBookFilePath(book.filePath || book.fileName), getBookRecordFingerprint(book)]));
         counts.knownFingerprints = new Set(existing.map(getBookRecordFingerprint).filter(Boolean));
+        counts.reservedPaths = new Set();
       }
       const known = counts.knownPaths;
       const knownFingerprints = counts.knownFingerprints || (counts.knownFingerprints = new Set());
@@ -1107,11 +1109,17 @@
           const relativePath = file.webkitRelativePath || file.name;
           const key = normalizeBookFilePath(relativePath);
           const fingerprint = getBookFileFingerprint(file);
+          const previousPathFingerprint = counts.knownPathFingerprints.get(key);
+          const hadKnownPath = known.has(key);
           let reservedPath = false;
           let reservedFingerprint = false;
           try {
-            if (known.has(key) || (fingerprint && knownFingerprints.has(fingerprint))) throw new Error("Bu dosya kitaplıkta zaten var.");
+            if (counts.reservedPaths.has(key) || (hadKnownPath && (!previousPathFingerprint || previousPathFingerprint === fingerprint)) || (fingerprint && knownFingerprints.has(fingerprint))) {
+              throw new Error("Bu dosya kitaplıkta zaten var.");
+            }
             known.add(key);
+            counts.knownPathFingerprints.set(key, fingerprint);
+            counts.reservedPaths.add(key);
             reservedPath = true;
             if (fingerprint) { knownFingerprints.add(fingerprint); reservedFingerprint = true; }
             const parsed = await window.BookParser.parseFile(file);
@@ -1143,7 +1151,11 @@
             });
             counts.imported++;
           } catch (error) {
-            if (reservedPath) known.delete(key);
+            if (reservedPath) {
+              counts.reservedPaths.delete(key);
+              if (hadKnownPath) counts.knownPathFingerprints.set(key, previousPathFingerprint);
+              else { known.delete(key); counts.knownPathFingerprints.delete(key); }
+            }
             if (reservedFingerprint) knownFingerprints.delete(fingerprint);
             counts.failed++;
             console.warn("Klasör içe aktarma başarısız:", file.name, error);
