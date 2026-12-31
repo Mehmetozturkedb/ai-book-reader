@@ -30,6 +30,7 @@ test("empty-library action appears on the splash and empty state only when the l
   assert.match(app, /showAdd=!!\(empty\|\|document\.body\.classList\.contains\("bookshelf-empty-launch-active"\)\)/);
   assert.match(app, /render\(inner,state\.quote,msg,showAdd\)/);
   assert.match(app, /render\(empty,state\.quote,msg,true\)/);
+  assert.match(app, /if\(node\)\{paint\(\);observer\.disconnect\(\);observer=null;\}/);
   assert.match(app, /bookshelf-empty-add launch-add-button/);
   assert.match(css, /\.launch-add-button\{flex:0 0 auto/);
   assert.doesNotMatch(css, /\.launch-add-button\s*\{[^}]*position\s*:\s*absolute/s);
