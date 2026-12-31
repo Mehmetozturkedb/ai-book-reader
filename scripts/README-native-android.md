@@ -6,7 +6,7 @@ This folder contains source templates copied into the Capacitor-generated Androi
 
 - The native service uses Android's installed TextToSpeech engine. Turkish voice/data availability and pronunciation depend on the device's installed TTS engine and language data.
 - A `mediaPlayback` foreground service owns the speech queue, continues while the screen is off, and exposes MediaStyle notification controls for pause, resume, and stop.
-- When Android removes the app task from Recents (the user swipes the app away), `onTaskRemoved` stops TTS, clears the queue, and removes the playback notification. Pressing Home or turning the screen off is not treated as closing the app, so background/lock-screen reading continues.
+- When the user explicitly exits the app (Back/finish) or removes its task from Recents (swipes the app away), the activity/service lifecycle stops TTS, clears the queue, and removes the playback notification. Pressing Home or turning the screen off is not treated as closing the app, so background/lock-screen reading continues.
 - The bridge submits the remaining book text in bounded batches. The service advances paragraph-by-paragraph and splits long text to fit Android TTS input limits.
 - Progress is reported to the WebView while it is alive. The service queue itself is held in memory; recovery after Android kills the app/service process is not implemented.
 - The notification's stop (X) action ends the current service session and removes its notification. To start again after stop, reopen the book from **Kitaplığım** and press play. The saved book and reading position are stored separately by the local library.
