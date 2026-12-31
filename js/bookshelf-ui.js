@@ -92,9 +92,9 @@
       const noStar = document.createElement("option"); noStar.value = ""; noStar.textContent = "Yıldız puanı"; stars.appendChild(noStar);
       for (let score = 1; score <= 10; score++) { const option = document.createElement("option"); option.value = String(score); option.textContent = "★".repeat(score) + "☆".repeat(10-score) + " (" + score + "/10)"; stars.appendChild(option); }
       stars.value = savedRating.stars ? String(savedRating.stars) : "";
-      const numeric = document.createElement("input"); numeric.type = "number"; numeric.min = "0"; numeric.max = "100"; numeric.step = "1"; numeric.placeholder = "0–100"; numeric.className = "book-rating-number"; numeric.setAttribute("aria-label", "100 üzerinden puan");
+      const numeric = document.createElement("input"); numeric.type = "number"; numeric.min = "1"; numeric.max = "100"; numeric.step = "1"; numeric.placeholder = "0–100"; numeric.className = "book-rating-number"; numeric.setAttribute("aria-label", "100 üzerinden puan");
       numeric.value = savedRating.score == null ? "" : String(savedRating.score);
-      const saveRating = () => { const next = read("aiBookReaderRatings", {}); next[card.dataset.bookId] = { stars: stars.value ? Number(stars.value) : null, score: numeric.value === "" ? null : Math.max(0, Math.min(100, Number(numeric.value))) }; write("aiBookReaderRatings", next); };
+      const saveRating = () => { const next = read("aiBookReaderRatings", {}); next[card.dataset.bookId] = { stars: stars.value ? Number(stars.value) : null, score: numeric.value === "" ? null : Math.max(1, Math.min(100, Number(numeric.value))) }; write("aiBookReaderRatings", next); };
       stars.addEventListener("change", saveRating); numeric.addEventListener("change", saveRating);
       ratingWrap.append(stars, numeric);
       const select = document.createElement("select"); select.className = "book-card-genre"; select.setAttribute("aria-label", "Kitap türü");
