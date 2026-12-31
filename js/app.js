@@ -804,10 +804,23 @@
       if (!books.length) {
         const empty = document.createElement("div");
         empty.className = "bookshelf-empty-state";
-        const addButton = document.createElement("label");
+        const addButton = document.createElement("button");
+        addButton.type = "button";
         addButton.className = "bookshelf-empty-add";
-        addButton.htmlFor = "fileInput";
         addButton.textContent = "Dosya ekle";
+        addButton.addEventListener("click", () => {
+          // The single launch action imports a complete folder, not just one book.
+          // Prefer Android's native folder picker; use the browser directory picker elsewhere.
+          const folderButton = $("folderImportBtn");
+          const folderInput = $("folderImportInput");
+          if (window.NativeFolderImport && window.NativeFolderImport.pickFolder && folderButton) {
+            folderButton.click();
+          } else if (folderInput) {
+            folderInput.click();
+          } else if (el.file) {
+            el.file.click();
+          }
+        });
         empty.appendChild(addButton);
         el.libraryList.appendChild(empty);
         return;
