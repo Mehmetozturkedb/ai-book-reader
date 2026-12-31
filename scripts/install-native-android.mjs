@@ -30,7 +30,7 @@ await writeFile(manifestPath, updated);
 
 const javaRoot = path.join(app, "src", "main", "java", "com", "mehmetozturk", "aibookreader");
 await mkdir(javaRoot, { recursive: true });
-for (const name of ["NativeTtsPlugin.java", "NativeTtsService.java", "CoverSharePlugin.java"]) {
+for (const name of ["NativeTtsPlugin.java", "NativeTtsService.java", "CoverSharePlugin.java", "NativeFolderImportPlugin.java"]) {
   await copyFile(path.join(root, "native", "android", name), path.join(javaRoot, name));
 }
 const mainJava = path.join(javaRoot, "MainActivity.java");
@@ -44,7 +44,7 @@ public class MainActivity extends BridgeActivity {
     @Override
     public void onCreate(Bundle savedInstanceState) {
         registerPlugin(NativeTtsPlugin.class);
-        registerPlugin(CoverSharePlugin.class);
+        registerPlugin(CoverSharePlugin.class);\n        registerPlugin(NativeFolderImportPlugin.class);
         super.onCreate(savedInstanceState);
         CoverSharePlugin.captureIntent(getIntent());
     }
