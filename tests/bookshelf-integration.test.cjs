@@ -42,4 +42,7 @@ test("bookshelf has mobile layout and shelf finish styles", () => {
   assert.match(css, /data-shelf-template="walnut"/);
   assert.match(css, /@media\(max-width:560px\)/);
 });
-\ntest("Okuduklarım filter uses completed book state", () => {\n  assert.match(shelf, /selected === "read" ? card\\.dataset\\.completed === "true"/);\n});\n
+
+test("Okuduklarım filter uses completed book state", () => {
+  assert.match(shelf, /selected === "read" \? card\.dataset\.completed === "true"/);
+});
