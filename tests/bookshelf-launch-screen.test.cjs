@@ -21,10 +21,16 @@ test("daily messages use Istanbul date and free Turkish holiday calendar", () =>
 test("New Year and fixed national days have dedicated greetings", () => {
   for (const date of ["01-01","01-02","01-03","01-04","01-05","04-23","05-19","08-30","10-29"]) assert.ok(app.includes('"'+date+'"'));
 });
-test("book quote is retrieved from a free Turkish endpoint and cached for offline use", () => {
+test("book quote is retrieved from a free Turkish endpoint, cached, and shown immediately on offline startup", () => {
   assert.match(app, /api\.astra-dev\.com\.tr\/api\/atasozu\?ara=kitap/);
   assert.match(app, /aiBookReaderLaunchQuoteV1/);
   assert.match(app, /çevrimdışı söz/);
+  assert.match(app, /cachedQuote=read\(QKEY\)/, "The last saved quote must be read before the splash is first rendered.");
+  assert.match(app, /quote:cachedQuote&&cachedQuote\.text\?cachedQuote:/);
+});
+test("cached holiday messages are available before the first splash render", () => {
+  assert.match(app, /cachedHolidays=read\(HKEY\)/);
+  assert.match(app, /cachedHolidays&&cachedHolidays\.year===d\.year&&Array\.isArray\(cachedHolidays\.items\)\?cachedHolidays\.items:\[\]/);
 });
 test("empty-library action appears on the splash and empty state only when the library is empty", () => {
   assert.match(app, /showAdd=!!\(empty\|\|document\.body\.classList\.contains\("bookshelf-empty-launch-active"\)\)/);
