@@ -1,59 +1,4 @@
-/* Empty first-launch bookshelf: keep a continuous, brighter wood surface behind the single action. */
-.library-panel.moon-fullscreen-library .library-list.bookshelf-layout.bookshelf-empty-state {
-  display:flex !important;
-  flex:1 1 auto !important;
-  align-items:center !important;
-  justify-content:center !important;
-  min-height:0 !important;
-  padding:24px !important;
-  box-sizing:border-box !important;
-  background-color:#e8c18c !important;
-  background-image:linear-gradient(rgba(255,239,215,.28),rgba(255,239,215,.28)),url("../assets/shelf-row.webp") !important;
-  background-size:cover !important;
-  background-position:center !important;
-  background-repeat:no-repeat !important;
-}
-.bookshelf-empty-state {
-  width:100%;
-  height:100%;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-}
-.bookshelf-empty-add {
-  display:inline-flex;
-  align-items:center;
-  justify-content:center;
-  min-width:164px;
-  min-height:54px;
-  padding:0 25px;
-  border:0;
-  border-radius:12px;
-  color:#fff;
-  background:#43220f;
-  box-shadow:none;
-  font:600 16px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;
-  letter-spacing:.01em;
-  cursor:pointer;
-  -webkit-tap-highlight-color:transparent;
-}
-.bookshelf-empty-add:active {
-  transform:translateY(1px);
-  background:#32180b;
-}
-.bookshelf-empty-add:focus-visible {
-  outline:3px solid #d8a66b;
-  outline-offset:4px;
-}
-@media(max-width:560px) {
-  .bookshelf-empty-add {
-    min-width:154px;
-    min-height:52px;
-    font-size:15px;
-  }
-}
-
-/* On an empty first launch, show only the centered file action. */
+/* Empty first-launch bookshelf: full-screen, brighter continuous wood surface. */
 body.bookshelf-empty-launch-active {
   margin:0 !important;
   overflow:hidden !important;
@@ -91,16 +36,60 @@ body.bookshelf-empty-launch-active #libraryPanel > :not(#libraryList) {
   display:none !important;
 }
 body.bookshelf-empty-launch-active #libraryList.bookshelf-layout {
+  display:flex !important;
   flex:1 1 auto !important;
+  align-items:center !important;
+  justify-content:center !important;
   width:100% !important;
   height:100% !important;
   min-height:100% !important;
   margin:0 !important;
-  padding:0 !important;
+  padding:24px !important;
+  box-sizing:border-box !important;
   border:0 !important;
   border-radius:0 !important;
+  background-color:#e8c18c !important;
+  background-image:linear-gradient(rgba(255,239,215,.28),rgba(255,239,215,.28)),url("../assets/shelf-row.webp") !important;
+  background-size:cover !important;
+  background-position:center !important;
+  background-repeat:no-repeat !important;
 }
-body.bookshelf-empty-launch-active .bookshelf-empty-state {
-  min-height:100% !important;
-  width:100% !important;
+.bookshelf-empty-state {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  width:100%;
+  min-height:100%;
+}
+.bookshelf-empty-add {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  min-width:164px;
+  min-height:54px;
+  padding:0 25px;
+  border:0;
+  border-radius:12px;
+  color:#fff;
+  background:#43220f;
+  box-shadow:none;
+  font:600 16px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;
+  letter-spacing:.01em;
+  cursor:pointer;
+  -webkit-tap-highlight-color:transparent;
+}
+.bookshelf-empty-add:active {
+  transform:translateY(1px);
+  background:#32180b;
+}
+.bookshelf-empty-add:focus-visible {
+  outline:3px solid #d8a66b;
+  outline-offset:4px;
+}
+@media(max-width:560px) {
+  .bookshelf-empty-add {
+    min-width:154px;
+    min-height:52px;
+    font-size:15px;
+  }
 }
