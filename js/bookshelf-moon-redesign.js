@@ -76,7 +76,9 @@
     if (node) node.textContent = visible.length + " / " + cards.length + " kitap";
   }
   function folderPath(card) {
-    const raw = (card.dataset.filePath || "").split("\\\\").join("/").replace(/^\\/+|\\/+$/g, "");
+    let raw = (card.dataset.filePath || "").split(String.fromCharCode(92)).join("/");
+    while (raw.startsWith("/")) raw = raw.slice(1);
+    while (raw.endsWith("/")) raw = raw.slice(0, -1);
     if (!raw) return "Cihaz kitaplığı";
     const parts = raw.split("/").filter(Boolean);
     if (parts.length > 1) parts.pop();
