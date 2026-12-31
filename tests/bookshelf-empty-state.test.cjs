@@ -44,5 +44,5 @@ assert.match(css, /first-screen-import-detail[\s\S]*?color:var\(--muted\)/, "Pro
 assert.match(index, /id="accentInput" type="color"/, "Theme accent remains customizable with the existing color picker.");
 
 assert.match(app, /clothespinWood/, "The pin illustration must have a wooden finish.");
-assert.match(style, /book-card-clothespin-icon[\\s\\S]*?transform: rotate\\(90deg\\)/, "The wooden clothespin must be horizontal.");
-assert.match(style, /book-card-pinned-marker[\\s\\S]*?left: 50%/, "The clothespin must be centered on the book cover edge.");
+assert.match(style, /book-card-clothespin-icon[\s\S]*?transform: rotate\(90deg\)/, "The wooden clothespin must be horizontal.");
+assert.match(style, /book-card-pinned-marker[\s\S]*?left: 50%/, "The clothespin must be centered on the book cover edge.");
