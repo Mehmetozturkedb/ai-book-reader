@@ -881,7 +881,8 @@
       status("Bildirimden durduruldu");
     };
     state.engine.onBoundary = (charIndex) => updateSentenceHighlight(state.chapterIndex, state.paragraphIndex, charIndex);
-    loadSettings(); bindEvents(); populateVoices(); refreshLibrary(); updateReadingTime();\n    setTimeout(receiveSharedCover, 700);
+    loadSettings(); bindEvents(); populateVoices(); refreshLibrary(); updateReadingTime();
+    setTimeout(receiveSharedCover, 700);
     if (window.speechSynthesis) window.speechSynthesis.onvoiceschanged = populateVoices;
     document.addEventListener("visibilitychange", () => {
       if (document.visibilityState === "visible" && state.isPlaying) requestScreenWakeLock();
