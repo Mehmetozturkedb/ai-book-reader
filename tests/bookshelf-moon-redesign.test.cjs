@@ -27,17 +27,16 @@ test("folder categories use saved book paths and filter metadata", () => {
   for (const key of ["filePath", "fileName", "author", "rating", "lastRead"]) assert.match(app, new RegExp("dataset\\." + key));
   assert.match(redesign, /activeFolderPath/);
 });
-test("books are rendered four per shelf with incremental 48-book pagination", () => {
-  assert.match(app, /let libraryRenderLimit = 48/);
-  assert.match(app, /visibleBooks\.slice\(0, libraryRenderLimit\)/);
+test("all books render in groups of four per scrollable shelf without a page cap", () => {
+  assert.match(app, /const renderedBooks = visibleBooks;/);
   assert.match(app, /Math\.ceil\(renderedBooks\.length \/ 4\)/);
   assert.match(app, /Math\.floor\(bookIndex \/ 4\)/);
-  assert.match(app, /Daha fazla göster/);
-  assert.match(app, /libraryRenderLimit \+= 48/);
+  assert.doesNotMatch(app, /libraryRenderLimit|Daha fazla göster/);
   assert.match(css, /grid-template-columns:repeat\(4,minmax\(0,1fr\)\)/);
   assert.match(css, /overflow-y:auto !important/);
   assert.match(css, /aspect-ratio:2 \/ 3 !important/);
   assert.match(css, /background-repeat:no-repeat/);
+  assert.match(css, /book-card-options/);
 });
 test("book records and cover blobs remain in IndexedDB", () => {
   assert.match(library, /indexedDB\.open\(DB_NAME/);
