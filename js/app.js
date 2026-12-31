@@ -557,6 +557,9 @@
       books.forEach((book) => {
         const item = document.createElement("div"); item.className = "library-item";
         item.dataset.bookId = book.id;
+        item.dataset.addedAt = String(book.updatedAt || 0);
+        const hasProgress = Number(book.chapterIndex || 0) > 0 || Number(book.paragraphIndex || 0) > 0;
+        item.dataset.readState = book.completed ? "finished" : hasProgress ? "reading" : "unread";
         if (book.completed) item.dataset.completed = "true";
         if (book.coverBlob instanceof Blob && book.coverBlob.size > 0) {
           const cover = document.createElement("img");
