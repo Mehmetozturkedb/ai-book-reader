@@ -110,6 +110,7 @@ test("the app launches into the bookshelf instead of the playback screen", () =>
 test("opening a book enters the immersive text reader, not the player", () => {
   assert.match(app, /renderBook\(\); showView\("reader"\); refreshBookmarks\(\);/);
   assert.match(app, /document\.body\.classList\.toggle\("immersive-reader"/);
+  assert.match(app, /history\.replaceState\(currentNavigationState\(\)/);
   assert.match(css, /body\.immersive-reader #readerView \.reader-header/);
   assert.match(css, /body\.immersive-reader #readerContent\.reader-content/);
 });
