@@ -929,12 +929,12 @@
             const record = await window.BookLibrary.get(book.id);
             if (!record || !record.blob) throw new Error("Kitap dosyası cihazda bulunamadı.");
             const file = new File([record.blob], record.fileName, { type: record.mimeType || record.blob.type || "" });
+            // Selecting a book is a forward navigation into the reader, not a request
+            // to go back through the library history entry. Let openBook hide the
+            // library and replace the current navigation state after parsing succeeds.
+            state.libraryHistoryOpen = false;
             await openBook(file, record);
             if (state.bookId === record.id) { setPosition(record.chapterIndex || 0, record.paragraphIndex || 0, record.completed); status("Kaldığınız yerden açıldı"); }
-            // openBook already hides the initial bookshelf when no history entry exists.
-            // Only close here when the library is still visible; otherwise closeLibraryPanel()
-            // would switch the freshly opened book back to the legacy audio player view.
-            if (el.library && !el.library.hidden) closeLibraryPanel();
           } catch (error) { status(error.message || "Kitap açılamadı", true); }
         });
         activeShelf.appendChild(item);
