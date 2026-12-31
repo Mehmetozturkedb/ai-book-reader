@@ -13,5 +13,5 @@ test("dismissing the Android app task stops native speech and clears its queue",
 });
 
 test("explicitly finishing the app activity sends the native stop action", () => {
-  assert.match(installer, /public void onDestroy\\(\\)[\s\S]*?if \(isFinishing\(\)\)[\s\S]*?NativeTtsService\.ACTION_STOP/);
+  assert.match(installer, /public void onDestroy\(\)[\s\S]*?if \(isFinishing\(\)\)[\s\S]*?NativeTtsService\.ACTION_STOP/);
 });
