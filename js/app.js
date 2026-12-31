@@ -487,7 +487,10 @@
       if (tr) el.voice.value = tr.voiceURI;
     }
   }
+  let navigationReady = false;
+  let restoringNavigation = false;
   function showView(view) {
+    if (navigationReady && !restoringNavigation && state.view !== view) pushNavigationState();
     state.view = view;
     if (el.player) el.player.classList.toggle("active", view === "player");
     if (el.readerView) el.readerView.classList.toggle("active", view === "reader");
@@ -513,11 +516,14 @@
     try {
       const current = history.state && typeof history.state === "object" ? history.state : {};
       if (!current.aiBookReaderNavigation) history.replaceState({ ...current, ...currentNavigationState() }, "", location.href);
+      navigationReady = true;
     } catch (error) { console.warn("Geri gezinme başlatılamadı:", error); }
   }
   function restoreNavigationState(nav) {
     const target = nav && nav.aiBookReaderNavigation ? nav : { view: "player", settingsOpen: false, chapterListOpen: false, libraryOpen: false };
+    restoringNavigation = true;
     showView(target.view === "reader" ? "reader" : "player");
+    restoringNavigation = false;
     if (el.settings) {
       el.settings.classList.toggle("open", Boolean(target.settingsOpen));
       el.settings.setAttribute("aria-hidden", String(!target.settingsOpen));
@@ -1032,7 +1038,6 @@
     if ($("chapterListBtn")) $("chapterListBtn").addEventListener("click", () => openChapterList($("chapterListPanel").hidden));
     if ($("closeChapterListBtn")) $("closeChapterListBtn").addEventListener("click", () => openChapterList(false));
     if ($("toggleViewBtn")) $("toggleViewBtn").addEventListener("click", () => {
-      pushNavigationState();
       showView(state.view === "player" ? "reader" : "player");
     });
     if ($("toggleSettingsBtn")) $("toggleSettingsBtn").addEventListener("click", () => openSettings(true));
