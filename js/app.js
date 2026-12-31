@@ -884,7 +884,7 @@
         if (book.pinned) {
           const pinnedMarker = document.createElement("span");
           pinnedMarker.className = "book-card-pinned-marker";
-          pinnedMarker.textContent = "🔖";
+          pinnedMarker.innerHTML = '<svg class="book-card-clothespin-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.2 2.8 10.6 9.7 9.2 12l1.4 2.3-3.4 6.9M16.8 2.8 13.4 9.7l1.4 2.3-1.4 2.3 3.4 6.9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="12" r="2.2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M9.4 10.2 14.6 13.8" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>';
           pinnedMarker.setAttribute("role", "img");
           pinnedMarker.setAttribute("aria-label", "Başa tutturulmuş kitap");
           pinnedMarker.title = "Başa tutturulmuş";
