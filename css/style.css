@@ -1907,3 +1907,19 @@ body[data-button-display="both"] .transport-controls .play-btn {
   aspect-ratio:2 / 3 !important;
   object-fit:contain !important;
 }
+
+
+/* Final cover constraint: keep each book inside its own one-of-four grid
+   cell as well as inside the unchanged shelf height. */
+.library-panel.moon-fullscreen-library .bookshelf-shelf .moon-book-cover-image,
+.library-panel.moon-fullscreen-library .bookshelf-shelf .moon-book-cover-fallback {
+  display:block !important;
+  box-sizing:border-box !important;
+  width:100% !important;
+  min-width:0 !important;
+  max-width:100% !important;
+  height:auto !important;
+  max-height:calc(100% - 34px) !important;
+  aspect-ratio:2 / 3 !important;
+  object-fit:contain !important;
+}
