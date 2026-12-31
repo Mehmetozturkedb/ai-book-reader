@@ -141,6 +141,19 @@
 
     const titleEl = opfDoc.querySelector("metadata > title, title");
     const bookTitle = (titleEl && titleEl.textContent.trim()) || file.name.replace(/\.epub$/i, "");
+    const metadataText = (name) => {
+      const node = Array.from(opfDoc.getElementsByTagName("*")).find((el) => el.localName && el.localName.toLowerCase() === name);
+      return node ? cleanText(node.textContent) : "";
+    };
+    const author = metadataText("creator");
+    const publicationDate = metadataText("date");
+    const description = metadataText("description");
+    const language = metadataText("language");
+    const publisher = metadataText("publisher");
+    const translators = Array.from(opfDoc.getElementsByTagName("*"))
+      .filter((el) => el.localName && el.localName.toLowerCase() === "contributor")
+      .filter((el) => /translator|çevirmen/i.test(el.getAttribute("role") || "") || /translator|çevirmen/i.test(el.getAttribute("opf:role") || ""))
+      .map((el) => cleanText(el.textContent)).filter(Boolean);
 
     const manifest = {};
     const manifestItems = {};
@@ -201,6 +214,13 @@
 
     return {
       title: bookTitle,
+      author,
+      publicationDate,
+      firstPublicationYear: (publicationDate.match(/(?:18|19|20)\\d{2}/) || [])[0] || "",
+      description,
+      language,
+      publisher,
+      translator: translators.join(", "),
       coverBlob,
       chapters: chapters.length
         ? chapters
