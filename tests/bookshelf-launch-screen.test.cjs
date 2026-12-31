@@ -1,0 +1,44 @@
+"use strict";
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const app = fs.readFileSync("js/bookshelf-launch-screen.js", "utf8");
+const css = fs.readFileSync("css/bookshelf-empty-state.css", "utf8");
+const html = fs.readFileSync("index.html", "utf8");
+
+test("launch screen is loaded and appears independently of bookshelf contents", () => {
+  assert.match(html, /js\/bookshelf-launch-screen\.js/);
+  assert.match(app, /document\.body\.append\(splash\)/);
+  assert.match(app, /setTimeout\(hideSplash,3200\)/);
+});
+test("daily messages use Istanbul date and free Turkish holiday calendar", () => {
+  assert.match(app, /timeZone:"Europe\/Istanbul"/);
+  assert.match(app, /api\.astra-dev\.com\.tr\/api\/resmi-tatiller\?yil=/);
+  assert.match(app, /kurban\|adha\|sacrifice/i);
+  assert.match(app, /ramazan\|fitr/i);
+});
+test("New Year and fixed national days have dedicated greetings", () => {
+  for (const date of ["01-01","01-02","01-03","01-04","01-05","04-23","05-19","08-30","10-29"]) assert.ok(app.includes('"'+date+'"'));
+});
+test("book quote is retrieved from a free Turkish endpoint and cached for offline use", () => {
+  assert.match(app, /api\.astra-dev\.com\.tr\/api\/atasozu\?ara=kitap/);
+  assert.match(app, /aiBookReaderLaunchQuoteV1/);
+  assert.match(app, /çevrimdışı söz/);
+});
+test("empty-library action is only added to empty state and all elements use normal flow", () => {
+  assert.match(app, /render\(empty,q,msg,true\)/);
+  assert.match(app, /bookshelf-empty-add launch-add-button/);
+  assert.match(css, /\.launch-add-button\{flex:0 0 auto/);
+  assert.doesNotMatch(css, /\.launch-add-button\s*\{[^}]*position\s*:\s*absolute/s);
+});
+test("launch screen contains separate logo, special-day, quote, developer and version slots", () => {
+  for (const name of ["launch-logo","launch-special","launch-quote","launch-footer","Geliştirici: Mehmet Öztürk","v0.1.0"]) assert.ok(app.includes(name));
+  assert.match(css, /\.launch-special/);
+  assert.match(css, /\.launch-quote/);
+  assert.match(css, /\.launch-footer/);
+});
+test("launch layout can scroll on short screens and respects safe areas", () => {
+  assert.match(css, /overflow-y:auto/);
+  assert.match(css, /safe-area-inset-bottom/);
+  assert.match(css, /max-height:700px/);
+});
