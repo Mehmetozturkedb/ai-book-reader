@@ -18,11 +18,11 @@ test("filter dialog exposes unread, reading and finished states", () => {
   assert.match(redesign, /moonFinished/);
   assert.match(app, /item\.dataset\.readState = book\.completed \? "finished" : hasProgress \? "reading" : "unread"/);
 });
-test("book covers are text-free 3D decorative artwork", () => {
-  assert.match(redesign, /moon-book-cover/);
-  assert.match(css, /\.moon-book-cover::before/);
-  assert.match(css, /\.moon-book-cover::after/);
-  assert.match(css, /\.moon-cover-art/);
+test("bookshelf preserves the real PDF/EPUB cover images", () => {
+  assert.match(redesign, /Keep the real cover extracted/);
+  assert.match(redesign, /\.book-card-cover-image/);
+  assert.match(css, /\.moon-book-cover-image/);
+  assert.match(css, /moon-fullscreen-library/);
 });
 test("existing ten-star and hundred-point ratings remain available", () => {
   const shelf = fs.readFileSync("js/bookshelf-ui.js", "utf8");
