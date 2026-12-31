@@ -67,9 +67,9 @@ test("duplicate metadata is verified against file bytes in bounded chunks", asyn
   assert.match(app, /await sameBookFileContents\(file, record\.blob\)/);
   assert.doesNotMatch(app, /knownFingerprints\.has\(fingerprint\)/);
   const start = app.indexOf("async function sameBookFileContents(");
-  const end = app.indexOf("\\n  async function findExistingBookRecord", start);
+  const end = app.indexOf("\n  async function findExistingBookRecord", start);
   assert.ok(start >= 0 && end > start);
-  const helper = app.slice(start, end) + "\\nthis.sameBookFileContents = sameBookFileContents;";
+  const helper = app.slice(start, end) + "\nthis.sameBookFileContents = sameBookFileContents;";
   const context = require("node:vm").createContext({});
   require("node:vm").runInContext(helper, context);
   const sameBytesA = new Blob([new Uint8Array([1, 2, 3, 4])]);
