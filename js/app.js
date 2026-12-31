@@ -626,6 +626,52 @@
     form.elements.filePath.value = record.filePath || record.fileName || "Tarayıcı güvenliği nedeniyle tam klasör yolu okunamıyor";
     modal.hidden = false;
   }
+  function coverSharePlugin() {
+    return window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.CoverShare;
+  }
+  async function openCoverSearch(book) {
+    const plugin = coverSharePlugin();
+    if (!plugin || !plugin.openImageSearch) {
+      status("Kapak arama ve Chrome'dan görsel alma özelliği Android APK gerektirir.", true);
+      return;
+    }
+    const record = await window.BookLibrary.get(book.id);
+    const title = (record && record.title) || book.title || book.fileName || "";
+    if (!title.trim()) { status("Önce kitaba bir ad verin.", true); return; }
+    try {
+      sessionStorage.setItem("aiBookReaderPendingCoverBookId", book.id);
+      alert("Google Görseller açılacak. İstediğiniz kapak görseline basılı tutun ve Paylaş → AI Book Reader seçeneğine dokunun. Görsel otomatik olarak bu kitabın kapağı yapılacak.");
+      await plugin.openImageSearch({ query: title.trim() });
+      status("Google Görseller açıldı. Görsele basılı tutup Paylaş → AI Book Reader seçin.");
+    } catch (error) {
+      sessionStorage.removeItem("aiBookReaderPendingCoverBookId");
+      status(error.message || "Google Görseller açılamadı.", true);
+    }
+  }
+  let receivingSharedCover = false;
+  async function receiveSharedCover() {
+    if (receivingSharedCover) return;
+    const plugin = coverSharePlugin();
+    if (!plugin || !plugin.getPendingImage) return;
+    receivingSharedCover = true;
+    try {
+      const shared = await plugin.getPendingImage();
+      if (!shared || !shared.dataUrl) return;
+      const bookId = sessionStorage.getItem("aiBookReaderPendingCoverBookId");
+      if (!bookId) { status("Görsel alındı ancak hangi kitaba ekleneceği bulunamadı.", true); return; }
+      const response = await fetch(shared.dataUrl);
+      const coverBlob = await response.blob();
+      if (!coverBlob.type.startsWith("image/") || !coverBlob.size) throw new Error("Paylaşılan dosya geçerli bir görsel değil.");
+      await window.BookLibrary.update(bookId, { coverBlob, customCover: true, coverUpdatedAt: Date.now() });
+      sessionStorage.removeItem("aiBookReaderPendingCoverBookId");
+      await refreshLibrary();
+      status("Yeni kapak görseli kaydedildi ve rafta gösteriliyor.");
+    } catch (error) {
+      status(error.message || "Paylaşılan kapak kaydedilemedi.", true);
+    } finally {
+      receivingSharedCover = false;
+    }
+  }
   async function refreshLibrary() {
     if (!el.libraryList || !window.BookLibrary) return;
     try {
@@ -660,6 +706,7 @@
         const actions = [
           { label: book.pinned ? "Üstten kaldır" : "Başa tuttur", run: () => setBookPinned(book, !book.pinned) },
           { label: "Kitap bilgisi", run: () => showBookInfo(book) },
+          { label: "Kapak ekle", run: () => openCoverSearch(book) },
           { label: "Kitabı gönder", run: async () => {
             const record = await window.BookLibrary.get(book.id);
             const file = new File([record.blob], record.fileName || "kitap", { type: record.mimeType || record.blob.type || "application/octet-stream" });
@@ -799,6 +846,8 @@
       if (event.code === "Space" && state.book) { event.preventDefault(); togglePlayback(); }
     });
     window.addEventListener("beforeunload", () => { stop(); if (state.sleepTimer) clearTimeout(state.sleepTimer); });
+    window.addEventListener("focus", receiveSharedCover);
+    document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") receiveSharedCover(); });
   }
   function init() {
     if (!window.TTSEngine || !window.BookParser || !window.BookSearch) { status("Kitap veya ses modülü yüklenemedi", true); return; }
@@ -831,7 +880,7 @@
       status("Bildirimden durduruldu");
     };
     state.engine.onBoundary = (charIndex) => updateSentenceHighlight(state.chapterIndex, state.paragraphIndex, charIndex);
-    loadSettings(); bindEvents(); populateVoices(); refreshLibrary(); updateReadingTime();
+    loadSettings(); bindEvents(); populateVoices(); refreshLibrary(); updateReadingTime();\n    setTimeout(receiveSharedCover, 700);
     if (window.speechSynthesis) window.speechSynthesis.onvoiceschanged = populateVoices;
     document.addEventListener("visibilitychange", () => {
       if (document.visibilityState === "visible" && state.isPlaying) requestScreenWakeLock();
