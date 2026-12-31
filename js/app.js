@@ -1240,17 +1240,23 @@
     });
     if (window.ReaderCustomFonts) {
       const storedSettings = JSON.parse(localStorage.getItem("aiBookReaderSettings") || "{}");
-      if (storedSettings.fontFamily && storedSettings.fontFamily.startsWith("custom-font-")) {
-        window.ReaderCustomFonts.restore(storedSettings.fontFamily).then((saved) => {
+      const fontSelect = $("fontFamilySelect");
+      window.ReaderCustomFonts.list().then((savedFonts) => {
+        savedFonts.forEach((saved) => {
+          if (!fontSelect.querySelector('option[value="' + saved.id + '"]')) {
+            const option = document.createElement("option");
+            option.value = saved.id;
+            option.textContent = saved.name + (saved.id.startsWith("custom-font-free-") ? " (Ücretsiz, indirildi)" : " (Eklenen)");
+            fontSelect.appendChild(option);
+          }
+        });
+        if (storedSettings.fontFamily && storedSettings.fontFamily.startsWith("custom-font-")) {
+          const saved = savedFonts.find((item) => item.id === storedSettings.fontFamily);
           if (!saved) return;
-          const option = document.createElement("option");
-          option.value = saved.id; option.textContent = saved.name + " (Eklenen)";
-          $("fontFamilySelect").appendChild(option);
-          $("fontFamilySelect").value = saved.id;
-          window.ReaderCustomFonts.apply(saved.id);
-          applySettings();
-        }).catch((error) => console.warn("Özel yazı tipi yüklenemedi", error));
-      }
+          fontSelect.value = saved.id;
+          window.ReaderCustomFonts.apply(saved.id).then(applySettings).catch((error) => console.warn("Özel yazı tipi yüklenemedi", error));
+        }
+      }).catch((error) => console.warn("Kayıtlı yazı tipleri listelenemedi", error));
     }
     ["themeSelect", "accentInput", "fontSizeRange", "fontFamilySelect", "blurToggle", "waveformToggle", "buttonDisplaySelect"].forEach((id) => {
       const node = $(id); if (node) { node.addEventListener("input", applySettings); node.addEventListener("change", applySettings); }
