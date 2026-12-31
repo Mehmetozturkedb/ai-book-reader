@@ -38,6 +38,10 @@
     if (!item || !item.blob) return null;
     return { id: item.id, name: item.name };
   }
+  async function list() {
+    const items = await transaction("readonly", store => store.getAll());
+    return (items || []).filter(item => item && item.blob).map(item => ({ id: item.id, name: item.name || "Özel yazı tipi" }));
+  }
   async function apply(id) {
     const item = await transaction("readonly", store => store.get(id));
     if (!item || !item.blob) throw new Error("Eklenen font bulunamadı. Lütfen yeniden ekle.");
@@ -80,5 +84,5 @@
     }
     return { installed, failed };
   }
-  window.ReaderCustomFonts = { save, restore, apply, installFreeFonts };
+  window.ReaderCustomFonts = { save, restore, list, apply, installFreeFonts };
 })();
