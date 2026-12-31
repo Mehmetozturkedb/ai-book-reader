@@ -773,6 +773,7 @@
       el.libraryList.className = "library-list bookshelf-layout";
       libraryCoverUrls.splice(0).forEach((url) => URL.revokeObjectURL(url));
       const books = await window.BookLibrary.list();
+      document.body.classList.toggle("bookshelf-empty-launch-active", books.length === 0);
       const genreFilter = $("bookshelfGenreFilter");
       const savedBookGenres = (() => {
         try { const value = JSON.parse(localStorage.getItem("aiBookReaderBookGenres") || "{}"); return value && typeof value === "object" ? value : {}; }
