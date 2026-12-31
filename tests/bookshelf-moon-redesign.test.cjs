@@ -42,7 +42,7 @@ test("all books render in groups of four per scrollable shelf without a page cap
   assert.doesNotMatch(redesign, /length:5|Math\.min\(4,Math\.floor/);
   assert.match(css, /flex:1 1 0 !important/);
   assert.match(css, /overflow-y:auto !important/);
-  assert.match(css, /right:2px !important/);
+  assert.match(css, /right:14px !important/);
   assert.match(css, /data-bookshelf-layout="list"[\s\S]*?grid-template-columns:1fr !important/);
   assert.match(css, /left:auto !important/);
   assert.match(css, /aspect-ratio:2 \/ 3 !important/);
