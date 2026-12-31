@@ -212,17 +212,40 @@
       <div class="setting-row">
         <label for="fontFamilySelect">Yazı Tipi</label>
         <select id="fontFamilySelect">
-          <option value="arial">Arial</option>
-          <option value="roboto">Roboto</option>
-          <option value="open-sans">Open Sans</option>
-          <option value="lato">Lato</option>
-          <option value="verdana">Verdana</option>
-          <option value="georgia">Georgia</option>
-          <option value="times-new-roman">Times New Roman</option>
-          <option value="merriweather">Merriweather</option>
-          <option value="lora">Lora</option>
-          <option value="noto-sans">Noto Sans</option>
+          <option value="sans-serif">sans-serif</option>
+          <option value="serif">serif</option>
+          <option value="monospace">monospace</option>
+          <option value="arial-file">Arial.ttf</option>
+          <option value="calluna-file">Calluna.ttf</option>
+          <option value="times-new-roman-file">Times New Roman.ttf</option>
+          <option value="vollkorn-file">Vollkorn.ttf</option>
+          <option value="kisi-file">KISI.TTF</option>
+          <option value="literata-file">LiterataRegular-jMG7.ttf</option>
+          <option value="times-file">times.ttf</option>
+          <option value="olivetti-file">zai_OlivettiLettera22Type</option>
+          <option value="android-clock-file">AndroidClock.ttf</option>
+          <option value="carrois-file">CARROISGOTHICSC-REGULAR.TTF</option>
+          <option value="coming-soon-file">ComingSoon.ttf</option>
+          <option value="cutive-mono-file">CutiveMono.ttf</option>
+          <option value="dancing-script-bold-file">DancingScript-Bold.ttf</option>
+          <option value="dancing-script-file">DancingScript-Regular.ttf</option>
+          <option value="droid-sans-bold-file">DroidSans-Bold.ttf</option>
+          <option value="droid-sans-file">DroidSans.ttf</option>
+          <option value="droid-sans-chinese-file">DroidSansChinese.ttf</option>
+          <option value="droid-sans-mono-file">DroidSansMono.ttf</option>
+          <option value="harmony-italic-file">HarmonyOS-Italic.ttf</option>
+          <option value="harmony-file">HarmonyOS.ttf</option>
+          <option value="harmony-condensed-italic-file">HarmonyOSCondensed-Italic.ttf</option>
+          <option value="harmony-condensed-file">HarmonyOSCondensed.ttf</option>
+          <option value="harmony-hans-file">HarmonyOSHans.ttf</option>
+          <option value="harmony-hant-file">HarmonyOSHant.ttf</option>
+          <option value="harmony-naskh-arabic-file">HarmonyOSNaskhArabic.ttf</option>
+          <option value="harmony-naskh-arabic-ui-file">HarmonyOSNaskhArabicUI.ttf</option>
+          <option value="hw-font-file">HwFont.ttf</option>
         </select>
+        <label class="btn btn-ghost" for="customFontInput">Kendi yazı tipini ekle</label>
+        <input id="customFontInput" type="file" accept=".ttf,.otf,.woff,.woff2,font/ttf,font/otf,font/woff,font/woff2" hidden />
+        <span id="customFontStatus" class="setting-help" role="status">TTF, OTF veya WOFF font dosyası ekleyebilirsin. Eklediğin font bu cihazda saklanır.</span>
       </div>
 
       <div class="setting-row">
@@ -259,6 +282,7 @@
   <script src="js/library.js"></script>
   <script src="js/bookmarks.js"></script>
   <script src="js/book-search.js"></script>
+  <script src="js/custom-fonts.js"></script>
   <script src="js/app.js"></script>
   <script src="js/bookshelf-ui.js"></script>
   <script src="js/reader-paper.js"></script>
