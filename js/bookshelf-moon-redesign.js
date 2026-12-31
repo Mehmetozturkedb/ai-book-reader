@@ -17,7 +17,7 @@
   modal.className = "moon-filter-backdrop";
   modal.id = "moonFilterBackdrop";
   modal.hidden = true;
-  modal.innerHTML = '<section class="moon-filter-dialog" role="dialog" aria-modal="true" aria-labelledby="moonFilterTitle"><div class="moon-filter-heading"><h3 id="moonFilterTitle">Kitapları filtrele</h3><button type="button" id="moonFilterClose" aria-label="Kapat">×</button></div><div class="moon-filter-columns"><fieldset><legend>Şuna göre sırala</legend><label><input type="radio" name="moonSort" value="title" checked> Kitap adı</label><label><input type="radio" name="moonSort" value="author"> Yazar</label><label><input type="radio" name="moonSort" value="date"> Eklenme zamanı</label><label><input type="radio" name="moonSort" value="folder"> Depolama klasörü</label></fieldset><fieldset><legend>Okuma süzgeci</legend><label><input type="checkbox" id="moonUnread" checked> Okunmamış</label><label><input type="checkbox" id="moonReading" checked> Okunan</label><label><input type="checkbox" id="moonFinished" checked> Bitirilen</label></fieldset></div><div class="moon-filter-footer"><button type="button" class="moon-filter-clear" id="moonFilterClear">Temizle</button><button type="button" class="moon-filter-apply" id="moonFilterApply">Uygula</button></div></section>';
+  modal.innerHTML = '<section class="moon-filter-dialog" role="dialog" aria-modal="true" aria-labelledby="moonFilterTitle"><div class="moon-filter-heading"><h3 id="moonFilterTitle">Kitapları filtrele</h3><button type="button" id="moonFilterClose" aria-label="Kapat">×</button></div><div class="moon-filter-columns"><fieldset><legend>Şuna göre sırala</legend><label><input type="radio" name="moonSort" value="manual" checked> Özel sıralama</label><label><input type="radio" name="moonSort" value="title"> Kitap adı</label><label><input type="radio" name="moonSort" value="date"> Eklenme zamanı</label></fieldset><fieldset><legend>Okuma süzgeci</legend><label><input type="checkbox" id="moonUnread" checked> Okunmamış</label><label><input type="checkbox" id="moonReading" checked> Okunan</label><label><input type="checkbox" id="moonFinished" checked> Bitirilen</label></fieldset></div><div class="moon-filter-footer"><button type="button" class="moon-filter-clear" id="moonFilterClear">Temizle</button><button type="button" class="moon-filter-apply" id="moonFilterApply">Uygula</button></div></section>';
   panel.appendChild(modal);
   const genreMenu = ui.querySelector("#moonGenreMenu");
   const genreOptions = ui.querySelector("#moonGenreOptions");
@@ -67,18 +67,17 @@
       const visible = Array.from(shelf.querySelectorAll(".book-card")).some((card) => !card.hidden);
       shelf.hidden = !visible;
     });
-    const sort = modal.querySelector('input[name="moonSort"]:checked')?.value || "title";
-    const sorted = cards.slice().sort((a, b) => {
-      const av = (a.querySelector(".library-item-info strong")?.textContent || "").toLocaleLowerCase("tr-TR");
-      const bv = (b.querySelector(".library-item-info strong")?.textContent || "").toLocaleLowerCase("tr-TR");
-      if (sort === "date") return (b.dataset.addedAt || "").localeCompare(a.dataset.addedAt || "");
-      return av.localeCompare(bv, "tr");
-    });
-    if (sort === "title" || sort === "author" || sort === "date" || sort === "folder") {
+    const sort = modal.querySelector('input[name="moonSort"]:checked')?.value || "manual";
+    if (sort !== "manual") {
+      const sorted = cards.slice().sort((a, b) => {
+        const av = (a.querySelector(".library-item-info strong")?.textContent || "").toLocaleLowerCase("tr-TR");
+        const bv = (b.querySelector(".library-item-info strong")?.textContent || "").toLocaleLowerCase("tr-TR");
+        if (sort === "date") return Number(b.dataset.addedAt || 0) - Number(a.dataset.addedAt || 0);
+        return av.localeCompare(bv, "tr");
+      });
       const ids = sorted.map((card) => card.dataset.bookId);
       try { localStorage.setItem("aiBookReaderBookOrder", JSON.stringify(ids)); } catch (_) {}
-      const firstShelf = list.querySelector(".bookshelf-shelf");
-      const perShelf = Math.max(1, firstShelf ? firstShelf.querySelectorAll(".book-card").length : 4);
+      const perShelf = Math.max(1, Math.min(12, Number(document.getElementById("booksPerShelf")?.value || 4)));
       const fragment = document.createDocumentFragment();
       for (let offset = 0; offset < sorted.length; offset += perShelf) {
         const shelf = document.createElement("section");
@@ -113,7 +112,7 @@
   modal.querySelector("#moonFilterApply").addEventListener("click", () => { applyFilters(); modal.hidden = true; });
   modal.querySelector("#moonFilterClear").addEventListener("click", () => {
     ["moonUnread", "moonReading", "moonFinished"].forEach((id) => { document.getElementById(id).checked = true; });
-    modal.querySelector('input[name="moonSort"][value="title"]').checked = true;
+    modal.querySelector('input[name="moonSort"][value="manual"]').checked = true;
     applyFilters();
   });
   ui.querySelector("#moonShelfSettingsBtn").addEventListener("click", () => {
