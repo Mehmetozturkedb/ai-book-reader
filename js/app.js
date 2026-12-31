@@ -1,7 +1,6 @@
 (function () {
   "use strict";
   const $ = (id) => document.getElementById(id);
-  let libraryRenderLimit = 48;
   const state = { book: null, flat: null, bookId: null, chapterIndex: 0, paragraphIndex: 0, isPlaying: false, completed: false, view: "player", sleepTimer: null, engine: null, wakeLock: null, nativeQueueActive: false, elapsedMs: 0, elapsedStartedAt: 0, elapsedTimer: null, sentenceOffset: 0, searchResults: [], activeSearchIndex: -1, searchQuery: "", libraryHistoryOpen: false };
   const el = {
     status: $("statusText"), file: $("fileInput"), title: $("bookTitle"), meta: $("bookMeta"),
@@ -792,7 +791,7 @@
         });
         genreFilter.value = Array.from(genreFilter.options).some((option) => option.value === selected) ? selected : "all";
         if (!genreFilter.dataset.refreshBound) {
-          genreFilter.addEventListener("change", () => { libraryRenderLimit = 48; refreshLibrary(); });
+          genreFilter.addEventListener("change", () => refreshLibrary());
           genreFilter.dataset.refreshBound = "true";
         }
       }
@@ -810,7 +809,7 @@
         empty.textContent = "Bu türde henüz kitap yok.";
         el.libraryList.appendChild(empty); return;
       }
-      const renderedBooks = visibleBooks.slice(0, libraryRenderLimit);
+      const renderedBooks = visibleBooks;
       const shelfNodes = Array.from({ length: Math.ceil(renderedBooks.length / 4) }, (_, shelfIndex) => {
         const shelf = document.createElement("div");
         shelf.className = "bookshelf-shelf shelf-row";
@@ -907,17 +906,7 @@
         });
         activeShelf.appendChild(item);
       });
-      if (renderedBooks.length < visibleBooks.length) {
-        const more = document.createElement("button");
-        more.type = "button";
-        more.className = "bookshelf-load-more";
-        more.textContent = "Daha fazla göster (" + (visibleBooks.length - renderedBooks.length) + " kitap kaldı)";
-        more.addEventListener("click", () => {
-          libraryRenderLimit += 48;
-          refreshLibrary();
-        });
-        el.libraryList.appendChild(more);
-      }
+
     } catch (error) {
       console.error(error);
       el.libraryList.textContent = "Cihaz kitaplığı açılamadı: " + (error.message || "Bilinmeyen hata");
