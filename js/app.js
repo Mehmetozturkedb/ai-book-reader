@@ -1,7 +1,7 @@
 (function () {
   "use strict";
   const $ = (id) => document.getElementById(id);
-  const state = { book: null, flat: null, bookId: null, chapterIndex: 0, paragraphIndex: 0, isPlaying: false, completed: false, view: "player", sleepTimer: null, engine: null, wakeLock: null, nativeQueueActive: false, elapsedMs: 0, elapsedStartedAt: 0, elapsedTimer: null, sentenceOffset: 0, searchResults: [], activeSearchIndex: -1, searchQuery: "" };
+  const state = { book: null, flat: null, bookId: null, chapterIndex: 0, paragraphIndex: 0, isPlaying: false, completed: false, view: "player", sleepTimer: null, engine: null, wakeLock: null, nativeQueueActive: false, elapsedMs: 0, elapsedStartedAt: 0, elapsedTimer: null, sentenceOffset: 0, searchResults: [], activeSearchIndex: -1, searchQuery: "", libraryHistoryOpen: false };
   const el = {
     status: $("statusText"), file: $("fileInput"), title: $("bookTitle"), meta: $("bookMeta"),
     initials: $("coverInitials"), play: $("playBtn"), seek: $("seekRange"), current: $("currentPosLabel"),
@@ -292,6 +292,9 @@
     const panel = $("chapterListPanel");
     const button = $("chapterListBtn");
     if (!panel) return;
+    const wasOpen = !panel.hidden;
+    if (open && !wasOpen) pushNavigationState();
+    if (!open && wasOpen && history.state && history.state.aiBookReaderNavigation) { history.back(); return; }
     panel.hidden = !open;
     if (button) button.setAttribute("aria-expanded", String(Boolean(open)));
     if (open) renderChapterList();
@@ -363,7 +366,14 @@
   }
   function speakCurrent() {
     const text = currentText();
-    if (!text || !state.engine) return;
+    if (!state.engine) {
+      status("Ses motoru yüklenemedi. Uygulamayı yeniden açıp tekrar deneyin.", true);
+      return;
+    }
+    if (!text || !String(text).trim()) {
+      status("Bu konumda okunacak metin bulunamadı. Kitabı yeniden açmayı deneyin.", true);
+      return;
+    }
     state.completed = false;
     state.engine.rate = Number(el.rate && el.rate.value) || 1;
     state.engine.voiceURI = el.voice ? el.voice.value : "";
@@ -397,6 +407,14 @@
           chunkOffset += part.length;
         });
       });
+      if (!queueItems.length) {
+        state.isPlaying = false;
+        pauseElapsedClock();
+        releaseScreenWakeLock();
+        updateButton();
+        status("Okunacak metin kuyruğu boş. Kitabı yeniden açmayı deneyin.", true);
+        return;
+      }
       state.nativeQueueActive = true;
       state.engine.speakQueue(queueItems.map((item) => item.text), (completedCount) => {
         if (!state.isPlaying || completedCount < 1) return;
@@ -449,7 +467,8 @@
     if (synth && synth.paused && synth.speaking) {
       synth.resume(); state.isPlaying = true; startElapsedClock(); requestScreenWakeLock(); updateButton(); status("Okunuyor"); return;
     }
-    speakCurrent(); status("Okunuyor");
+    speakCurrent();
+    if (state.isPlaying) status("Okunuyor");
   }
   function populateVoices() {
     if (!el.voice || !state.engine) return;
@@ -468,15 +487,90 @@
       if (tr) el.voice.value = tr.voiceURI;
     }
   }
+  let navigationReady = false;
+  let restoringNavigation = false;
   function showView(view) {
+    if (navigationReady && !restoringNavigation && state.view !== view) pushNavigationState();
     state.view = view;
     if (el.player) el.player.classList.toggle("active", view === "player");
     if (el.readerView) el.readerView.classList.toggle("active", view === "reader");
     const button = $("toggleViewBtn");
     if (button) button.textContent = view === "reader" ? "Ses Modu" : "Metin Modu";
   }
+  function currentNavigationState() {
+    const current = history.state && typeof history.state === "object" ? history.state : {};
+    return {
+      ...current,
+      aiBookReaderNavigation: true,
+      view: state.view,
+      settingsOpen: Boolean(el.settings && el.settings.classList.contains("open")),
+      chapterListOpen: Boolean($("chapterListPanel") && !$("chapterListPanel").hidden),
+      libraryOpen: Boolean(el.library && !el.library.hidden)
+    };
+  }
+  function pushNavigationState() {
+    try { history.pushState(currentNavigationState(), "", location.href); }
+    catch (error) { console.warn("Geri gezinme durumu oluşturulamadı:", error); }
+  }
+  function initializeNavigationState() {
+    try {
+      const current = history.state && typeof history.state === "object" ? history.state : {};
+      if (!current.aiBookReaderNavigation) history.replaceState({ ...current, ...currentNavigationState() }, "", location.href);
+      navigationReady = true;
+    } catch (error) { console.warn("Geri gezinme başlatılamadı:", error); }
+  }
+  function restoreNavigationState(nav) {
+    const target = nav && nav.aiBookReaderNavigation ? nav : { view: "player", settingsOpen: false, chapterListOpen: false, libraryOpen: false };
+    restoringNavigation = true;
+    showView(target.view === "reader" ? "reader" : "player");
+    restoringNavigation = false;
+    if (el.settings) {
+      el.settings.classList.toggle("open", Boolean(target.settingsOpen));
+      el.settings.setAttribute("aria-hidden", String(!target.settingsOpen));
+    }
+    const chapterPanel = $("chapterListPanel");
+    if (chapterPanel) {
+      chapterPanel.hidden = !target.chapterListOpen;
+      const chapterButton = $("chapterListBtn");
+      if (chapterButton) chapterButton.setAttribute("aria-expanded", String(Boolean(target.chapterListOpen)));
+      if (target.chapterListOpen) renderChapterList();
+    }
+    if (el.library) el.library.hidden = !target.libraryOpen;
+    state.libraryHistoryOpen = Boolean(target.libraryOpen);
+  }
+  function navigateBack() {
+    if (history.state && history.state.aiBookReaderNavigation) history.back();
+    else if (el.library && !el.library.hidden) closeLibraryPanel();
+    else if (el.settings && el.settings.classList.contains("open")) openSettings(false);
+    else if ($("chapterListPanel") && !$("chapterListPanel").hidden) openChapterList(false);
+    else if (state.view === "reader") showView("player");
+    else if (window.Capacitor && window.Capacitor.App && window.Capacitor.App.exitApp) window.Capacitor.App.exitApp();
+  }
+  function openLibraryPanel() {
+    if (!el.library) return;
+    if (!state.libraryHistoryOpen) {
+      pushNavigationState();
+      state.libraryHistoryOpen = true;
+    }
+    el.library.hidden = false;
+    refreshLibrary();
+  }
+  function closeLibraryPanel() {
+    if (state.libraryHistoryOpen) {
+      history.back();
+      return;
+    }
+    if (el.library) el.library.hidden = true;
+    showView("player");
+  }
+  window.addEventListener("popstate", (event) => {
+    restoreNavigationState(event.state);
+  });
   function openSettings(open) {
     if (!el.settings) return;
+    const wasOpen = el.settings.classList.contains("open");
+    if (open && !wasOpen) pushNavigationState();
+    if (!open && wasOpen && history.state && history.state.aiBookReaderNavigation) { history.back(); return; }
     el.settings.classList.toggle("open", open);
     el.settings.setAttribute("aria-hidden", String(!open));
   }
@@ -543,57 +637,273 @@
       : "book-" + Date.now() + "-" + Math.random().toString(36).slice(2);
   }
   const libraryCoverUrls = [];
+  const BOOK_CATEGORIES = ["Dram", "Biyografi", "Distopya", "Fantastik", "Bilim kurgu", "Tarih", "Şiir", "Gerilim", "Roman", "Felsefe", "Psikoloji", "Çocuk", "Diğer"];
+  function safeText(value) {
+    return String(value == null ? "" : value).replace(/[&<>"']/g, (ch) => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[ch]));
+  }
+  function downloadBlob(blob, name) {
+    if (!blob) { status("İndirilecek dosya bulunamadı", true); return; }
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a"); a.href = url; a.download = name || "kitap";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1500);
+  }
+  async function setBookPinned(book, pinned) {
+    await window.BookLibrary.update(book.id, { pinned: Boolean(pinned), pinnedAt: pinned ? Date.now() : 0 });
+    await refreshLibrary();
+    status(pinned ? "Kitap rafın en üstüne sabitlendi" : "Kitap sabitlemesi kaldırıldı");
+  }
+  async function showBookInfo(book) {
+    const record = await window.BookLibrary.get(book.id);
+    if (!record) { status("Kitap bilgisi bulunamadı", true); return; }
+    let modal = document.getElementById("bookInfoDialog");
+    if (!modal) {
+      modal = document.createElement("div");
+      modal.id = "bookInfoDialog";
+      modal.className = "book-info-backdrop";
+      modal.innerHTML = '<section class="book-info-dialog" role="dialog" aria-modal="true" aria-labelledby="bookInfoHeading"><header><button type="button" class="book-info-back" aria-label="Geri">‹</button><h2 id="bookInfoHeading">Kitap Bilgisi</h2></header><form class="book-info-form"><div class="book-info-top"><div class="book-info-cover-wrap"><img class="book-info-cover" alt="Kitap kapağı"><span class="book-info-no-cover" hidden>Kapak yok</span></div><div class="book-info-fields"><label>Kitap adı<input name="title" type="text"></label><label>Yazar adı<input name="author" type="text"></label><label>İlk baskı yılı<input name="firstPublicationYear" type="text" inputmode="numeric" maxlength="4"></label><label>Çeviri<input name="translator" type="text"></label></div></div><div class="book-info-rating"><label>Yıldız (1–10)<select name="ratingStars"><option value="0">Puanlanmadı</option></select></label><label>Puan (1–100)<input name="ratingScore" type="number" min="0" max="100" step="1"></label></div><label>Kitap hakkında / Arka kapak yazısı<textarea name="description" rows="5"></textarea></label><label>Kategori <span class="book-info-category-wrap"><select name="category"></select><span aria-hidden="true">▼</span></span></label><label>Dosya yolu<input name="filePath" type="text" readonly></label><footer><button type="button" class="book-info-cancel">İptal</button><button type="submit" class="book-info-save">Kaydet</button></footer></form></section>';
+      document.getElementById("libraryPanel").appendChild(modal);
+      const close = () => { modal.hidden = true; };
+      modal.querySelector(".book-info-back").addEventListener("click", close);
+      modal.querySelector(".book-info-cancel").addEventListener("click", close);
+      modal.addEventListener("click", (event) => { if (event.target === modal) close(); });
+      modal.querySelector(".book-info-form").addEventListener("submit", async (event) => {
+        event.preventDefault();
+        const form = event.currentTarget;
+        const values = Object.fromEntries(new FormData(form).entries());
+        const stars = Math.max(0, Math.min(10, Number(values.ratingStars) || 0));
+        const score = Math.max(0, Math.min(100, Number(values.ratingScore) || 0));
+        try {
+          await window.BookLibrary.update(modal.dataset.bookId, {
+            title: values.title.trim(), author: values.author.trim(),
+            firstPublicationYear: values.firstPublicationYear.trim(),
+            translator: values.translator.trim(), ratingStars: stars, ratingScore: score,
+            description: values.description.trim(), category: values.category
+          });
+          try {
+            const genres = JSON.parse(localStorage.getItem("aiBookReaderGenres") || "null") || BOOK_CATEGORIES;
+            const map = JSON.parse(localStorage.getItem("aiBookReaderBookGenres") || "{}");
+            map[modal.dataset.bookId] = values.category;
+            localStorage.setItem("aiBookReaderBookGenres", JSON.stringify(map));
+            if (!genres.includes(values.category)) localStorage.setItem("aiBookReaderGenres", JSON.stringify([...genres, values.category]));
+          } catch (_) {}
+          close(); await refreshLibrary(); status("Kitap bilgileri kaydedildi");
+        } catch (error) { status(error.message || "Kitap bilgileri kaydedilemedi", true); }
+      });
+    }
+    modal.dataset.bookId = record.id;
+    const form = modal.querySelector(".book-info-form");
+    const ratingSelect = form.elements.ratingStars;
+    if (ratingSelect.options.length === 1) {
+      for (let score = 1; score <= 10; score++) {
+        const option = document.createElement("option"); option.value = String(score);
+        option.textContent = "★".repeat(score) + "☆".repeat(10 - score) + " (" + score + "/10)";
+        ratingSelect.appendChild(option);
+      }
+    }
+    const cover = modal.querySelector(".book-info-cover");
+    const noCover = modal.querySelector(".book-info-no-cover");
+    if (modal._coverUrl) URL.revokeObjectURL(modal._coverUrl);
+    if (record.coverBlob instanceof Blob && record.coverBlob.size) {
+      modal._coverUrl = URL.createObjectURL(record.coverBlob); cover.src = modal._coverUrl;
+      cover.hidden = false; noCover.hidden = true;
+    } else { cover.removeAttribute("src"); cover.hidden = true; noCover.hidden = false; }
+    ["title","author","firstPublicationYear","translator","ratingStars","ratingScore","description"].forEach((key) => {
+      form.elements[key].value = record[key] == null ? (key === "title" ? record.fileName || "" : "") : record[key];
+    });
+    const category = form.elements.category;
+    const savedCategories = (() => { try { const value = JSON.parse(localStorage.getItem("aiBookReaderGenres") || "null"); return Array.isArray(value) ? value : []; } catch (_) { return []; } })();
+    const allCategories = Array.from(new Set([...BOOK_CATEGORIES, ...savedCategories, ...(record.category ? [record.category] : [])]));
+    category.replaceChildren(...allCategories.map((name) => { const option = document.createElement("option"); option.value = name; option.textContent = name; return option; }));
+    category.value = record.category || "Dram";
+    // Browsers intentionally do not reveal an absolute local file path.
+    form.elements.filePath.value = record.filePath || record.fileName || "Tarayıcı güvenliği nedeniyle tam klasör yolu okunamıyor";
+    modal.hidden = false;
+  }
+  function coverSharePlugin() {
+    return window.CoverShare || (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.CoverShare);
+  }
+  async function openCoverSearch(book) {
+    const plugin = coverSharePlugin();
+    if (!plugin || !plugin.openImageSearch) {
+      status("Kapak arama ve Chrome'dan görsel alma özelliği Android APK gerektirir.", true);
+      return;
+    }
+    const record = await window.BookLibrary.get(book.id);
+    const title = (record && record.title) || book.title || book.fileName || "";
+    if (!title.trim()) { status("Önce kitaba bir ad verin.", true); return; }
+    try {
+      sessionStorage.setItem("aiBookReaderPendingCoverBookId", book.id);
+      await plugin.openImageSearch({ query: title.trim() });
+      status("Google Görseller açıldı. Görsele basılı tutup Paylaş → AI Book Reader seçin.");
+    } catch (error) {
+      sessionStorage.removeItem("aiBookReaderPendingCoverBookId");
+      status(error.message || "Google Görseller açılamadı.", true);
+    }
+  }
+  let receivingSharedCover = false;
+  async function receiveSharedCover() {
+    if (receivingSharedCover) return;
+    const plugin = coverSharePlugin();
+    if (!plugin || !plugin.getPendingImage) return;
+    receivingSharedCover = true;
+    try {
+      const shared = await plugin.getPendingImage();
+      if (!shared || !shared.dataUrl) return;
+      const bookId = sessionStorage.getItem("aiBookReaderPendingCoverBookId");
+      if (!bookId) { status("Görsel alındı ancak hangi kitaba ekleneceği bulunamadı.", true); return; }
+      const response = await fetch(shared.dataUrl);
+      const coverBlob = await response.blob();
+      if (!coverBlob.type.startsWith("image/") || !coverBlob.size) throw new Error("Paylaşılan dosya geçerli bir görsel değil.");
+      await window.BookLibrary.update(bookId, { coverBlob, customCover: true, coverUpdatedAt: Date.now() });
+      sessionStorage.removeItem("aiBookReaderPendingCoverBookId");
+      await refreshLibrary();
+      status("Yeni kapak görseli kaydedildi ve rafta gösteriliyor.");
+    } catch (error) {
+      status(error.message || "Paylaşılan kapak kaydedilemedi.", true);
+    } finally {
+      receivingSharedCover = false;
+    }
+  }
   async function refreshLibrary() {
     if (!el.libraryList || !window.BookLibrary) return;
     try {
+      if (el.library) el.library.classList.add("moon-fullscreen-library");
+      el.libraryList.className = "library-list bookshelf-layout";
       libraryCoverUrls.splice(0).forEach((url) => URL.revokeObjectURL(url));
       const books = await window.BookLibrary.list();
+      const genreFilter = $("bookshelfGenreFilter");
+      const savedBookGenres = (() => {
+        try { const value = JSON.parse(localStorage.getItem("aiBookReaderBookGenres") || "{}"); return value && typeof value === "object" ? value : {}; }
+        catch (_) { return {}; }
+      })();
+      const folderCategory = (book) => {
+        const parts = String(book.filePath || "").replace(/\\/g, "/").split("/").filter(Boolean);
+        return parts.length > 2 ? parts.slice(1, -1).join(" › ") : "";
+      };
+      const categoryFor = (book) => folderCategory(book) || savedBookGenres[book.id] || "Diğer";
+      const categories = Array.from(new Set(books.map(categoryFor))).sort((a, b) => a.localeCompare(b, "tr"));
+      if (genreFilter) {
+        const selected = genreFilter.value || "all";
+        genreFilter.replaceChildren();
+        [["all", "Tüm kitaplar"], ["read", "Okuduklarım"]].concat(categories.map((category) => [category, category])).forEach(([value, label]) => {
+          const option = document.createElement("option"); option.value = value; option.textContent = label; genreFilter.appendChild(option);
+        });
+        genreFilter.value = Array.from(genreFilter.options).some((option) => option.value === selected) ? selected : "all";
+        if (!genreFilter.dataset.refreshBound) {
+          genreFilter.addEventListener("change", () => refreshLibrary());
+          genreFilter.dataset.refreshBound = "true";
+        }
+      }
+      const selectedCategory = genreFilter ? genreFilter.value : "all";
+      const visibleBooks = books.filter((book) => selectedCategory === "all" ||
+        (selectedCategory === "read" ? Boolean(book.completed) : categoryFor(book) === selectedCategory));
       el.libraryList.replaceChildren();
       if (!books.length) {
         const empty = document.createElement("p"); empty.className = "placeholder";
         empty.textContent = "Henüz kayıtlı kitap yok. Dosya Aç ile bir kitap ekleyebilirsiniz.";
         el.libraryList.appendChild(empty); return;
       }
-      books.forEach((book) => {
-        const item = document.createElement("div"); item.className = "library-item";
-        item.dataset.bookId = book.id;
+      if (!visibleBooks.length) {
+        const empty = document.createElement("p"); empty.className = "bookshelf-empty-filter";
+        empty.textContent = "Bu türde henüz kitap yok.";
+        el.libraryList.appendChild(empty); return;
+      }
+      const shelfNodes = Array.from({ length: 5 }, (_, shelfIndex) => {
+        const shelf = document.createElement("div");
+        shelf.className = "bookshelf-shelf shelf-row";
+        shelf.setAttribute("role", "group");
+        shelf.setAttribute("aria-label", "Kitap rafı " + (shelfIndex + 1));
+        el.libraryList.appendChild(shelf);
+        return shelf;
+      });
+      visibleBooks.forEach((book, bookIndex) => {
+        const shelfIndex = Math.min(4, Math.floor(bookIndex * 5 / visibleBooks.length));
+        const activeShelf = shelfNodes[shelfIndex];
+        const item = document.createElement("div"); item.className = "library-item book-card moon-book-card";
+        item.dataset.bookId = book.id; item.dataset.addedAt = String(book.updatedAt || 0);
+        item.dataset.pinned = String(Boolean(book.pinned)); item.dataset.bookTitle = book.title || book.fileName || ""; item.dataset.genre = categoryFor(book); item.dataset.filePath = book.filePath || ""; item.dataset.fileName = book.fileName || ""; item.dataset.author = book.author || ""; item.dataset.rating = String(book.ratingScore || book.ratingStars || 0); item.dataset.lastRead = String(book.lastReadAt || book.updatedAt || 0);
+        const hasProgress = Number(book.chapterIndex || 0) > 0 || Number(book.paragraphIndex || 0) > 0;
+        item.dataset.readState = book.completed ? "finished" : hasProgress ? "reading" : "unread";
         if (book.completed) item.dataset.completed = "true";
         if (book.coverBlob instanceof Blob && book.coverBlob.size > 0) {
-          const cover = document.createElement("img");
-          cover.className = "book-card-cover-image";
-          cover.alt = (book.title || "Kitap") + " kapak";
-          const coverUrl = URL.createObjectURL(book.coverBlob);
-          libraryCoverUrls.push(coverUrl);
-          cover.src = coverUrl;
+          const cover = document.createElement("img"); cover.className = "book-card-cover-image moon-book-cover-image";
+          cover.alt = book.title ? book.title + " kitap kapağı" : "Kitap kapağı";
+          const coverUrl = URL.createObjectURL(book.coverBlob); libraryCoverUrls.push(coverUrl); cover.src = coverUrl;
           item.appendChild(cover);
+        } else {
+          // Older saved books and TXT/PDF files may not contain an embedded
+          // cover. Give them a visible, title-based fallback instead of an
+          // empty transparent rectangle that looks like a missing book.
+          const fallback = document.createElement("div");
+          fallback.className = "book-card-cover-empty book-card-cover-fallback";
+          fallback.setAttribute("role", "img");
+          fallback.setAttribute("aria-label", (book.title || book.fileName || "Kitap") + " için oluşturulmuş kapak");
+          const title = String(book.title || book.fileName || "Kitap").replace(/\.[^.]+$/, "");
+          const words = title.trim().split(/\s+/).filter(Boolean);
+          const initials = (words.length > 1 ? words[0][0] + words[1][0] : title.slice(0, 2)).toLocaleUpperCase("tr-TR");
+          const hash = Array.from(title).reduce((n, ch) => (n * 31 + ch.charCodeAt(0)) >>> 0, 7);
+          fallback.style.setProperty("--fallback-cover-a", "hsl(" + (hash % 360) + " 38% 43%)");
+          fallback.style.setProperty("--fallback-cover-b", "hsl(" + ((hash + 53) % 360) + " 32% 22%)");
+          const monogram = document.createElement("strong"); monogram.textContent = initials;
+          const caption = document.createElement("span"); caption.textContent = title;
+          fallback.append(monogram, caption);
+          item.appendChild(fallback);
         }
-        const info = document.createElement("div"); info.className = "library-item-info";
-        const title = document.createElement("strong"); title.textContent = book.title || book.fileName || "Adsız kitap";
-        const meta = document.createElement("span");
-        meta.textContent = (book.fileName || "Dosya") + " · " + new Date(book.updatedAt || Date.now()).toLocaleDateString("tr-TR");
-        info.append(title, meta);
-        const actions = document.createElement("div"); actions.className = "library-item-actions";
-        const open = document.createElement("button"); open.type = "button"; open.className = "btn"; open.textContent = "Aç";
-        open.addEventListener("click", async () => {
+        const options = document.createElement("button");
+        options.type = "button"; options.className = "book-card-options"; options.setAttribute("aria-label", "Kitap seçenekleri");
+        options.innerHTML = '<span></span><span></span>';
+        const menu = document.createElement("div"); menu.className = "book-card-options-menu"; menu.hidden = true;
+        const actions = [
+          { label: book.pinned ? "Üstten kaldır" : "Başa tuttur", run: () => setBookPinned(book, !book.pinned) },
+          { label: "Kitap bilgisi", run: () => showBookInfo(book) },
+          { label: "Kapak ekle", run: () => openCoverSearch(book) },
+          { label: "Kitabı gönder", run: async () => {
+            const record = await window.BookLibrary.get(book.id);
+            const file = new File([record.blob], record.fileName || "kitap", { type: record.mimeType || record.blob.type || "application/octet-stream" });
+            if (navigator.share && (!navigator.canShare || navigator.canShare({ files: [file] }))) await navigator.share({ files: [file], title: record.title || record.fileName });
+            else downloadBlob(record.blob, record.fileName || "kitap");
+          }},
+          { label: "Kitap kapağı indir", run: async () => {
+            const record = await window.BookLibrary.get(book.id);
+            if (!record || !record.coverBlob) { status("Bu kitap için kayıtlı kapak görseli yok", true); return; }
+            downloadBlob(record.coverBlob, (record.title || "kitap") + "-kapak.jpg");
+          }},
+          { label: "Kitabı sil", danger: true, run: async () => {
+            if (!window.confirm((book.title || book.fileName || "Bu kitap") + " cihaz kitaplığından silinsin mi?")) return;
+            await window.BookLibrary.remove(book.id);
+            if (state.bookId === book.id) state.bookId = null;
+            await refreshLibrary(); status("Kitap cihaz kitaplığından silindi");
+          }}
+        ];
+        actions.forEach((action) => {
+          const button = document.createElement("button"); button.type = "button"; button.textContent = action.label;
+          if (action.danger) button.className = "danger";
+          button.addEventListener("click", async () => {
+            menu.hidden = true;
+            try { await action.run(); } catch (error) { status(error.message || "İşlem tamamlanamadı", true); }
+          });
+          menu.appendChild(button);
+        });
+        options.addEventListener("click", (event) => {
+          event.stopPropagation();
+          const wasOpen = !menu.hidden;
+          el.libraryList.querySelectorAll(".book-card-options-menu").forEach((node) => { node.hidden = true; });
+          menu.hidden = wasOpen;
+        });
+        item.append(options, menu);
+        item.addEventListener("click", async (event) => {
+          if (event.target.closest(".book-card-options, .book-card-options-menu")) return;
           try {
             const record = await window.BookLibrary.get(book.id);
             if (!record || !record.blob) throw new Error("Kitap dosyası cihazda bulunamadı.");
             const file = new File([record.blob], record.fileName, { type: record.mimeType || record.blob.type || "" });
             await openBook(file, record);
             if (state.bookId === record.id) { setPosition(record.chapterIndex || 0, record.paragraphIndex || 0, record.completed); status("Kaldığınız yerden açıldı"); }
-            if (el.library) el.library.hidden = true;
+            closeLibraryPanel();
           } catch (error) { status(error.message || "Kitap açılamadı", true); }
         });
-        const remove = document.createElement("button"); remove.type = "button"; remove.className = "btn btn-ghost"; remove.textContent = "Sil";
-        remove.addEventListener("click", async () => {
-          if (!window.confirm((book.title || book.fileName) + " kitabı bu cihazdan silinsin mi?")) return;
-          try {
-            await window.BookLibrary.remove(book.id);
-            if (state.bookId === book.id) state.bookId = null;
-            await refreshLibrary(); status("Kitap cihazdan silindi");
-          } catch (error) { status(error.message || "Kitap silinemedi", true); }
-        });
-        actions.append(open, remove); item.append(info, actions); el.libraryList.appendChild(item);
+        activeShelf.appendChild(item);
       });
     } catch (error) {
       console.error(error);
@@ -617,14 +927,23 @@
       if (el.searchStatus) el.searchStatus.textContent = "Kitapta ara";
       state.bookId = savedRecord ? savedRecord.id : makeBookId();
       renderBook(); showView("player"); refreshBookmarks();
-      if (savedRecord && parsed.coverBlob && !savedRecord.coverBlob && window.BookLibrary) {
-        try { await window.BookLibrary.save({ ...savedRecord, coverBlob: parsed.coverBlob }); }
-        catch (coverError) { console.warn("Kitap kapağı kaydedilemedi:", coverError); }
+      if (savedRecord && window.BookLibrary) {
+        const metadataPatch = {};
+        ["author","publicationDate","firstPublicationYear","translator","description","language","publisher","filePath"].forEach((key) => {
+          if (!savedRecord[key] && parsed[key]) metadataPatch[key] = parsed[key];
+        });
+        if (parsed.coverBlob && !savedRecord.coverBlob) metadataPatch.coverBlob = parsed.coverBlob;
+        if (Object.keys(metadataPatch).length) {
+          try { await window.BookLibrary.update(savedRecord.id, metadataPatch); }
+          catch (metadataError) { console.warn("Kitap bilgileri güncellenemedi:", metadataError); }
+        }
       }
       if (!savedRecord && window.BookLibrary) {
         try {
           await window.BookLibrary.save({
             id: state.bookId, title: parsed.title || file.name, fileName: file.name,
+            author: parsed.author || "", publicationDate: parsed.publicationDate || "", firstPublicationYear: parsed.firstPublicationYear || "", filePath: file.webkitRelativePath || file.name,
+            translator: parsed.translator || "", description: parsed.description || "", language: parsed.language || "", publisher: parsed.publisher || "",
             mimeType: file.type || "", blob: file, coverBlob: parsed.coverBlob || null,
             chapterIndex: 0, paragraphIndex: 0, updatedAt: Date.now()
           });
@@ -639,8 +958,103 @@
       console.error(error); status(error && error.message ? error.message : "Dosya açılamadı", true);
     } finally { if (el.file) el.file.value = ""; }
   }
+  async function importBookFolder(fileList) {
+    const input = $("folderImportInput");
+    const button = $("folderImportBtn");
+    const panel = $("folderImportStatus");
+    const ratio = $("folderImportRatio");
+    const progress = $("folderImportProgress");
+    const detail = $("folderImportDetail");
+    if (!fileList || !fileList.length || !window.BookParser || !window.BookLibrary) return;
+    const supported = Array.from(fileList).filter(file => /\.(pdf|epub|txt)$/i.test(file.name));
+    const total = supported.length;
+    let imported = 0;
+    let failed = 0;
+    if (panel) panel.hidden = false;
+    if (button) button.setAttribute("aria-disabled", "true");
+    if (ratio) ratio.textContent = "0 / " + total;
+    if (progress) { progress.max = Math.max(1, total); progress.value = 0; }
+    if (detail) detail.textContent = total ? "Dosyalar hazırlanıyor…" : "Desteklenen PDF, EPUB veya TXT dosyası bulunamadı.";
+    try {
+      const existing = await window.BookLibrary.list();
+      const known = new Set(existing.map(book => (book.filePath || book.fileName || "").toLocaleLowerCase("tr-TR")));
+      for (let index = 0; index < total; index++) {
+        const file = supported[index];
+        const relativePath = file.webkitRelativePath || file.name;
+        try {
+          const key = relativePath.toLocaleLowerCase("tr-TR");
+          if (known.has(key)) throw new Error("Bu dosya kitaplıkta zaten var.");
+          const parsed = await window.BookParser.parseFile(file);
+          const chapters = (parsed.chapters || []).map(chapter => ({
+            title: chapter.title || "Bölüm",
+            paragraphs: (chapter.paragraphs || []).filter(paragraph => typeof paragraph === "string" && paragraph.trim())
+          })).filter(chapter => chapter.paragraphs.length);
+          if (!chapters.length) throw new Error("Okunabilir metin bulunamadı.");
+          const id = makeBookId();
+          await window.BookLibrary.save({
+            id,
+            title: parsed.title || file.name,
+            fileName: file.name,
+            author: parsed.author || "",
+            publicationDate: parsed.publicationDate || "",
+            firstPublicationYear: parsed.firstPublicationYear || "",
+            filePath: relativePath,
+            translator: parsed.translator || "",
+            description: parsed.description || "",
+            language: parsed.language || "",
+            publisher: parsed.publisher || "",
+            mimeType: file.type || "",
+            blob: file,
+            coverBlob: parsed.coverBlob || null,
+            chapterIndex: 0,
+            paragraphIndex: 0,
+            updatedAt: Date.now()
+          });
+          known.add(key);
+          imported++;
+        } catch (error) {
+          failed++;
+          console.warn("Klasör içe aktarma başarısız:", file.name, error);
+        }
+        if (ratio) ratio.textContent = imported + " / " + total;
+        if (progress) progress.value = index + 1;
+        if (detail) detail.textContent = (index + 1) + " / " + total + " dosya işlendi · " + failed + " başarısız";
+      }
+      await refreshLibrary();
+      if (detail) detail.textContent = "Tamamlandı · " + imported + " dosya içe aktarıldı · " + failed + " başarısız";
+      status(imported + " / " + total + " dosya içe aktarıldı");
+    } catch (error) {
+      if (detail) detail.textContent = "İçe aktarma durdu: " + (error.message || "Bilinmeyen hata");
+      status("Klasör içe aktarılamadı", true);
+    } finally {
+      if (button) button.removeAttribute("aria-disabled");
+      if (input) input.value = "";
+    }
+  }
   function bindEvents() {
     if (el.file) el.file.addEventListener("change", (event) => openBook(event.target.files && event.target.files[0]));
+    if ($("folderImportBtn")) $("folderImportBtn").addEventListener("click", async (event) => {
+      if (!window.NativeFolderImport || !window.NativeFolderImport.pickFolder) return;
+      event.preventDefault();
+      try {
+        const result = await window.NativeFolderImport.pickFolder();
+        if (!result || !result.files || !result.files.length) return;
+        const files = [];
+        for (const item of result.files) {
+          const data = await window.NativeFolderImport.readFile({ uri: item.uri });
+          const binary = atob(data.base64);
+          const bytes = new Uint8Array(binary.length);
+          for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+          files.push(new File([bytes], item.name, { type: item.mimeType || "application/octet-stream", lastModified: item.lastModified || Date.now() }));
+          Object.defineProperty(files[files.length - 1], "webkitRelativePath", { value: item.relativePath || item.name });
+        }
+        await importBookFolder(files);
+      } catch (error) {
+        console.error("Klasör seçimi başarısız:", error);
+        status("Klasör seçilemedi: " + (error.message || "Erişim hatası"), true);
+      }
+    });
+    if ($("folderImportInput")) $("folderImportInput").addEventListener("change", event => importBookFolder(event.target.files));
     if (el.play) el.play.addEventListener("click", togglePlayback);
     if (el.seek) el.seek.addEventListener("change", () => {
       if (!state.book) return; stop();
@@ -654,10 +1068,12 @@
     if ($("addBookmarkBtn")) $("addBookmarkBtn").addEventListener("click", addCurrentBookmark);
     if ($("chapterListBtn")) $("chapterListBtn").addEventListener("click", () => openChapterList($("chapterListPanel").hidden));
     if ($("closeChapterListBtn")) $("closeChapterListBtn").addEventListener("click", () => openChapterList(false));
-    if ($("toggleViewBtn")) $("toggleViewBtn").addEventListener("click", () => showView(state.view === "player" ? "reader" : "player"));
+    if ($("toggleViewBtn")) $("toggleViewBtn").addEventListener("click", () => {
+      showView(state.view === "player" ? "reader" : "player");
+    });
     if ($("toggleSettingsBtn")) $("toggleSettingsBtn").addEventListener("click", () => openSettings(true));
-    if ($("toggleLibraryBtn")) $("toggleLibraryBtn").addEventListener("click", async () => { if (el.library) el.library.hidden = false; await refreshLibrary(); });
-    if ($("closeLibraryBtn")) $("closeLibraryBtn").addEventListener("click", () => { if (el.library) el.library.hidden = true; });
+    if ($("toggleLibraryBtn")) $("toggleLibraryBtn").addEventListener("click", openLibraryPanel);
+    if ($("closeLibraryBtn")) $("closeLibraryBtn").addEventListener("click", closeLibraryPanel);
     if ($("closeSettingsBtn")) $("closeSettingsBtn").addEventListener("click", () => openSettings(false));
     if ($("prevBtn")) $("prevBtn").addEventListener("click", () => { if (state.book) { stop(); setPosition(Math.max(0, state.chapterIndex - 1), 0); } });
     if ($("nextBtn")) $("nextBtn").addEventListener("click", () => { if (state.book) { stop(); setPosition(Math.min(state.book.chapters.length - 1, state.chapterIndex + 1), 0); } });
@@ -674,10 +1090,23 @@
       const node = $(id); if (node) { node.addEventListener("input", applySettings); node.addEventListener("change", applySettings); }
     });
     document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" || event.key === "BrowserBack") {
+        event.preventDefault();
+        navigateBack();
+        return;
+      }
       if (event.target && ["INPUT", "SELECT", "TEXTAREA"].includes(event.target.tagName)) return;
       if (event.code === "Space" && state.book) { event.preventDefault(); togglePlayback(); }
     });
+    if (window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()) {
+      window.CapacitorAppBackHandlerReady = true;
+      document.addEventListener("backbutton", (event) => { event.preventDefault(); navigateBack(); });
+    }
+    initializeNavigationState();
     window.addEventListener("beforeunload", () => { stop(); if (state.sleepTimer) clearTimeout(state.sleepTimer); });
+    window.addEventListener("focus", receiveSharedCover);
+    document.addEventListener("resume", receiveSharedCover);
+    document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") receiveSharedCover(); });
   }
   function init() {
     if (!window.TTSEngine || !window.BookParser || !window.BookSearch) { status("Kitap veya ses modülü yüklenemedi", true); return; }
@@ -701,16 +1130,19 @@
       status("Okunuyor");
     };
     state.engine.onNativeStop = () => {
-      if (!state.isPlaying) return;
+      // A notification Stop can arrive while the UI is already paused.
+      // Always clear the native queue flag so the next in-app Play starts a fresh queue.
+      const hadActivePlayback = state.isPlaying || state.nativeQueueActive;
       state.isPlaying = false;
       state.nativeQueueActive = false;
       pauseElapsedClock();
       releaseScreenWakeLock();
       updateButton();
-      status("Bildirimden durduruldu");
+      if (hadActivePlayback) status("Sesli okuma durduruldu");
     };
     state.engine.onBoundary = (charIndex) => updateSentenceHighlight(state.chapterIndex, state.paragraphIndex, charIndex);
     loadSettings(); bindEvents(); populateVoices(); refreshLibrary(); updateReadingTime();
+    setTimeout(receiveSharedCover, 700);
     if (window.speechSynthesis) window.speechSynthesis.onvoiceschanged = populateVoices;
     document.addEventListener("visibilitychange", () => {
       if (document.visibilityState === "visible" && state.isPlaying) requestScreenWakeLock();
