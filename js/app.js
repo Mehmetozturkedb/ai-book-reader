@@ -1205,6 +1205,39 @@
         if (statusNode) statusNode.textContent = error && error.message ? error.message : "Font eklenemedi.";
       } finally { customFontInput.value = ""; }
     });
+    const downloadFreeFontsBtn = $("downloadFreeFontsBtn");
+    if (downloadFreeFontsBtn) downloadFreeFontsBtn.addEventListener("click", async () => {
+      const statusNode = $("customFontStatus");
+      if (!window.ReaderCustomFonts || !window.ReaderCustomFonts.installFreeFonts) {
+        if (statusNode) statusNode.textContent = "Ücretsiz font indirme modülü yüklenemedi.";
+        return;
+      }
+      downloadFreeFontsBtn.disabled = true;
+      try {
+        if (statusNode) statusNode.textContent = "Ücretsiz fontlar indiriliyor: 0 / 5";
+        const result = await window.ReaderCustomFonts.installFreeFonts((done, total, name) => {
+          if (statusNode) statusNode.textContent = "İndiriliyor: " + done + " / " + total + " · " + name;
+        });
+        const select = $("fontFamilySelect");
+        result.installed.forEach((font) => {
+          if (!select.querySelector('option[value="' + font.id + '"]')) {
+            const option = document.createElement("option");
+            option.value = font.id;
+            option.textContent = font.name + " (Ücretsiz, indirildi)";
+            select.appendChild(option);
+          }
+        });
+        if (statusNode) {
+          statusNode.textContent = result.installed.length + " font bu cihaza kaydedildi." +
+            (result.failed.length ? " İndirilemeyen: " + result.failed.map((item) => item.name).join(", ") : " İnternet olmadan da kullanılabilir.") +
+            " Kullanmak için Yazı Tipi listesinden seç.";
+        }
+      } catch (error) {
+        if (statusNode) statusNode.textContent = error && error.message ? error.message : "Fontlar indirilemedi.";
+      } finally {
+        downloadFreeFontsBtn.disabled = false;
+      }
+    });
     if (window.ReaderCustomFonts) {
       const storedSettings = JSON.parse(localStorage.getItem("aiBookReaderSettings") || "{}");
       if (storedSettings.fontFamily && storedSettings.fontFamily.startsWith("custom-font-")) {
