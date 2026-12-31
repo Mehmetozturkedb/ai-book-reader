@@ -38,7 +38,7 @@ assert.match(css, /justify-content:center/, "The progress count must be centered
 assert.match(app, /percent \+ "% yüklendi"/, "The percentage must appear below the progress bar.");
 
 assert.match(style, /body\.theme-amoled[\s\S]*?--accent:/, "The AMOLED theme must define its own accent color.");
-assert.match(style, /book-card-pinned-marker[\s\S]*?background:var\(--accent\)/, "Pinned marker color must follow the selected theme accent.");
+assert.match(style, /library-panel\.moon-fullscreen-library \.book-card-pinned-marker[\s\S]*?background: transparent/, "The wooden clothespin must not use the old accent-color badge.");
 assert.match(css, /first-screen-import-track[\s\S]*?background:var\(--surface-2\)/, "Progress track must follow the selected theme surface.");
 assert.match(css, /first-screen-import-fill[\s\S]*?background:var\(--accent\)/, "Progress fill must follow the selected theme accent.");
 assert.match(css, /first-screen-import-detail[\s\S]*?color:var\(--muted\)/, "Progress percentage must follow the selected theme text palette.");
