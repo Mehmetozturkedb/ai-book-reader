@@ -822,7 +822,7 @@
         const activeShelf = shelfNodes[shelfIndex];
         const item = document.createElement("div"); item.className = "library-item book-card moon-book-card";
         item.dataset.bookId = book.id; item.dataset.addedAt = String(book.updatedAt || 0);
-        item.dataset.pinned = String(Boolean(book.pinned)); item.dataset.bookTitle = book.title || book.fileName || ""; item.dataset.genre = categoryFor(book);
+        item.dataset.pinned = String(Boolean(book.pinned)); item.dataset.bookTitle = book.title || book.fileName || ""; item.dataset.genre = categoryFor(book); item.dataset.filePath = book.filePath || ""; item.dataset.fileName = book.fileName || ""; item.dataset.author = book.author || ""; item.dataset.rating = String(book.ratingScore || book.ratingStars || 0); item.dataset.lastRead = String(book.lastReadAt || book.updatedAt || 0);
         const hasProgress = Number(book.chapterIndex || 0) > 0 || Number(book.paragraphIndex || 0) > 0;
         item.dataset.readState = book.completed ? "finished" : hasProgress ? "reading" : "unread";
         if (book.completed) item.dataset.completed = "true";
