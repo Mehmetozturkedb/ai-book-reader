@@ -1890,3 +1890,20 @@ body[data-button-display="both"] .transport-controls .play-btn {
     aspect-ratio:2 / 3 !important;
   }
 }
+
+
+/* Fit each portrait book to the existing shelf height without changing
+   shelf dimensions, spacing, or the four-books-per-shelf layout. */
+.library-panel.moon-fullscreen-library .bookshelf-shelf > .moon-book-card {
+  min-height:0 !important;
+  overflow:visible !important;
+}
+.library-panel.moon-fullscreen-library .bookshelf-shelf .moon-book-cover-image,
+.library-panel.moon-fullscreen-library .bookshelf-shelf .moon-book-cover-fallback {
+  width:auto !important;
+  height:calc(100% - 34px) !important;
+  max-width:100% !important;
+  max-height:calc(100% - 34px) !important;
+  aspect-ratio:2 / 3 !important;
+  object-fit:contain !important;
+}
