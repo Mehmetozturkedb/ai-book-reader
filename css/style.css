@@ -773,3 +773,18 @@ body[data-button-display="both"] .transport-controls .play-btn {
   background: transparent !important;
   background-image: none !important;
 }
+
+
+/* Default to the user's exact uploaded bookshelf photograph.
+   Preserve its aspect ratio and do not crop, filter, or round the image. */
+.library-panel.moon-fullscreen-library .library-list.bookshelf-layout {
+  background-image: var(--bookshelf-custom-image, url("../assets/bookshelf/bookshelf-original.jpg"));
+  background-size: 100% auto;
+  background-position: center top;
+  background-repeat: repeat-y;
+}
+.library-panel.moon-fullscreen-library .library-list.bookshelf-layout .bookshelf-shelf {
+  background: transparent !important;
+  background-image: none !important;
+  box-shadow: none !important;
+}
