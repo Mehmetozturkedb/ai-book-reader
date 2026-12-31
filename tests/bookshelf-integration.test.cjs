@@ -40,6 +40,9 @@ test("single-file and folder imports skip matching saved paths and file fingerpr
   assert.ok(app.includes("knownPathFingerprints.get(key)"));
   assert.ok(app.includes("reservedPaths.has(key)"));
   assert.ok(app.includes("mevcut kayıt açılıyor"));
+  assert.ok(app.includes('duplicateError.code = "DUPLICATE_BOOK"'));
+  assert.ok(app.includes("counts.skipped++"));
+  assert.ok(app.includes("yinelenen atlandı"));
 });
 test("PDF and EPUB covers are extracted locally", () => {
   assert.match(parser, /createPDFCover/);
