@@ -7,6 +7,7 @@ const app = fs.readFileSync("js/app.js", "utf8");
 const redesign = fs.readFileSync("js/bookshelf-moon-redesign.js", "utf8");
 const css = fs.readFileSync("css/style.css", "utf8");
 const library = fs.readFileSync("js/library.js", "utf8");
+const parser = fs.readFileSync("js/parser.js", "utf8");
 
 test("Moon bookshelf controller is loaded by the app", () => {
   assert.match(html, /js\/bookshelf-moon-redesign\.js/);
