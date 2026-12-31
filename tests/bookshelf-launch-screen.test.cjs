@@ -2,6 +2,7 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
+const vm = require("node:vm");
 const app = fs.readFileSync("js/bookshelf-launch-screen.js", "utf8");
 const css = fs.readFileSync("css/bookshelf-empty-state.css", "utf8");
 const html = fs.readFileSync("index.html", "utf8");
@@ -54,4 +55,21 @@ test("book quote and holiday calendar load independently without blocking each o
   assert.match(app, /holidays\(d\.year\)\.then\(items=>\{/);
   assert.doesNotMatch(app, /Promise\.all\(\[quote\(d\),\s*holidays/);
   assert.match(app, /\.catch\(/);
+});
+
+test("multiple special days on one date are shown together without repeating the same holiday", () => {
+  const fixedStart = app.indexOf("const fixed=");
+  const dateHelperEnd = app.indexOf("function dateTR", fixedStart);
+  const messageStart = app.indexOf("function messages(", dateHelperEnd);
+  const messageEnd = app.indexOf("\\nfunction render", messageStart);
+  assert.ok(fixedStart >= 0 && dateHelperEnd > fixedStart && messageStart > dateHelperEnd && messageEnd > messageStart);
+  const logic = app.slice(fixedStart, dateHelperEnd) + app.slice(messageStart, messageEnd) + "\\nthis.getMessages = messages;";
+  const context = vm.createContext({});
+  vm.runInContext(logic, context);
+  const result = context.getMessages({ iso: "2026-04-23", md: "04-23" }, [
+    { tarih: "2026-04-23", isim: "Kurban Bayramı" },
+    { tarih: "2026-04-23", isim: "Ramazan Bayramı" },
+    { tarih: "2026-04-23", isim: "Kurban Bayramı" }
+  ]);
+  assert.deepEqual(Array.from(result, item => item[0]), ["23 Nisan Ulusal Egemenlik ve Çocuk Bayramı", "Kurban Bayramı", "Ramazan Bayramı"]);
 });
