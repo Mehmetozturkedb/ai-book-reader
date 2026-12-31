@@ -62,7 +62,7 @@
     },
     list() {
       return request("readonly", store => store.getAll()).then(items =>
-        items.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0))
+        items.sort((a, b) => Number(Boolean(b.pinned)) - Number(Boolean(a.pinned)) || (b.updatedAt || 0) - (a.updatedAt || 0))
       );
     },
     get(id) {
@@ -99,6 +99,23 @@
         };
         tx.onerror = () => fail(tx.error);
         tx.onabort = () => fail(tx.error || new Error("Okuma konumu işlemi iptal edildi."));
+      }));
+    },
+    update(id, patch) {
+      return openDatabase().then(db => new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE, "readwrite");
+        const store = tx.objectStore(STORE);
+        const get = store.get(id);
+        let result = false;
+        get.onsuccess = () => {
+          if (!get.result) return;
+          store.put({ ...get.result, ...patch, id });
+          result = true;
+        };
+        get.onerror = () => reject(get.error);
+        tx.oncomplete = () => resolve(result);
+        tx.onerror = () => reject(tx.error);
+        tx.onabort = () => reject(tx.error || new Error("Kitap bilgisi güncellenemedi."));
       }));
     },
     remove(id) {

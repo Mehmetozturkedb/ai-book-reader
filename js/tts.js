@@ -83,7 +83,11 @@
       if (this.native) this.native.stop().catch(() => {});
       if (synth) synth.cancel();
       this.isPaused = false;
+      // Invalidate every callback from the queue being stopped; stale progress
+      // events must not affect a later playback session.
       this._nativeDone = null;
+      this._nativeProgress = null;
+      this._nativeRange = null;
     }
 
     pause() {

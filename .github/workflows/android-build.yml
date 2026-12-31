@@ -12,6 +12,7 @@ on:
       - feature/colored-bookmarks
       - feature/chapter-list-panel
       - feature/bookshelf-reader-integration
+      - feature/moon-reader-bookshelf-redesign
   pull_request:
     branches: [feature/reader-paper-textures, feature/in-book-search, feature/button-display-options, feature/colored-bookmarks, feature/chapter-list-panel, feature/bookshelf-reader-integration]
   workflow_dispatch:

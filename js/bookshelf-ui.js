@@ -1,11 +1,13 @@
 (function () {
   "use strict";
   const list = document.getElementById("libraryList");
+  const panel = document.getElementById("libraryPanel");
   if (!list) return;
   const GENRES_KEY = "aiBookReaderGenres";
   const BOOK_GENRES_KEY = "aiBookReaderBookGenres";
   const SETTINGS_KEY = "aiBookReaderShelfSettings";
   const BACKGROUND_KEY = "aiBookReaderShelfBackground";
+  const DEFAULT_PHOTO_MIGRATION_KEY = "aiBookReaderOriginalShelfPhotoV1";
   const defaults = ["Dram", "Gerilim", "Biyografi", "Distopya", "Fantastik", "Bilim kurgu", "Tarih", "Şiir"];
   let rendering = false;
   const allCards = new Map();
@@ -73,6 +75,7 @@
   function applyGenresToCards(cards) {
     const mapping = bookGenres(), options = genres();
     cards.forEach((card) => {
+      if (card.classList.contains("moon-book-card")) return;
       addOrderControls(card);
       if (card.querySelector(".book-card-genre")) return;
       const info = card.querySelector(".library-item-info");
@@ -92,9 +95,9 @@
       const noStar = document.createElement("option"); noStar.value = ""; noStar.textContent = "Yıldız puanı"; stars.appendChild(noStar);
       for (let score = 1; score <= 10; score++) { const option = document.createElement("option"); option.value = String(score); option.textContent = "★".repeat(score) + "☆".repeat(10-score) + " (" + score + "/10)"; stars.appendChild(option); }
       stars.value = savedRating.stars ? String(savedRating.stars) : "";
-      const numeric = document.createElement("input"); numeric.type = "number"; numeric.min = "0"; numeric.max = "100"; numeric.step = "1"; numeric.placeholder = "0–100"; numeric.className = "book-rating-number"; numeric.setAttribute("aria-label", "100 üzerinden puan");
+      const numeric = document.createElement("input"); numeric.type = "number"; numeric.min = "1"; numeric.max = "100"; numeric.step = "1"; numeric.placeholder = "0–100"; numeric.className = "book-rating-number"; numeric.setAttribute("aria-label", "100 üzerinden puan");
       numeric.value = savedRating.score == null ? "" : String(savedRating.score);
-      const saveRating = () => { const next = read("aiBookReaderRatings", {}); next[card.dataset.bookId] = { stars: stars.value ? Number(stars.value) : null, score: numeric.value === "" ? null : Math.max(0, Math.min(100, Number(numeric.value))) }; write("aiBookReaderRatings", next); };
+      const saveRating = () => { const next = read("aiBookReaderRatings", {}); next[card.dataset.bookId] = { stars: stars.value ? Number(stars.value) : null, score: numeric.value === "" ? null : Math.max(1, Math.min(100, Number(numeric.value))) }; write("aiBookReaderRatings", next); };
       stars.addEventListener("change", saveRating); numeric.addEventListener("change", saveRating);
       ratingWrap.append(stars, numeric);
       const select = document.createElement("select"); select.className = "book-card-genre"; select.setAttribute("aria-label", "Kitap türü");
@@ -114,6 +117,9 @@
     });
   }
   function render() {
+    // The app's Moon bookshelf owns its nested shelf/card DOM. Never let this
+    // legacy flat-list renderer move or replace those native book cards.
+    if (panel && panel.classList.contains("moon-fullscreen-library")) return;
     if (rendering) return;
     const cards = Array.from(list.querySelectorAll(".library-item"));
     if (!cards.length && !allCards.size) return;
@@ -127,7 +133,7 @@
       const orderedIds = storedOrder.filter((id) => allCards.has(id));
       currentCards.forEach((card) => { if (!orderedIds.includes(card.dataset.bookId)) orderedIds.push(card.dataset.bookId); });
       const byId = new Map(currentCards.map((card) => [card.dataset.bookId, card]));
-      const orderedCards = orderedIds.map((id) => byId.get(id)).filter(Boolean);
+      const orderedCards = orderedIds.map((id) => byId.get(id)).filter(Boolean).sort((a, b) => Number(b.dataset.pinned === "true") - Number(a.dataset.pinned === "true"));
       const mapping = bookGenres(), filter = $("bookshelfGenreFilter");
       const selected = filter ? filter.value : "all";
       const visible = orderedCards.filter((card) => selected === "all" || (selected === "read" ? card.dataset.completed === "true" : mapping[card.dataset.bookId] === selected));
@@ -177,6 +183,18 @@
     next.push(value); write(GENRES_KEY, next); input.value = ""; fillGenreFilter(); render();
   }
   function init() {
+    // The Moon-style bookshelf is rendered by app.js. The legacy renderer
+    // assumes direct .library-item children and would erase books nested in
+    // .bookshelf-shelf wrappers, leaving only stale controls visible.
+    if (panel && panel.classList.contains("moon-fullscreen-library")) return;
+    // One-time migration: remove the previously saved shelf background so the
+    // committed original bookshelf photo becomes visible on existing installs.
+    try {
+      if (localStorage.getItem(DEFAULT_PHOTO_MIGRATION_KEY) !== "1") {
+        localStorage.removeItem(BACKGROUND_KEY);
+        localStorage.setItem(DEFAULT_PHOTO_MIGRATION_KEY, "1");
+      }
+    } catch (_) { /* Storage may be unavailable. */ }
     const cfg = settings();
     if ($("bookshelfCount")) $("bookshelfCount").value = String(cfg.shelves || 5);
     if ($("booksPerShelf")) $("booksPerShelf").value = String(cfg.perShelf || 4);
@@ -202,22 +220,19 @@
       }
       const reader = new FileReader();
       reader.onload = () => {
-        const image = new Image();
-        image.onload = () => {
-          const scale = Math.min(1, 1400 / Math.max(image.naturalWidth, image.naturalHeight));
-          const canvas = document.createElement("canvas");
-          canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
-          canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
-          const context = canvas.getContext("2d");
-          if (!context) { window.alert("Görsel işlenemedi."); return; }
-          context.drawImage(image, 0, 0, canvas.width, canvas.height);
-          const compressed = canvas.toDataURL("image/jpeg", 0.72);
-          if (compressed.length > 2500000) { window.alert("Görsel çok büyük. Daha küçük bir görsel deneyin."); return; }
-          write(BACKGROUND_KEY, compressed);
-          render();
-        };
-        image.onerror = () => window.alert("Görsel açılamadı.");
-        image.src = String(reader.result || "");
+        const originalDataUrl = String(reader.result || "");
+        if (!originalDataUrl.startsWith("data:image/")) {
+          window.alert("Görsel dosyası okunamadı.");
+          return;
+        }
+        // Preserve the user's exact selected image bytes: no canvas,
+        // resizing, recompression, cropping, or color changes.
+        if (originalDataUrl.length > 2500000) {
+          window.alert("Görsel çok büyük. 8 MB altında daha küçük bir dosya deneyin.");
+          return;
+        }
+        write(BACKGROUND_KEY, originalDataUrl);
+        render();
       };
       reader.onerror = () => window.alert("Dosya okunamadı.");
       reader.readAsDataURL(file);

@@ -1,10 +1,11 @@
 "use strict";
 
-const CACHE_NAME = "ai-book-reader-shell-v1";
+const CACHE_NAME = "ai-book-reader-shell-v2";
 const SHELL_ASSETS = [
   "./",
   "./index.html",
   "./manifest.json",
+  "./assets/icons/app-icon.svg",
   "./css/style.css",
   "./js/parser.js",
   "./js/tts.js",
