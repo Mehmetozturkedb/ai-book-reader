@@ -185,3 +185,16 @@ test("pinned book marker uses a minimal clothespin emblem instead of a bookmark 
   assert.doesNotMatch(app, /pinnedMarker\.textContent\s*=\s*"🔖"/);
   assert.match(css, /\.book-card-clothespin-icon[\s\S]*?width: 19px[\s\S]*?height: 19px/);
 });
+
+test("approved wooden clothespin is centered, horizontal and grips the top edge of each cover", () => {
+  const finalPin = css.slice(css.lastIndexOf("Approved wooden clothespin: centered"));
+  assert.match(finalPin, /\.book-card-pinned-marker[\s\S]*?top:\s*-10px[\s\S]*?left:\s*50%[\s\S]*?transform:\s*translateX\(-50%\)/);
+  assert.match(finalPin, /\.book-card-clothespin-icon[\s\S]*?width:\s*30px[\s\S]*?height:\s*30px[\s\S]*?rotate\(90deg\)/);
+  assert.match(app, /pinnedMarker\.className = "book-card-pinned-marker"/);
+});
+
+test("book options control is anchored inside the lower-right corner of its own cover", () => {
+  const finalOptions = css.slice(css.lastIndexOf("Each book keeps its own options button"));
+  assert.match(finalOptions, /position:absolute !important[\s\S]*?right:14px !important[\s\S]*?bottom:2px !important/);
+  assert.match(app, /options\.className = "book-card-options"/);
+});
