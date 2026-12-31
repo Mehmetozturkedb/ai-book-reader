@@ -86,13 +86,13 @@ test("folder navigation displays the selected folder name, not its parent", () =
 
 test("Android folder import reads files in bounded parallel batches and retains progress", () => {
   assert.match(app, /const batchSize = 2/);
-  assert.match(app, /for \\(let offset = 0; offset < result\\.files\\.length; offset \\+= batchSize\\)/);
-  assert.match(app, /Promise\\.all\\(batchItems\\.map\\(async \\(item\\)/);
-  assert.match(app, /await window\\.NativeFolderImport\\.readFile\\(\\{ uri: item\\.uri \\}\\)/);
-  assert.match(app, /if \\(readyFiles\\.length\\) await importBookFolder\\(readyFiles, counts, true\\)/);
-  assert.match(app, /counts\\.processed\\+\\+|counts\\.processed\\s*\\+=\\s*1/);
-  assert.match(app, /known\\.add\\(key\\)/);
-  assert.match(app, /item\\.relativePath \\|\\| item\\.name/);
+  assert.match(app, /for \(let offset = 0; offset < result\.files\.length; offset \+= batchSize\)/);
+  assert.match(app, /Promise\.all\(batchItems\.map\(async \(item\)/);
+  assert.match(app, /await window\.NativeFolderImport\.readFile\(\{ uri: item\.uri \}\)/);
+  assert.match(app, /if \(readyFiles\.length\) await importBookFolder\(readyFiles, counts, true\)/);
+  assert.match(app, /counts\.processed\+\+|counts\.processed\s*\+=\s*1/);
+  assert.match(app, /known\.add\(key\)/);
+  assert.match(app, /item\.relativePath \|\| item\.name/);
 });
 
 test("the supplied wooden plank is applied once per shelf row without overriding user backgrounds or alternate layouts", () => {
