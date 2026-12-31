@@ -1228,7 +1228,7 @@
         }
         updateFirstScreenImportProgress(counts);
         await refreshLibrary();
-        if (detail) detail.textContent = "Tamamlandı · " + counts.imported + " dosya içe aktarıldı · " + counts.failed + " başarısız";
+        if (detail) detail.textContent = "Tamamlandı · " + counts.imported + " dosya içe aktarıldı" + (counts.skipped ? " · " + counts.skipped + " yinelenen atlandı" : "") + (counts.failed ? " · " + counts.failed + " başarısız" : "");
         updateFirstScreenImportProgress(counts);
         status(counts.imported + " / " + counts.total + " dosya içe aktarıldı");
       } catch (error) {
