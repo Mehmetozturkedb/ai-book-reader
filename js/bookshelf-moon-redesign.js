@@ -76,7 +76,16 @@
     if (sort === "title" || sort === "author" || sort === "date" || sort === "folder") {
       const ids = sorted.map((card) => card.dataset.bookId);
       try { localStorage.setItem("aiBookReaderBookOrder", JSON.stringify(ids)); } catch (_) {}
-      if (genreSelect) genreSelect.dispatchEvent(new Event("change", { bubbles: true }));
+      const firstShelf = list.querySelector(".bookshelf-shelf");
+      const perShelf = Math.max(1, firstShelf ? firstShelf.querySelectorAll(".book-card").length : 4);
+      const fragment = document.createDocumentFragment();
+      for (let offset = 0; offset < sorted.length; offset += perShelf) {
+        const shelf = document.createElement("section");
+        shelf.className = "bookshelf-shelf";
+        sorted.slice(offset, offset + perShelf).forEach((card) => shelf.appendChild(card));
+        fragment.appendChild(shelf);
+      }
+      list.replaceChildren(fragment);
     }
   }
   function decorate() {
