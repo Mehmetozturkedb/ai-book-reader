@@ -2123,3 +2123,35 @@ body.immersive-reader #readerContent.reader-content p.active-para {
   transform:translateY(-100%);
   pointer-events:none;
 }
+
+
+/* Final cover-size normalization. The card itself owns one fixed grid-cell
+   ratio; its image fills that exact box, independent of the source cover's
+   intrinsic width, height, or aspect ratio. */
+.library-panel.moon-fullscreen-library .bookshelf-shelf > .moon-book-card {
+  display:block !important;
+  box-sizing:border-box !important;
+  width:100% !important;
+  min-width:0 !important;
+  max-width:none !important;
+  height:auto !important;
+  min-height:0 !important;
+  max-height:none !important;
+  aspect-ratio:2 / 3 !important;
+  align-self:end !important;
+  justify-self:stretch !important;
+  overflow:visible !important;
+}
+.library-panel.moon-fullscreen-library .bookshelf-shelf > .moon-book-card > .moon-book-cover-image,
+.library-panel.moon-fullscreen-library .bookshelf-shelf > .moon-book-card > .moon-book-cover-fallback {
+  display:block !important;
+  box-sizing:border-box !important;
+  width:100% !important;
+  min-width:0 !important;
+  max-width:none !important;
+  height:100% !important;
+  min-height:0 !important;
+  max-height:none !important;
+  aspect-ratio:auto !important;
+  object-fit:cover !important;
+}
