@@ -363,7 +363,14 @@
   }
   function speakCurrent() {
     const text = currentText();
-    if (!text || !state.engine) return;
+    if (!state.engine) {
+      status("Ses motoru yüklenemedi. Uygulamayı yeniden açıp tekrar deneyin.", true);
+      return;
+    }
+    if (!text || !String(text).trim()) {
+      status("Bu konumda okunacak metin bulunamadı. Kitabı yeniden açmayı deneyin.", true);
+      return;
+    }
     state.completed = false;
     state.engine.rate = Number(el.rate && el.rate.value) || 1;
     state.engine.voiceURI = el.voice ? el.voice.value : "";
@@ -397,6 +404,14 @@
           chunkOffset += part.length;
         });
       });
+      if (!queueItems.length) {
+        state.isPlaying = false;
+        pauseElapsedClock();
+        releaseScreenWakeLock();
+        updateButton();
+        status("Okunacak metin kuyruğu boş. Kitabı yeniden açmayı deneyin.", true);
+        return;
+      }
       state.nativeQueueActive = true;
       state.engine.speakQueue(queueItems.map((item) => item.text), (completedCount) => {
         if (!state.isPlaying || completedCount < 1) return;
@@ -449,7 +464,8 @@
     if (synth && synth.paused && synth.speaking) {
       synth.resume(); state.isPlaying = true; startElapsedClock(); requestScreenWakeLock(); updateButton(); status("Okunuyor"); return;
     }
-    speakCurrent(); status("Okunuyor");
+    speakCurrent();
+    if (state.isPlaying) status("Okunuyor");
   }
   function populateVoices() {
     if (!el.voice || !state.engine) return;
