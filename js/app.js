@@ -932,9 +932,15 @@
             // Selecting a book is a forward navigation into the reader, not a request
             // to go back through the library history entry. Let openBook hide the
             // library and replace the current navigation state after parsing succeeds.
+            const hadLibraryHistory = state.libraryHistoryOpen;
             state.libraryHistoryOpen = false;
             await openBook(file, record);
-            if (state.bookId === record.id) { setPosition(record.chapterIndex || 0, record.paragraphIndex || 0, record.completed); status("Kaldığınız yerden açıldı"); }
+            if (state.bookId === record.id) {
+              setPosition(record.chapterIndex || 0, record.paragraphIndex || 0, record.completed);
+              status("Kaldığınız yerden açıldı");
+            } else {
+              state.libraryHistoryOpen = hadLibraryHistory;
+            }
           } catch (error) { status(error.message || "Kitap açılamadı", true); }
         });
         activeShelf.appendChild(item);
