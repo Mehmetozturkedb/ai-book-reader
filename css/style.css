@@ -2219,3 +2219,15 @@ body.immersive-reader #readerContent.reader-content {
   cursor: pointer;
   font: inherit;
 }
+
+
+/* Minimal clothespin emblem for books pinned to the top of the shelf. */
+.library-panel.moon-fullscreen-library .book-card-pinned-marker {
+  color: #246fc2;
+  background: rgba(255,255,255,.94);
+}
+.book-card-clothespin-icon {
+  display: block;
+  width: 19px;
+  height: 19px;
+}
