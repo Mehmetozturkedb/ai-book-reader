@@ -1071,7 +1071,7 @@
     track.setAttribute("aria-valuenow", String(processed));
     panel.querySelector(".first-screen-import-fill").style.width = percent + "%";
     panel.querySelector(".first-screen-import-detail").textContent =
-      percent + "% yüklendi" + (counts.failed ? " · " + counts.failed + " başarısız" : "");
+      percent + "% işlendi" + (counts.skipped ? " · " + counts.skipped + " yinelenen atlandı" : "") + (counts.failed ? " · " + counts.failed + " başarısız" : "");
   }
   async function importBookFolder(fileList, progressState, deferRefresh) {
     const input = $("folderImportInput");
@@ -1083,7 +1083,8 @@
     if (!fileList || !fileList.length || !window.BookParser || !window.BookLibrary) return;
     const supported = Array.from(fileList).filter(file => /\.(pdf|epub|txt)$/i.test(file.name));
     const total = supported.length;
-    const counts = progressState || { total, imported: 0, failed: 0, processed: 0 };
+    const counts = progressState || { total, imported: 0, skipped: 0, failed: 0, processed: 0 };
+    counts.skipped = Number(counts.skipped) || 0;
     let nextIndex = 0;
     if (panel) panel.hidden = false;
     if (button) button.setAttribute("aria-disabled", "true");
@@ -1115,7 +1116,9 @@
           let reservedFingerprint = false;
           try {
             if (counts.reservedPaths.has(key) || (hadKnownPath && (!previousPathFingerprint || previousPathFingerprint === fingerprint)) || (fingerprint && knownFingerprints.has(fingerprint))) {
-              throw new Error("Bu dosya kitaplıkta zaten var.");
+              const duplicateError = new Error("Bu dosya kitaplıkta zaten var.");
+              duplicateError.code = "DUPLICATE_BOOK";
+              throw duplicateError;
             }
             known.add(key);
             counts.knownPathFingerprints.set(key, fingerprint);
@@ -1157,20 +1160,21 @@
               else { known.delete(key); counts.knownPathFingerprints.delete(key); }
             }
             if (reservedFingerprint) knownFingerprints.delete(fingerprint);
-            counts.failed++;
+            if (error && error.code === "DUPLICATE_BOOK") counts.skipped++;
+            else counts.failed++;
             console.warn("Klasör içe aktarma başarısız:", file.name, error);
           } finally {
             counts.processed++;
             if (ratio) ratio.textContent = counts.imported + " / " + counts.total;
             if (progress) progress.value = counts.processed;
-            if (detail) detail.textContent = counts.processed + " / " + counts.total + " dosya işlendi · " + counts.failed + " başarısız";
+            if (detail) detail.textContent = counts.processed + " / " + counts.total + " dosya işlendi" + (counts.skipped ? " · " + counts.skipped + " yinelenen atlandı" : "") + (counts.failed ? " · " + counts.failed + " başarısız" : "");
             updateFirstScreenImportProgress(counts);
           }
         }
       };
       await Promise.all(Array.from({ length: Math.min(2, total) }, () => worker()));
       if (!deferRefresh) await refreshLibrary();
-      if (detail) detail.textContent = "Tamamlandı · " + counts.imported + " dosya içe aktarıldı · " + counts.failed + " başarısız";
+      if (detail) detail.textContent = "Tamamlandı · " + counts.imported + " dosya içe aktarıldı" + (counts.skipped ? " · " + counts.skipped + " yinelenen atlandı" : "") + (counts.failed ? " · " + counts.failed + " başarısız" : "");
       status(counts.imported + " / " + counts.total + " dosya içe aktarıldı");
     } catch (error) {
       if (detail) detail.textContent = "İçe aktarma durdu: " + (error.message || "Bilinmeyen hata");
@@ -1192,7 +1196,7 @@
       try {
         const result = await window.NativeFolderImport.pickFolder();
         if (!result || !result.files || !result.files.length) return;
-        const counts = { total: result.files.length, imported: 0, failed: 0, processed: 0 };
+        const counts = { total: result.files.length, imported: 0, skipped: 0, failed: 0, processed: 0 };
         const panel = $("folderImportStatus");
         const ratio = $("folderImportRatio");
         const progress = $("folderImportProgress");
@@ -1218,7 +1222,7 @@
             console.warn("Klasör dosyası okunamadı:", item.name, fileError);
             if (ratio) ratio.textContent = counts.imported + " / " + counts.total;
             if (progress) progress.value = counts.processed;
-            if (detail) detail.textContent = counts.processed + " / " + counts.total + " dosya işlendi · " + counts.failed + " başarısız";
+            if (detail) detail.textContent = counts.processed + " / " + counts.total + " dosya işlendi" + (counts.skipped ? " · " + counts.skipped + " yinelenen atlandı" : "") + (counts.failed ? " · " + counts.failed + " başarısız" : "");
             updateFirstScreenImportProgress(counts);
           }
         }
