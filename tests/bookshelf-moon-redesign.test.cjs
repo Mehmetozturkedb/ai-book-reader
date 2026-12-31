@@ -64,3 +64,12 @@ test("folder navigation displays the selected folder name, not its parent", () =
   assert.match(redesign, /path\.split\("\/"\)\.pop\(\) \|\| path/);
   assert.doesNotMatch(redesign, /path\.split\("\/"\)\.slice\(-2,-1\)\[0\]/);
 });
+
+test("folder import uses bounded parallel reads and parsing while retaining progress", () => {
+  assert.match(app, /const readWorker = async \(\) =>/);
+  assert.match(app, /Math\.min\(2, result\.files\.length\)/);
+  assert.match(app, /Math\.min\(2, total\)/);
+  assert.match(app, /await Promise\.all\(Array\.from\(\{ length: Math\.min\(2, total\) \}/);
+  assert.match(app, /processed\s*\+\s*" \/ "\s*\+\s*total/);
+  assert.match(app, /known\.add\(key\)/);
+});
