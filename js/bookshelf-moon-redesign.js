@@ -38,6 +38,7 @@
     });
   }
   function refreshCover(card) {
+    if (card.querySelector(".moon-book-cover")) return;
     const old = card.querySelector(".book-card-cover, .book-card-cover-image");
     if (old) old.remove();
     const cover = document.createElement("div");
@@ -120,7 +121,8 @@
   });
   if (genreSelect) genreSelect.addEventListener("change", syncGenres);
   const observer = new MutationObserver(() => {
-    if (list.querySelector(".book-card")) decorate();
+    const cards = Array.from(list.querySelectorAll(".book-card"));
+    if (cards.some((card) => !card.classList.contains("moon-book-card"))) decorate();
   });
   observer.observe(list, { childList: true, subtree: false });
   decorate();
