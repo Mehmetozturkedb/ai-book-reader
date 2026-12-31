@@ -92,3 +92,12 @@ test("folder import uses bounded parallel reads and parsing while retaining prog
   assert.match(app, /processed\s*\+\s*" \/ "\s*\+\s*total/);
   assert.match(app, /known\.add\(key\)/);
 });
+
+test("the supplied wooden plank is applied once per shelf row without overriding user backgrounds or alternate layouts", () => {
+  assert.ok(fs.existsSync("assets/shelf-row.webp"), "the row artwork must exist in the assets folder");
+  assert.match(css, /bookshelf-layout:not\(\[data-bookshelf-layout="list"\]\):not\(\[data-custom-background="true"\]\)/);
+  assert.match(css, /bookshelf-shelf\s*\{[\s\S]*?background-image:url\("\.\.\/assets\/shelf-row\.webp"\) !important/);
+  assert.match(css, /background-size:100% 100% !important/);
+  assert.match(css, /background-repeat:no-repeat !important/);
+  assert.doesNotMatch(css, /\.bookshelf-shelf::after/);
+});
