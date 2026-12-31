@@ -147,6 +147,7 @@ test("bookshelf top buttons hide while scrolling down and reappear while scrolli
   assert.match(redesign, /delta < -4[\s\S]*?showShelfTopbar\(\)/);
   assert.match(redesign, /if \(currentTop <= 2 \|\| delta < -4\)/);
   assert.match(redesign, /visibilityObserver\.observe\(panel, \{ attributes: true, attributeFilter: \["hidden"\] \}\)/);
+  assert.equal((redesign.match(/list\.addEventListener\("scroll"/g) || []).length, 1, "A single scroll listener must control topbar visibility.");
   assert.match(css, /moon-topbar-hidden \.moon-topbar[\s\S]*?flex:0 0 0/);
 });
 
