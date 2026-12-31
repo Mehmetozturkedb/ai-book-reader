@@ -891,6 +891,27 @@
   }
   function bindEvents() {
     if (el.file) el.file.addEventListener("change", (event) => openBook(event.target.files && event.target.files[0]));
+    if ($("folderImportBtn")) $("folderImportBtn").addEventListener("click", async (event) => {
+      if (!window.NativeFolderImport || !window.NativeFolderImport.pickFolder) return;
+      event.preventDefault();
+      try {
+        const result = await window.NativeFolderImport.pickFolder();
+        if (!result || !result.files || !result.files.length) return;
+        const files = [];
+        for (const item of result.files) {
+          const data = await window.NativeFolderImport.readFile({ uri: item.uri });
+          const binary = atob(data.base64);
+          const bytes = new Uint8Array(binary.length);
+          for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+          files.push(new File([bytes], item.name, { type: item.mimeType || "application/octet-stream", lastModified: item.lastModified || Date.now() }));
+          Object.defineProperty(files[files.length - 1], "webkitRelativePath", { value: item.relativePath || item.name });
+        }
+        await importBookFolder(files);
+      } catch (error) {
+        console.error("Klasör seçimi başarısız:", error);
+        status("Klasör seçilemedi: " + (error.message || "Erişim hatası"), true);
+      }
+    });
     if ($("folderImportInput")) $("folderImportInput").addEventListener("change", event => importBookFolder(event.target.files));
     if (el.play) el.play.addEventListener("click", togglePlayback);
     if (el.seek) el.seek.addEventListener("change", () => {
