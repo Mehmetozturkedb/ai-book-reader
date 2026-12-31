@@ -2,7 +2,7 @@ name: AI Book Reader CI
 
 on:
   pull_request:
-    branches: [main, feature/core-app-js, feature/reading-sentence-progress, feature/reader-paper-textures, feature/in-book-search, feature/expanded-app-themes, feature/button-display-options, feature/colored-bookmarks, feature/chapter-list-panel, feature/bookshelf-reader-integration, feature/moon-reader-full-interface, perf/faster-folder-import, fix/add-shelf-row-background]
+    branches: [main, feature/core-app-js, feature/reading-sentence-progress, feature/reader-paper-textures, feature/in-book-search, feature/expanded-app-themes, feature/button-display-options, feature/colored-bookmarks, feature/chapter-list-panel, feature/bookshelf-reader-integration, feature/moon-reader-full-interface, perf/faster-folder-import, fix/add-shelf-row-background, feature/immersive-reader-entry]
   push:
     branches:
       - "automation/**"
@@ -11,6 +11,7 @@ on:
       - fix/remove-bookshelf-row-height-conflict
       - fix/add-shelf-row-background
       - feature/immersive-reader-entry
+      - feature/bookshelf-rating-filter
   workflow_dispatch:
 
 permissions:
