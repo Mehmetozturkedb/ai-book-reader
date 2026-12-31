@@ -209,3 +209,10 @@ body.bookshelf-empty-launch-active #libraryList.bookshelf-layout {
 /* Larger copy may need vertical scrolling on compact phones. */
 .launch-splash{overflow-y:auto}
 body.bookshelf-empty-launch-active #libraryList.bookshelf-layout{overflow-y:auto!important}
+
+
+/* Import progress: make both surrounding text lines 1.5x and keep the panel below the add button. */
+.first-screen-import-label{font-size:19.5px!important;line-height:1.4}
+.first-screen-import-detail{font-size:18px!important;line-height:1.4}
+.first-screen-import-progress{gap:10px;margin:16px auto 0}
+.first-screen-import-track{height:12px}
