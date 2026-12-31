@@ -798,9 +798,10 @@ body[data-button-display="both"] .transport-controls .play-btn {
 .library-panel.moon-fullscreen-library:not([hidden]) {
   background-color: #3c281b;
   background-image: url("../assets/bookshelf/bookshelf-original.jpg");
+  /* Keep the exact source image ratio and show it only once. */
   background-size: 100% auto;
   background-position: center top;
-  background-repeat: repeat-y;
+  background-repeat: no-repeat;
 }
 .library-panel.moon-fullscreen-library .library-list.bookshelf-layout {
   background-color: transparent;
