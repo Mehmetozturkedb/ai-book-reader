@@ -219,11 +219,12 @@
     const action=button.dataset.drawer;
     if(action==="files") $("folderImportBtn").click();
     else if(action==="options") $("toggleSettingsBtn").click();
+    else if(action==="net") window.alert("Net Kütüphanesi için şu anda ücretsiz ve güvenilir bir katalog bağlantısı tanımlı değil. Cihaz kitaplığınız çevrimdışı kullanılabilir.");
     else if(action==="bookmarks") {panel.hidden=true;$("toggleViewBtn").click();$("bookmarkList").scrollIntoView({behavior:"smooth",block:"start"});}
     else if(action==="theme") {document.body.classList.toggle("theme-light");}
     else if(action==="about") window.alert("AI Book Reader · PDF, EPUB ve TXT kitaplar için cihaz içi okuyucu.");
     else if(action==="exit") {if(window.Capacitor&&window.Capacitor.App&&window.Capacitor.App.exitApp)window.Capacitor.App.exitApp();else panel.hidden=true;}
-    else if(action==="recent") {filterCards("recent");}
+    else if(action==="recent") {filter.querySelector('input[name="moonSort"][value="recent"]').checked=true;applyFilters();}
   });
   $("moonCategoryBtn").addEventListener("click",()=>{more.hidden=true;syncCategories();categoryMenu.hidden=!categoryMenu.hidden;});
   $("moonFilterBtn").addEventListener("click",()=>{closeMenus();filter.hidden=false;});
@@ -247,8 +248,8 @@
     more.hidden=true;
     const action=button.dataset.more;
     if(action==="import") $("folderImportBtn").click();
-    else if(action==="default-cover") $("bookshelfBackgroundInput").click();
-    else if(action==="rebuild") {window.dispatchEvent(new Event("ai-book-reader-rebuild-covers"));window.location.reload();}
+    else if(action==="default-cover") window.alert("Varsayılan kitap kapağı seçimi henüz uygulanmadı. Kitapların mevcut PDF/EPUB kapakları korunuyor.");
+    else if(action==="rebuild") window.alert("Kapakları yeniden oluşturma işlemi henüz uygulanmadı. Mevcut kapaklar ve IndexedDB kayıtları korunuyor.");
     else if(action==="random") {const cards=allCards().filter((card)=>!card.hidden);if(cards.length)cards[Math.floor(Math.random()*cards.length)].click();}
     else if(action==="select") {allCards().forEach((card)=>card.classList.add("moon-selected"));}
     else window.alert("Bulut eşitleme şu anda etkin değil. Kitaplar cihazdaki IndexedDB kitaplığında saklanır.");
@@ -261,7 +262,7 @@
   $("moonSearchInput").addEventListener("change",()=>saveSearch($("moonSearchInput").value));
   $("moonSearchHistory").addEventListener("click",(event)=>{const button=event.target.closest("button");if(button)saveSearch(button.textContent.replace(/^◷　/,""));});
   document.addEventListener("keydown",(event)=>{if(event.key==="Escape"){drawer.hidden=true;filter.hidden=true;search.hidden=true;closeMenus();}});
-  if(genreSelect)genreSelect.addEventListener("change",()=>{if(genreSelect.value==="all")activeCategory=null;else if(genreSelect.value!=="read")activeCategory="genre";activeFolderPath="";categoryLabel();syncCategories();filterCards();});
+  if(genreSelect)genreSelect.addEventListener("change",()=>{activeCategory=genreSelect.value==="all"||genreSelect.value==="read"?null:"genre";activeFolderPath="";categoryLabel();syncCategories();filterCards();});
   const observer=new MutationObserver(()=>{decorate();});
   observer.observe(list,{childList:true,subtree:true});
   decorate();
