@@ -292,6 +292,9 @@
     const panel = $("chapterListPanel");
     const button = $("chapterListBtn");
     if (!panel) return;
+    const wasOpen = !panel.hidden;
+    if (open && !wasOpen) pushNavigationState();
+    if (!open && wasOpen && history.state && history.state.aiBookReaderNavigation) { history.back(); return; }
     panel.hidden = !open;
     if (button) button.setAttribute("aria-expanded", String(Boolean(open)));
     if (open) renderChapterList();
@@ -484,22 +487,70 @@
       if (tr) el.voice.value = tr.voiceURI;
     }
   }
+  let navigationReady = false;
+  let restoringNavigation = false;
   function showView(view) {
+    if (navigationReady && !restoringNavigation && state.view !== view) pushNavigationState();
     state.view = view;
     if (el.player) el.player.classList.toggle("active", view === "player");
     if (el.readerView) el.readerView.classList.toggle("active", view === "reader");
     const button = $("toggleViewBtn");
     if (button) button.textContent = view === "reader" ? "Ses Modu" : "Metin Modu";
   }
+  function currentNavigationState() {
+    const current = history.state && typeof history.state === "object" ? history.state : {};
+    return {
+      ...current,
+      aiBookReaderNavigation: true,
+      view: state.view,
+      settingsOpen: Boolean(el.settings && el.settings.classList.contains("open")),
+      chapterListOpen: Boolean($("chapterListPanel") && !$("chapterListPanel").hidden),
+      libraryOpen: Boolean(el.library && !el.library.hidden)
+    };
+  }
+  function pushNavigationState() {
+    try { history.pushState(currentNavigationState(), "", location.href); }
+    catch (error) { console.warn("Geri gezinme durumu oluşturulamadı:", error); }
+  }
+  function initializeNavigationState() {
+    try {
+      const current = history.state && typeof history.state === "object" ? history.state : {};
+      if (!current.aiBookReaderNavigation) history.replaceState({ ...current, ...currentNavigationState() }, "", location.href);
+      navigationReady = true;
+    } catch (error) { console.warn("Geri gezinme başlatılamadı:", error); }
+  }
+  function restoreNavigationState(nav) {
+    const target = nav && nav.aiBookReaderNavigation ? nav : { view: "player", settingsOpen: false, chapterListOpen: false, libraryOpen: false };
+    restoringNavigation = true;
+    showView(target.view === "reader" ? "reader" : "player");
+    restoringNavigation = false;
+    if (el.settings) {
+      el.settings.classList.toggle("open", Boolean(target.settingsOpen));
+      el.settings.setAttribute("aria-hidden", String(!target.settingsOpen));
+    }
+    const chapterPanel = $("chapterListPanel");
+    if (chapterPanel) {
+      chapterPanel.hidden = !target.chapterListOpen;
+      const chapterButton = $("chapterListBtn");
+      if (chapterButton) chapterButton.setAttribute("aria-expanded", String(Boolean(target.chapterListOpen)));
+      if (target.chapterListOpen) renderChapterList();
+    }
+    if (el.library) el.library.hidden = !target.libraryOpen;
+    state.libraryHistoryOpen = Boolean(target.libraryOpen);
+  }
+  function navigateBack() {
+    if (history.state && history.state.aiBookReaderNavigation) history.back();
+    else if (el.library && !el.library.hidden) closeLibraryPanel();
+    else if (el.settings && el.settings.classList.contains("open")) openSettings(false);
+    else if ($("chapterListPanel") && !$("chapterListPanel").hidden) openChapterList(false);
+    else if (state.view === "reader") showView("player");
+    else if (window.Capacitor && window.Capacitor.App && window.Capacitor.App.exitApp) window.Capacitor.App.exitApp();
+  }
   function openLibraryPanel() {
     if (!el.library) return;
     if (!state.libraryHistoryOpen) {
-      try {
-        history.pushState({ ...(history.state || {}), aiBookReaderOverlay: "library" }, "", location.href);
-        state.libraryHistoryOpen = true;
-      } catch (error) {
-        console.warn("Kitaplık geri gezinme durumu oluşturulamadı:", error);
-      }
+      pushNavigationState();
+      state.libraryHistoryOpen = true;
     }
     el.library.hidden = false;
     refreshLibrary();
@@ -512,14 +563,14 @@
     if (el.library) el.library.hidden = true;
     showView("player");
   }
-  window.addEventListener("popstate", () => {
-    if (!state.libraryHistoryOpen) return;
-    state.libraryHistoryOpen = false;
-    if (el.library) el.library.hidden = true;
-    showView("player");
+  window.addEventListener("popstate", (event) => {
+    restoreNavigationState(event.state);
   });
   function openSettings(open) {
     if (!el.settings) return;
+    const wasOpen = el.settings.classList.contains("open");
+    if (open && !wasOpen) pushNavigationState();
+    if (!open && wasOpen && history.state && history.state.aiBookReaderNavigation) { history.back(); return; }
     el.settings.classList.toggle("open", open);
     el.settings.setAttribute("aria-hidden", String(!open));
   }
@@ -986,7 +1037,9 @@
     if ($("addBookmarkBtn")) $("addBookmarkBtn").addEventListener("click", addCurrentBookmark);
     if ($("chapterListBtn")) $("chapterListBtn").addEventListener("click", () => openChapterList($("chapterListPanel").hidden));
     if ($("closeChapterListBtn")) $("closeChapterListBtn").addEventListener("click", () => openChapterList(false));
-    if ($("toggleViewBtn")) $("toggleViewBtn").addEventListener("click", () => showView(state.view === "player" ? "reader" : "player"));
+    if ($("toggleViewBtn")) $("toggleViewBtn").addEventListener("click", () => {
+      showView(state.view === "player" ? "reader" : "player");
+    });
     if ($("toggleSettingsBtn")) $("toggleSettingsBtn").addEventListener("click", () => openSettings(true));
     if ($("toggleLibraryBtn")) $("toggleLibraryBtn").addEventListener("click", openLibraryPanel);
     if ($("closeLibraryBtn")) $("closeLibraryBtn").addEventListener("click", closeLibraryPanel);
@@ -1006,9 +1059,19 @@
       const node = $(id); if (node) { node.addEventListener("input", applySettings); node.addEventListener("change", applySettings); }
     });
     document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" || event.key === "BrowserBack") {
+        event.preventDefault();
+        navigateBack();
+        return;
+      }
       if (event.target && ["INPUT", "SELECT", "TEXTAREA"].includes(event.target.tagName)) return;
       if (event.code === "Space" && state.book) { event.preventDefault(); togglePlayback(); }
     });
+    if (window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()) {
+      window.CapacitorAppBackHandlerReady = true;
+      document.addEventListener("backbutton", (event) => { event.preventDefault(); navigateBack(); });
+    }
+    initializeNavigationState();
     window.addEventListener("beforeunload", () => { stop(); if (state.sleepTimer) clearTimeout(state.sleepTimer); });
     window.addEventListener("focus", receiveSharedCover);
     document.addEventListener("resume", receiveSharedCover);
