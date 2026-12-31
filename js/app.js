@@ -1209,7 +1209,7 @@
             const binary = atob(data.base64);
             const bytes = new Uint8Array(binary.length);
             for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
-            const file = new File([bytes], item.name, { type: item.mimeType || "application/octet-stream", lastModified: item.lastModified || Date.now() });
+            const file = new File([bytes], item.name, { type: item.mimeType || "application/octet-stream", lastModified: Number.isFinite(Number(item.lastModified)) ? Number(item.lastModified) : 0 });
             Object.defineProperty(file, "webkitRelativePath", { value: item.relativePath || item.name });
             await importBookFolder([file], counts, true);
           } catch (fileError) {
