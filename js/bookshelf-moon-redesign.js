@@ -11,7 +11,7 @@
   const genreSelect = document.getElementById("bookshelfGenreFilter");
   const ui = document.createElement("div");
   ui.className = "moon-library-controls";
-  ui.innerHTML = '<div class="moon-control-left"><button type="button" class="moon-control-btn" id="moonGenreBtn">Türler <span aria-hidden="true">⌄</span></button><div class="moon-genre-menu" id="moonGenreMenu" hidden><div class="moon-menu-title">Kitap türü</div><div id="moonGenreOptions"></div><button type="button" class="moon-menu-reset" id="moonGenreReset">Bütün kitaplar</button></div></div><div class="moon-control-right"><button type="button" class="moon-control-btn moon-filter-btn" id="moonFilterBtn"><span aria-hidden="true">☷</span> Filtrele</button><button type="button" class="moon-control-btn" id="moonShelfSettingsBtn" aria-label="Raf ayarları">⚙</button></div>';
+  ui.innerHTML = '<div class="moon-control-left"><button type="button" class="moon-control-btn" id="moonGenreBtn">Tüm kitaplar <span aria-hidden="true">🔽</span></button><div class="moon-genre-menu" id="moonGenreMenu" hidden><div class="moon-menu-title">Kitap türü</div><div id="moonGenreOptions"></div><button type="button" class="moon-menu-reset" id="moonGenreReset">Bütün kitaplar</button></div></div><div class="moon-control-right"><button type="button" class="moon-control-btn moon-filter-btn" id="moonFilterBtn"><span aria-hidden="true">☷</span> Filtrele</button><button type="button" class="moon-control-btn" id="moonShelfSettingsBtn" aria-label="Raf ayarları">⚙</button></div>';
   const heading = panel.querySelector(".library-heading");
   if (heading) heading.insertAdjacentElement("afterend", ui); else panel.prepend(ui);
   const modal = document.createElement("div");
@@ -24,6 +24,9 @@
   const genreOptions = ui.querySelector("#moonGenreOptions");
   function syncGenres() {
     if (!genreSelect || !genreOptions) return;
+    const genreButton = ui.querySelector("#moonGenreBtn");
+    const selectedOption = genreSelect.options[genreSelect.selectedIndex];
+    if (genreButton && selectedOption) genreButton.firstChild.textContent = selectedOption.textContent + " ";
     genreOptions.replaceChildren();
     Array.from(genreSelect.options).forEach((option) => {
       const b = document.createElement("button");
