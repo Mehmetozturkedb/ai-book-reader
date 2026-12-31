@@ -1738,3 +1738,18 @@ body[data-button-display="both"] .transport-controls .play-btn {
   .library-panel.moon-fullscreen-library .bookshelf-shelf .moon-book-cover-image,
   .library-panel.moon-fullscreen-library .bookshelf-shelf .moon-book-cover-fallback { height:clamp(68px,14vh,118px) !important; }
 }
+
+
+/* Older Android System WebView fallbacks for viewport and visual effects. */
+@supports not (height:100dvh) {
+  .library-panel.moon-fullscreen-library:not([hidden]) { height:100vh; max-height:100vh; }
+  .library-panel.moon-fullscreen-library .library-list.bookshelf-layout { min-height:0 !important; }
+}
+@supports not (backdrop-filter:blur(1px)) {
+  .moon-genre-menu,.moon-more-menu,.moon-filter-dialog,.moon-drawer { background:rgba(34,37,43,.98); }
+}
+@supports not (color:color-mix(in srgb, black, white)) {
+  .library-panel.moon-fullscreen-library .moon-topbar { background:rgba(36,39,44,1); }
+  .library-panel.moon-fullscreen-library .moon-library-controls { background:rgba(32,35,40,1); }
+}
+.library-panel.moon-fullscreen-library .shelf-row { background-repeat:no-repeat; }
