@@ -801,9 +801,15 @@
         (selectedCategory === "read" ? Boolean(book.completed) : categoryFor(book) === selectedCategory));
       el.libraryList.replaceChildren();
       if (!books.length) {
-        const empty = document.createElement("p"); empty.className = "placeholder";
-        empty.textContent = "Henüz kayıtlı kitap yok. Dosya Aç ile bir kitap ekleyebilirsiniz.";
-        el.libraryList.appendChild(empty); return;
+        const empty = document.createElement("div");
+        empty.className = "bookshelf-empty-state";
+        const addButton = document.createElement("label");
+        addButton.className = "bookshelf-empty-add";
+        addButton.htmlFor = "fileInput";
+        addButton.textContent = "Dosya ekle";
+        empty.appendChild(addButton);
+        el.libraryList.appendChild(empty);
+        return;
       }
       if (!visibleBooks.length) {
         const empty = document.createElement("p"); empty.className = "bookshelf-empty-filter";
