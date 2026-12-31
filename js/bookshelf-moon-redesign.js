@@ -72,8 +72,8 @@
     const sort = modal.querySelector('input[name="moonSort"]:checked')?.value || "manual";
     if (sort !== "manual") {
       const sorted = cards.slice().sort((a, b) => {
-        const av = (a.querySelector(".library-item-info strong")?.textContent || "").toLocaleLowerCase("tr-TR");
-        const bv = (b.querySelector(".library-item-info strong")?.textContent || "").toLocaleLowerCase("tr-TR");
+        const av = (a.dataset.bookTitle || "").toLocaleLowerCase("tr-TR");
+        const bv = (b.dataset.bookTitle || "").toLocaleLowerCase("tr-TR");
         if (sort === "date") return Number(b.dataset.addedAt || 0) - Number(a.dataset.addedAt || 0);
         return av.localeCompare(bv, "tr");
       });
