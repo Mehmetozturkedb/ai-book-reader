@@ -9,7 +9,9 @@ const index = fs.readFileSync(path.join(root, "index.html"), "utf8");
 const css = fs.readFileSync(path.join(root, "css", "bookshelf-empty-state.css"), "utf8");
 
 assert.match(app, /empty\.className = "bookshelf-empty-state"/, "An empty library must render its dedicated launch surface.");
-assert.match(app, /addButton\.htmlFor = "fileInput"/, "The centered action must open the existing file picker.");
+assert.match(app, /addButton\.type = "button"/, "The centered action must be a real button.");
+assert.match(app, /window\.NativeFolderImport && window\.NativeFolderImport\.pickFolder && folderButton/, "Android must use the native complete-folder picker.");
+assert.match(app, /folderInput\.click\(\)/, "Browsers must use the directory picker fallback.");
 assert.match(app, /addButton\.textContent = "Dosya ekle"/, "The empty bookshelf action must be labelled Dosya ekle.");
 assert.match(index, /css\/bookshelf-empty-state\.css/, "The empty bookshelf styles must be loaded.");
 assert.match(css, /assets\/shelf-row\.webp/, "The empty launch surface must reuse the existing wooden texture.");
