@@ -16,8 +16,9 @@ on:
       - feature/moon-reader-full-interface
       - fix/library-back-navigation-player
       - perf/faster-folder-import
+      - feature/bookshelf-four-book-pagination
   pull_request:
-    branches: [feature/reader-paper-textures, feature/in-book-search, feature/button-display-options, feature/colored-bookmarks, feature/chapter-list-panel, feature/bookshelf-reader-integration, feature/moon-reader-bookshelf-redesign, feature/moon-reader-full-interface]
+    branches: [feature/reader-paper-textures, feature/in-book-search, feature/button-display-options, feature/colored-bookmarks, feature/chapter-list-panel, feature/bookshelf-reader-integration, feature/moon-reader-bookshelf-redesign, feature/moon-reader-full-interface, perf/faster-folder-import]
   workflow_dispatch:
 
 permissions:
