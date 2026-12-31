@@ -875,7 +875,7 @@
         if (book.pinned) {
           const pinnedMarker = document.createElement("span");
           pinnedMarker.className = "book-card-pinned-marker";
-          pinnedMarker.textContent = "📌";
+          pinnedMarker.textContent = "🔖";
           pinnedMarker.setAttribute("role", "img");
           pinnedMarker.setAttribute("aria-label", "Başa tutturulmuş kitap");
           pinnedMarker.title = "Başa tutturulmuş";
@@ -1016,10 +1016,10 @@
       track.setAttribute("aria-valuemin", "0");
       const fill = document.createElement("div");
       fill.className = "first-screen-import-fill";
-      track.appendChild(fill);
       const detail = document.createElement("div");
       detail.className = "first-screen-import-detail";
-      panel.append(label, track, detail);
+      track.append(fill, label);
+      panel.append(track, detail);
       emptyState.appendChild(panel);
     }
     const processed = Math.min(counts.processed || 0, counts.total || 0);
@@ -1033,7 +1033,7 @@
     track.setAttribute("aria-valuenow", String(processed));
     panel.querySelector(".first-screen-import-fill").style.width = percent + "%";
     panel.querySelector(".first-screen-import-detail").textContent =
-      percent + "% tamamlandı" + (counts.failed ? " · " + counts.failed + " başarısız" : "");
+      percent + "% yüklendi" + (counts.failed ? " · " + counts.failed + " başarısız" : "");
   }
   async function importBookFolder(fileList, progressState, deferRefresh) {
     const input = $("folderImportInput");
