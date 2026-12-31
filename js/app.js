@@ -1282,25 +1282,40 @@
         if (progress) { progress.max = Math.max(1, counts.total); progress.value = 0; }
         if (detail) detail.textContent = "Klasördeki dosyalar sırayla hazırlanıyor…";
         updateFirstScreenImportProgress(counts);
-        // Read and import one file at a time to limit peak memory use on Android.
-        for (const item of result.files) {
-          try {
-            const data = await window.NativeFolderImport.readFile({ uri: item.uri });
-            const binary = atob(data.base64);
-            const bytes = new Uint8Array(binary.length);
-            for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
-            const file = new File([bytes], item.name, { type: item.mimeType || "application/octet-stream", lastModified: Number.isFinite(Number(item.lastModified)) ? Number(item.lastModified) : 0 });
-            Object.defineProperty(file, "webkitRelativePath", { value: item.relativePath || item.name });
-            await importBookFolder([file], counts, true);
-          } catch (fileError) {
-            counts.failed++;
-            counts.processed++;
-            console.warn("Klasör dosyası okunamadı:", item.name, fileError);
-            if (ratio) ratio.textContent = counts.imported + " / " + counts.total;
-            if (progress) progress.value = counts.processed;
-            if (detail) detail.textContent = counts.processed + " / " + counts.total + " dosya işlendi" + (counts.skipped ? " · " + counts.skipped + " yinelenen atlandı" : "") + (counts.failed ? " · " + counts.failed + " başarısız" : "");
-            updateFirstScreenImportProgress(counts);
+        // Read at most two files concurrently, then parse/save that small batch.
+        // The old one-by-one bridge round-trip left the phone idle between every
+        // file read and parser start; a bounded batch overlaps I/O without loading
+        // the entire folder into memory.
+        const batchSize = 2;
+        for (let offset = 0; offset < result.files.length; offset += batchSize) {
+          const batchItems = result.files.slice(offset, offset + batchSize);
+          const readResults = await Promise.all(batchItems.map(async (item) => {
+            try {
+              const data = await window.NativeFolderImport.readFile({ uri: item.uri });
+              const binary = atob(data.base64);
+              const bytes = new Uint8Array(binary.length);
+              for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+              const file = new File([bytes], item.name, { type: item.mimeType || "application/octet-stream", lastModified: Number.isFinite(Number(item.lastModified)) ? Number(item.lastModified) : 0 });
+              Object.defineProperty(file, "webkitRelativePath", { value: item.relativePath || item.name });
+              return { file, item };
+            } catch (error) {
+              return { error, item };
+            }
+          }));
+          const readyFiles = [];
+          for (const resultItem of readResults) {
+            if (resultItem.file) readyFiles.push(resultItem.file);
+            else {
+              counts.failed++;
+              counts.processed++;
+              console.warn("Klasör dosyası okunamadı:", resultItem.item.name, resultItem.error);
+            }
           }
+          if (readyFiles.length) await importBookFolder(readyFiles, counts, true);
+          if (ratio) ratio.textContent = counts.imported + " / " + counts.total;
+          if (progress) progress.value = counts.processed;
+          if (detail) detail.textContent = counts.processed + " / " + counts.total + " dosya işlendi" + (counts.skipped ? " · " + counts.skipped + " yinelenen atlandı" : "") + (counts.failed ? " · " + counts.failed + " başarısız" : "");
+          updateFirstScreenImportProgress(counts);
         }
         updateFirstScreenImportProgress(counts);
         await refreshLibrary();
