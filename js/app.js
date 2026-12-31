@@ -610,7 +610,8 @@
       form.elements[key].value = record[key] == null ? (key === "title" ? record.fileName || "" : "") : record[key];
     });
     const category = form.elements.category;
-    const allCategories = Array.from(new Set([...BOOK_CATEGORIES, ...(record.category ? [record.category] : [])]));
+    const savedCategories = (() => { try { const value = JSON.parse(localStorage.getItem("aiBookReaderGenres") || "null"); return Array.isArray(value) ? value : []; } catch (_) { return []; } })();
+    const allCategories = Array.from(new Set([...BOOK_CATEGORIES, ...savedCategories, ...(record.category ? [record.category] : [])]));
     category.replaceChildren(...allCategories.map((name) => { const option = document.createElement("option"); option.value = name; option.textContent = name; return option; }));
     category.value = record.category || "Dram";
     // Browsers intentionally do not reveal an absolute local file path.
