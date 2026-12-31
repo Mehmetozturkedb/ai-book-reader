@@ -9,6 +9,7 @@ const index = fs.readFileSync(path.join(root, "index.html"), "utf8");
 const css = fs.readFileSync(path.join(root, "css", "bookshelf-empty-state.css"), "utf8");
 const style = fs.readFileSync(path.join(root, "css", "style.css"), "utf8");
 const launch = fs.readFileSync(path.join(root, "js", "bookshelf-launch-screen.js"), "utf8");
+const nativeInstaller = fs.readFileSync(path.join(root, "scripts", "install-native-android.mjs"), "utf8");
 
 assert.match(app, /empty\.className = "bookshelf-empty-state"/, "An empty library must render its dedicated launch surface.");
 assert.match(app, /addButton\.type = "button"/, "The centered action must be a real button.");
@@ -54,3 +55,7 @@ assert.match(launch, /addButton\.insertAdjacentElement\("afterend",progress\)/, 
 assert.match(css, /\.launch-app-name\{[^}]*font:800 clamp\(28px/, "The launch app name must be prominent.");
 assert.match(css, /\.first-screen-import-label\{font-size:19\.5px!important/, "The import count must be enlarged.");
 assert.match(css, /\.first-screen-import-detail\{font-size:18px!important/, "The import percentage must be enlarged.");
+
+assert.match(nativeInstaller, /setStatusBarColor\(Color\.TRANSPARENT\)/, "Android status bar must remain transparent.");
+assert.match(nativeInstaller, /SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN/, "The launch screen must draw behind the status bar.");
+assert.match(nativeInstaller, /SYSTEM_UI_FLAG_LIGHT_STATUS_BAR/, "Status bar icons must remain visible over the light wooden background.");
