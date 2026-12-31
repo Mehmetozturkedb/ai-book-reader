@@ -1007,8 +1007,11 @@
     if (progress) { progress.max = Math.max(1, counts.total); progress.value = counts.processed; }
     if (detail) detail.textContent = total ? "Dosyalar hazırlanıyor…" : "Desteklenen PDF, EPUB veya TXT dosyası bulunamadı.";
     try {
-      const existing = await window.BookLibrary.list();
-      const known = new Set(existing.map(book => (book.filePath || book.fileName || "").toLocaleLowerCase("tr-TR")));
+      if (!counts.knownPaths) {
+        const existing = await window.BookLibrary.list();
+        counts.knownPaths = new Set(existing.map(book => (book.filePath || book.fileName || "").toLocaleLowerCase("tr-TR")));
+      }
+      const known = counts.knownPaths;
       const worker = async () => {
         while (true) {
           const index = nextIndex++;
