@@ -930,7 +930,11 @@
       if (el.searchStatus) el.searchStatus.textContent = "Kitapta ara";
       state.bookId = savedRecord ? savedRecord.id : makeBookId();
       renderBook(); showView("reader"); refreshBookmarks();
-      if (el.library && !el.library.hidden && !state.libraryHistoryOpen) el.library.hidden = true;
+      if (el.library && !el.library.hidden && !state.libraryHistoryOpen) {
+        el.library.hidden = true;
+        try { history.replaceState(currentNavigationState(), "", location.href); }
+        catch (navigationError) { console.warn("Okuma ekranı gezinme durumu güncellenemedi:", navigationError); }
+      }
       if (savedRecord && window.BookLibrary) {
         const metadataPatch = {};
         ["author","publicationDate","firstPublicationYear","translator","description","language","publisher","filePath"].forEach((key) => {
