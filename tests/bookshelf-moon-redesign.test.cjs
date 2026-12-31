@@ -152,7 +152,14 @@ test("bookshelf top buttons hide while scrolling down and reappear while scrolli
 test("every visible book card uses the same grid-cell dimensions regardless of source cover ratio", () => {
   const finalSizing = css.slice(css.lastIndexOf("Final cover-size normalization"));
   assert.match(finalSizing, /\.bookshelf-shelf > \.moon-book-card[\s\S]*?width:100% !important[\s\S]*?aspect-ratio:2 \/ 3 !important/);
-  assert.match(finalSizing, /\.moon-book-cover-image,[\s\S]*?width:100% !important[\s\S]*?height:100% !important[\s\S]*?object-fit:cover !important/);
+  assert.match(finalSizing, /\.moon-book-cover-image,[\s\S]*?width:100% !important[\s\S]*?height:100% !important[\s\S]*?object-fit:contain !important/);
+  assert.doesNotMatch(finalSizing, /object-fit:cover !important/);
+});
+
+
+test("reopening the bookshelf restores both legacy and direction-aware topbar states", () => {
+  assert.match(redesign, /panel\.classList\.remove\("moon-controls-hidden", "moon-topbar-hidden"\)/);
+  assert.match(redesign, /function showShelfTopbar\(\)\s*\{\s*panel\.classList\.remove\("moon-topbar-hidden", "moon-controls-hidden"\)/);
 });
 
 
