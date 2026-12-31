@@ -902,7 +902,10 @@
             const file = new File([record.blob], record.fileName, { type: record.mimeType || record.blob.type || "" });
             await openBook(file, record);
             if (state.bookId === record.id) { setPosition(record.chapterIndex || 0, record.paragraphIndex || 0, record.completed); status("Kaldığınız yerden açıldı"); }
-            closeLibraryPanel();
+            // openBook already hides the initial bookshelf when no history entry exists.
+            // Only close here when the library is still visible; otherwise closeLibraryPanel()
+            // would switch the freshly opened book back to the legacy audio player view.
+            if (el.library && !el.library.hidden) closeLibraryPanel();
           } catch (error) { status(error.message || "Kitap açılamadı", true); }
         });
         activeShelf.appendChild(item);
