@@ -96,15 +96,27 @@ public class NativeFolderImportPlugin extends Plugin {
         String value = call.getString("uri");
         if (value == null) { call.reject("Dosya yolu eksik."); return; }
         try (InputStream in = getContext().getContentResolver().openInputStream(Uri.parse(value));
-             ByteArrayOutputStream out = new ByteArrayOutputStream()) {
+             ByteArrayOutputStream encoded = new ByteArrayOutputStream()) {
             if (in == null) throw new IllegalStateException("Dosya açılamadı.");
-            byte[] buffer = new byte[16384]; int n;
-            while ((n = in.read(buffer)) != -1) {
-                if (out.size() + n > 100 * 1024 * 1024) throw new IllegalArgumentException("Dosya 100 MB sınırını aşıyor.");
-                out.write(buffer, 0, n);
+            // Encode while reading so we do not also retain a second full-size
+            // raw byte array via ByteArrayOutputStream.toByteArray().
+            android.util.Base64OutputStream base64 = new android.util.Base64OutputStream(encoded, Base64.NO_WRAP);
+            byte[] buffer = new byte[16384];
+            int n;
+            long totalBytes = 0;
+            try {
+                while ((n = in.read(buffer)) != -1) {
+                    totalBytes += n;
+                    if (totalBytes > 100L * 1024L * 1024L) {
+                        throw new IllegalArgumentException("Dosya 100 MB sınırını aşıyor.");
+                    }
+                    base64.write(buffer, 0, n);
+                }
+            } finally {
+                base64.close();
             }
             JSObject result = new JSObject();
-            result.put("base64", Base64.encodeToString(out.toByteArray(), Base64.NO_WRAP));
+            result.put("base64", encoded.toString("US-ASCII"));
             call.resolve(result);
         } catch (Exception error) { call.reject("Dosya okunamadı: " + error.getMessage(), error); }
     }
