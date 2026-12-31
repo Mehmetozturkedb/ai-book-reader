@@ -6,6 +6,7 @@
   const BOOK_GENRES_KEY = "aiBookReaderBookGenres";
   const SETTINGS_KEY = "aiBookReaderShelfSettings";
   const BACKGROUND_KEY = "aiBookReaderShelfBackground";
+  const DEFAULT_PHOTO_MIGRATION_KEY = "aiBookReaderOriginalShelfPhotoV1";
   const defaults = ["Dram", "Gerilim", "Biyografi", "Distopya", "Fantastik", "Bilim kurgu", "Tarih", "Şiir"];
   let rendering = false;
   const allCards = new Map();
@@ -177,6 +178,14 @@
     next.push(value); write(GENRES_KEY, next); input.value = ""; fillGenreFilter(); render();
   }
   function init() {
+    // One-time migration: remove the previously saved shelf background so the
+    // committed original bookshelf photo becomes visible on existing installs.
+    try {
+      if (localStorage.getItem(DEFAULT_PHOTO_MIGRATION_KEY) !== "1") {
+        localStorage.removeItem(BACKGROUND_KEY);
+        localStorage.setItem(DEFAULT_PHOTO_MIGRATION_KEY, "1");
+      }
+    } catch (_) { /* Storage may be unavailable. */ }
     const cfg = settings();
     if ($("bookshelfCount")) $("bookshelfCount").value = String(cfg.shelves || 5);
     if ($("booksPerShelf")) $("booksPerShelf").value = String(cfg.perShelf || 4);
