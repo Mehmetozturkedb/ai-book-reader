@@ -196,8 +196,16 @@
       return Number(b.dataset.addedAt||0)-Number(a.dataset.addedAt||0);
     });
     const fragment=document.createDocumentFragment();
-    const shelves=Array.from({length:5},()=>{const row=document.createElement("section");row.className="bookshelf-shelf";fragment.appendChild(row);return row;});
-    sorted.forEach((card,index)=>shelves[Math.min(4,Math.floor(index*5/Math.max(sorted.length,1)))].appendChild(card));
+    const shelfCount=Math.ceil(sorted.length/4);
+    const shelves=Array.from({length:shelfCount},(_,index)=>{
+      const row=document.createElement("section");
+      row.className="bookshelf-shelf shelf-row";
+      row.setAttribute("role","group");
+      row.setAttribute("aria-label","Kitap rafı "+(index+1));
+      fragment.appendChild(row);
+      return row;
+    });
+    sorted.forEach((card,index)=>shelves[Math.floor(index/4)].appendChild(card));
     list.replaceChildren(fragment);
     filterCards();
   }

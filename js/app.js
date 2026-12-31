@@ -809,7 +809,8 @@
         empty.textContent = "Bu türde henüz kitap yok.";
         el.libraryList.appendChild(empty); return;
       }
-      const shelfNodes = Array.from({ length: 5 }, (_, shelfIndex) => {
+      const renderedBooks = visibleBooks;
+      const shelfNodes = Array.from({ length: Math.ceil(renderedBooks.length / 4) }, (_, shelfIndex) => {
         const shelf = document.createElement("div");
         shelf.className = "bookshelf-shelf shelf-row";
         shelf.setAttribute("role", "group");
@@ -817,8 +818,8 @@
         el.libraryList.appendChild(shelf);
         return shelf;
       });
-      visibleBooks.forEach((book, bookIndex) => {
-        const shelfIndex = Math.min(4, Math.floor(bookIndex * 5 / visibleBooks.length));
+      renderedBooks.forEach((book, bookIndex) => {
+        const shelfIndex = Math.floor(bookIndex / 4);
         const activeShelf = shelfNodes[shelfIndex];
         const item = document.createElement("div"); item.className = "library-item book-card moon-book-card";
         item.dataset.bookId = book.id; item.dataset.addedAt = String(book.updatedAt || 0);
@@ -905,6 +906,7 @@
         });
         activeShelf.appendChild(item);
       });
+
     } catch (error) {
       console.error(error);
       el.libraryList.textContent = "Cihaz kitaplığı açılamadı: " + (error.message || "Bilinmeyen hata");
