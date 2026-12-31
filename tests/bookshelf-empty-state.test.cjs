@@ -24,7 +24,12 @@ assert.match(css, /align-items:center[\s\S]*justify-content:center/, "The file a
 console.log("Wooden empty bookshelf launch screen checks passed.");
 
 assert.match(app, /function updateFirstScreenImportProgress\(counts\)/, "The first launch screen must show import progress.");
-assert.match(app, /counts\.imported \+ " kitap eklendi · " \+ remaining \+ " kitap kaldı"/, "The progress label must show added and remaining books.");
+assert.match(app, /counts\.imported \+ " \/ " \+ total \+ " Kitap yüklendi"/, "The progress label must show imported books out of the total.");
 assert.match(app, /updateFirstScreenImportProgress\(counts\)/, "The first-screen progress must update while importing.");
 assert.match(css, /\.first-screen-import-fill[\s\S]*?background:#1677e8/, "The completed progress portion must be blue.");
 assert.match(css, /\.first-screen-import-track[\s\S]*?background:#addcff/, "The remaining progress portion must be light blue.");
+
+assert.match(app, /pinnedMarker\.textContent = "🔖"/, "Pinned books must use the bookmark marker.");
+assert.match(app, /track\.append\(fill, label\)/, "The book count label must be centered over the full progress track.");
+assert.match(css, /\.first-screen-import-label[\\s\\S]*?justify-content:center/, "The progress count must be centered inside the bar.");
+assert.match(app, /percent \+ "% yüklendi"/, "The percentage must appear below the progress bar.");
