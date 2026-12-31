@@ -130,3 +130,10 @@ test("pinned books show a visible pin marker and the cover options button is nud
   assert.match(css, /\.book-card-pinned-marker[\s\S]*?background:var\(--accent\)/, "The pinned marker must use the selected theme accent.");
   assert.match(css, /\.book-card-options\s*\{[\s\S]*?left:8px/);
 });
+
+
+test("all bookshelf covers use a uniform card ratio and fill the same fixed card area", () => {
+  assert.match(css, /\.library-item\.book-card\.moon-book-card\s*\{[\s\S]*?aspect-ratio:\s*\.68/);
+  assert.match(css, /\.moon-book-card\s*>\s*\.moon-book-cover-image,[\s\S]*?height:\s*100%/);
+  assert.match(css, /\.moon-book-card\s*>\s*\.moon-book-cover-fallback[\s\S]*?object-fit:\s*cover/);
+});
