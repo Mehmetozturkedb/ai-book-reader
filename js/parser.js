@@ -216,7 +216,7 @@
       title: bookTitle,
       author,
       publicationDate,
-      firstPublicationYear: (publicationDate.match(/(?:18|19|20)\\d{2}/) || [])[0] || "",
+      firstPublicationYear: (publicationDate.match(/(?:18|19|20)\d{2}/) || [])[0] || "",
       description,
       language,
       publisher,
