@@ -1,0 +1,12 @@
+"use strict";
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+const root = path.resolve(__dirname, "..");
+const html = fs.readFileSync(path.join(root, "index.html"), "utf8");
+const css = fs.readFileSync(path.join(root, "css/bookshelf-drawer-banner.css"), "utf8");
+assert.match(html, /css\/bookshelf-drawer-banner\.css/);
+assert.match(css, /\.moon-drawer-banner::before/);
+assert.match(css, /content:\s*"☾"/);
+assert.match(css, /linear-gradient\(135deg/);
+console.log("Bookshelf drawer banner checks passed.");
