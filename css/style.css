@@ -775,16 +775,26 @@ body[data-button-display="both"] .transport-controls .play-btn {
 }
 
 
-/* Default to the user's exact uploaded bookshelf photograph.
-   Preserve its aspect ratio and do not crop, filter, or round the image. */
-.library-panel.moon-fullscreen-library .library-list.bookshelf-layout {
-  background-image: var(--bookshelf-custom-image, url("../assets/bookshelf/bookshelf-original.jpg"));
+/* The original uploaded photo is the single continuous bookshelf surface.
+   Existing installs get the same default after the one-time storage migration. */
+.library-panel.moon-fullscreen-library:not([hidden]) {
+  background-color: #3c281b;
+  background-image: url("../assets/bookshelf/bookshelf-original.jpg");
   background-size: 100% auto;
   background-position: center top;
   background-repeat: repeat-y;
 }
-.library-panel.moon-fullscreen-library .library-list.bookshelf-layout .bookshelf-shelf {
+.library-panel.moon-fullscreen-library .library-list.bookshelf-layout {
+  background-color: transparent;
+  background-image: var(--bookshelf-custom-image, none);
+  background-size: 100% auto;
+  background-position: center top;
+  background-repeat: repeat-y;
+}
+.library-panel.moon-fullscreen-library .bookshelf-shelf {
   background: transparent !important;
   background-image: none !important;
+  border: 0 !important;
+  border-radius: 0 !important;
   box-shadow: none !important;
 }
