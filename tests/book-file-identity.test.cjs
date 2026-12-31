@@ -42,5 +42,5 @@ test("same file is found by path or by identical fingerprint", async () => {
 test("a changed file at the same path is not mistaken for the saved copy", async () => {
   const record = { id: "book-1", fileName: "Kitap.epub", filePath: "Raf/Kitap.epub", fileSize: 1200, fileLastModified: 42 };
   const identity = loadIdentity([record]);
-  assert.equal(await identity.findExistingBookRecord({ name: "Kitap.epub", size: 1400, lastModified: 43 }, "Raf/Kitap.epub"), null);
+  assert.equal(await identity.findExistingBookRecord({ name: "Kitap.epub", size: 1400, lastModified: 43 }, "Raf/Kitap.epub"), undefined);
 });
