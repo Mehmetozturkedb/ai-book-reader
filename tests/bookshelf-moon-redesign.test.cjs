@@ -7,6 +7,7 @@ const app = fs.readFileSync("js/app.js", "utf8");
 const redesign = fs.readFileSync("js/bookshelf-moon-redesign.js", "utf8");
 const css = fs.readFileSync("css/style.css", "utf8");
 const library = fs.readFileSync("js/library.js", "utf8");
+const shelfData = fs.readFileSync("js/bookshelf-data.js", "utf8");
 
 test("Moon bookshelf controller is loaded by the app", () => {
   assert.match(html, /js\/bookshelf-moon-redesign\.js/);
@@ -23,7 +24,9 @@ test("filter panel includes requested sort, read state, layout and file type", (
   for (const key of ["Kitap Adı", "Yazar", "İçe Aktarma Zamanı", "Depolama Klasörü", "Son liste", "moonUnread", "moonReading", "moonFinished", "data-layout", "moonFileType"]) assert.ok(redesign.includes(key));
 });
 test("folder categories use saved book paths and filter metadata", () => {
-  assert.match(app, /parts\.slice\(1, -1\)\.join\(" › "\)/);
+  assert.match(shelfData, /parts\.slice\(1, -1\)\.join\(" › "\)/);
+  assert.match(app, /window\.BookShelfData\.categoryFor\(book, savedBookGenres\)/);
+  assert.match(app, /window\.BookShelfData\.categoriesFor\(books, savedBookGenres\)/);
   for (const key of ["filePath", "fileName", "author", "rating", "lastRead"]) assert.match(app, new RegExp("dataset\\." + key));
   assert.match(redesign, /activeFolderPath/);
 });
