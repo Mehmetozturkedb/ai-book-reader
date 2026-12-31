@@ -34,3 +34,10 @@ assert.match(app, /panel\.append\(label, track, detail\)/, "The book count label
 assert.match(css, /\.first-screen-import-label/, "The progress count must have its own overlay label.");
 assert.match(css, /justify-content:center/, "The progress count must be centered inside the bar.");
 assert.match(app, /percent \+ "% yüklendi"/, "The percentage must appear below the progress bar.");
+
+assert.match(style, /body\\.theme-amoled[\\s\\S]*?--accent:/, "The AMOLED theme must define its own accent color.");
+assert.match(style, /book-card-pinned-marker[\\s\\S]*?background:var\\(--accent\\)/, "Pinned marker color must follow the selected theme accent.");
+assert.match(css, /first-screen-import-track[\\s\\S]*?background:var\\(--surface-2\\)/, "Progress track must follow the selected theme surface.");
+assert.match(css, /first-screen-import-fill[\\s\\S]*?background:var\\(--accent\\)/, "Progress fill must follow the selected theme accent.");
+assert.match(css, /first-screen-import-detail[\\s\\S]*?color:var\\(--muted\\)/, "Progress percentage must follow the selected theme text palette.");
+assert.match(index, /id="accentInput" type="color"/, "Theme accent remains customizable with the existing color picker.");
