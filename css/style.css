@@ -2049,3 +2049,32 @@ body.immersive-reader #readerContent.reader-content p.active-para {
   border: 0 !important;
   background: transparent !important;
 }
+
+
+/* Keep every bookshelf cover the same physical size, regardless of the
+   embedded image's intrinsic dimensions or aspect ratio. */
+.library-panel.moon-fullscreen-library .library-item.book-card.moon-book-card {
+  aspect-ratio: .68;
+  align-self: end;
+  min-height: 0;
+}
+.library-panel.moon-fullscreen-library .moon-book-card > .moon-book-cover-image,
+.library-panel.moon-fullscreen-library .moon-book-card > .moon-book-cover-fallback {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  max-width: none;
+  aspect-ratio: auto;
+  object-fit: cover;
+  box-sizing: border-box;
+}
+.library-panel.moon-fullscreen-library .moon-book-card > .moon-book-cover-fallback {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  padding: 8px;
+  text-align: center;
+}
