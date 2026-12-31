@@ -26,7 +26,7 @@ test("book quote is retrieved from a free Turkish endpoint and cached for offlin
   assert.match(app, /çevrimdışı söz/);
 });
 test("empty-library action is only added to empty state and all elements use normal flow", () => {
-  assert.match(app, /render\(empty,q,msg,true\)/);
+  assert.match(app, /render\\(empty,state\\.quote,msg,true\\)/);
   assert.match(app, /bookshelf-empty-add launch-add-button/);
   assert.match(css, /\.launch-add-button\{flex:0 0 auto/);
   assert.doesNotMatch(css, /\.launch-add-button\s*\{[^}]*position\s*:\s*absolute/s);
