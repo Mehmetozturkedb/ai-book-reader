@@ -2260,3 +2260,24 @@ body.immersive-reader #readerContent.reader-content {
   transform: rotate(90deg);
   filter: drop-shadow(0 1px 1px rgba(0,0,0,.28));
 }
+
+/* Approved wooden clothespin: centered on the cover edge, horizontal and visibly gripping it. */
+.library-panel.moon-fullscreen-library .book-card-pinned-marker {
+  top: -10px;
+  left: 50%;
+  width: 30px;
+  height: 30px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: #b8793d;
+  box-shadow: none;
+  transform: translateX(-50%);
+}
+.library-panel.moon-fullscreen-library .book-card-clothespin-icon {
+  display: block;
+  width: 30px;
+  height: 30px;
+  transform: rotate(90deg);
+  filter: drop-shadow(0 1px 1px rgba(44,25,12,.42));
+}
