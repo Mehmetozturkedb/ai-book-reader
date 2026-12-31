@@ -811,7 +811,7 @@
       }
       const shelfNodes = Array.from({ length: 5 }, (_, shelfIndex) => {
         const shelf = document.createElement("div");
-        shelf.className = "bookshelf-shelf";
+        shelf.className = "bookshelf-shelf shelf-row";
         shelf.setAttribute("role", "group");
         shelf.setAttribute("aria-label", "Kitap rafı " + (shelfIndex + 1));
         el.libraryList.appendChild(shelf);
