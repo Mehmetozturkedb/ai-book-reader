@@ -872,6 +872,15 @@
           fallback.append(monogram, caption);
           item.appendChild(fallback);
         }
+        if (book.pinned) {
+          const pinnedMarker = document.createElement("span");
+          pinnedMarker.className = "book-card-pinned-marker";
+          pinnedMarker.textContent = "📌";
+          pinnedMarker.setAttribute("role", "img");
+          pinnedMarker.setAttribute("aria-label", "Başa tutturulmuş kitap");
+          pinnedMarker.title = "Başa tutturulmuş";
+          item.appendChild(pinnedMarker);
+        }
         const options = document.createElement("button");
         options.type = "button"; options.className = "book-card-options"; options.setAttribute("aria-label", "Kitap seçenekleri");
         options.innerHTML = '<span></span><span></span>';
