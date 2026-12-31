@@ -125,19 +125,19 @@ test("immersive reader initially hides non-text controls and uses a paper-like s
 });
 
 test("pinned books show a visible pin marker and the cover options button stays at the lower-right", () => {
-  assert.match(app, /if (book\\.pinned)\\s*\\{[\\s\\S]*?book-card-pinned-marker/);
+  assert.match(app, /if \(book\.pinned\)\s*\{[\s\S]*?book-card-pinned-marker/);
   assert.match(app, /Başa tutturulmuş kitap/);
-  assert.match(css, /\\.book-card-pinned-marker[\\s\\S]*?background:var\\(--accent\\)/, "The pinned marker must use the selected theme accent.");
+  assert.match(css, /\.book-card-pinned-marker[\s\S]*?background:var\(--accent\)/, "The pinned marker must use the selected theme accent.");
   const finalOptions = css.slice(css.lastIndexOf("Each book keeps its own options button"));
-  assert.match(finalOptions, /\\.book-card-options[\\s\\S]*?left:auto !important[\\s\\S]*?right:14px !important[\\s\\S]*?bottom:2px !important/);
+  assert.match(finalOptions, /\.book-card-options[\s\S]*?left:auto !important[\s\S]*?right:14px !important[\s\S]*?bottom:2px !important/);
 });
 
 
 test("all bookshelf covers use the final uniform 2:3 card area without cropping", () => {
   const finalSizing = css.slice(css.lastIndexOf("Final cover-size normalization"));
-  assert.match(finalSizing, /\\.bookshelf-shelf > \\.moon-book-card[\\s\\S]*?aspect-ratio:2 \\/ 3 !important/);
-  assert.match(finalSizing, /\\.moon-book-cover-image,[\\s\\S]*?object-fit:contain !important/);
-  assert.match(finalSizing, /\\.moon-book-cover-fallback[\\s\\S]*?object-fit:contain !important/);
+  assert.match(finalSizing, /\.bookshelf-shelf > \.moon-book-card[\s\S]*?aspect-ratio:2 \/ 3 !important/);
+  assert.match(finalSizing, /\.moon-book-cover-image,[\s\S]*?object-fit:contain !important/);
+  assert.match(finalSizing, /\.moon-book-cover-fallback[\s\S]*?object-fit:contain !important/);
   assert.doesNotMatch(finalSizing, /object-fit:cover !important/);
 });
 
