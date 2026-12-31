@@ -3,6 +3,7 @@
   const panel = document.getElementById("libraryPanel");
   const list = document.getElementById("libraryList");
   if (!panel || !list) return;
+  panel.classList.add("moon-fullscreen-library");
   const oldToolbar = panel.querySelector(".bookshelf-toolbar");
   const oldHint = panel.querySelector(".bookshelf-hint");
   if (oldToolbar) oldToolbar.classList.add("bookshelf-settings-source");
@@ -38,15 +39,16 @@
     });
   }
   function refreshCover(card) {
-    if (card.querySelector(".moon-book-cover")) return;
-    const old = card.querySelector(".book-card-cover, .book-card-cover-image");
-    if (old) old.remove();
-    const cover = document.createElement("div");
-    cover.className = "moon-book-cover";
-    cover.setAttribute("aria-hidden", "true");
-    const art = document.createElement("span"); art.className = "moon-cover-art";
-    cover.appendChild(art);
-    card.prepend(cover);
+    // Keep the real cover extracted from the user's PDF/EPUB. Never replace it
+    // with generated decorative artwork.
+    const realCover = card.querySelector(".book-card-cover-image");
+    if (realCover) {
+      realCover.classList.add("moon-book-cover-image");
+      realCover.removeAttribute("aria-hidden");
+      return;
+    }
+    const fallback = card.querySelector(".book-card-cover");
+    if (fallback) fallback.classList.add("moon-book-cover-fallback");
   }
   function currentStates() {
     return {
