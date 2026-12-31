@@ -228,7 +228,71 @@
     };
   }
 
+
+  // Fast library import: read only metadata and optional cover artwork.
+  // Full chapter extraction is deferred until the user opens the book.
+  async function readMetadata(file) {
+    const name = (file.name || "").toLowerCase();
+    if (name.endsWith(".txt")) return { title: file.name.replace(/\.txt$/i, "") };
+    if (name.endsWith(".pdf")) {
+      const buffer = await file.arrayBuffer();
+      const pdf = await window.pdfjsLib.getDocument({ data: buffer }).promise;
+      let coverBlob = null;
+      try { coverBlob = await createPDFCover(pdf); }
+      finally { if (typeof pdf.destroy === "function") await pdf.destroy(); }
+      return { title: file.name.replace(/\.pdf$/i, ""), coverBlob };
+    }
+    if (name.endsWith(".epub")) {
+      const buffer = await file.arrayBuffer();
+      const zip = await window.JSZip.loadAsync(buffer);
+      const parser = new DOMParser();
+      const containerFile = zip.file("META-INF/container.xml");
+      if (!containerFile) throw new Error("Geçerli bir EPUB değil (container.xml bulunamadı).");
+      const containerXml = await containerFile.async("text");
+      const containerDoc = parser.parseFromString(containerXml, "application/xml");
+      const rootfileEl = containerDoc.querySelector("rootfile");
+      const opfPath = rootfileEl ? rootfileEl.getAttribute("full-path") : null;
+      if (!opfPath) throw new Error("EPUB paket dosyası (OPF) bulunamadı.");
+      const opfFile = zip.file(opfPath);
+      if (!opfFile) throw new Error("OPF dosyası okunamadı.");
+      const opfXml = await opfFile.async("text");
+      const opfDoc = parser.parseFromString(opfXml, "application/xml");
+      const metadataText = key => {
+        const node = Array.from(opfDoc.getElementsByTagName("*")).find(el => el.localName && el.localName.toLowerCase() === key);
+        return node ? cleanText(node.textContent) : "";
+      };
+      const titleEl = opfDoc.querySelector("metadata > title, title");
+      const publicationDate = metadataText("date");
+      const manifestItems = Array.from(opfDoc.querySelectorAll("manifest > item")).map(item => ({
+        href: item.getAttribute("href"), properties: item.getAttribute("properties") || "", id: item.getAttribute("id")
+      }));
+      const legacyCoverId = opfDoc.querySelector('metadata meta[name="cover"]')?.getAttribute("content");
+      const coverItem = manifestItems.find(item => item.properties.split(/\s+/).includes("cover-image")) ||
+        manifestItems.find(item => item.id === legacyCoverId);
+      let coverBlob = null;
+      if (coverItem && coverItem.href) {
+        const opfDir = opfPath.includes("/") ? opfPath.slice(0, opfPath.lastIndexOf("/") + 1) : "";
+        const coverPath = opfDir + coverItem.href.split("#")[0];
+        const coverFile = zip.file(decodeURIComponent(coverPath)) || zip.file(coverPath);
+        if (coverFile) coverBlob = await coverFile.async("blob");
+      }
+      const translators = Array.from(opfDoc.getElementsByTagName("*"))
+        .filter(el => el.localName && el.localName.toLowerCase() === "contributor")
+        .filter(el => /translator|çevirmen|trl/i.test(el.getAttribute("role") || "") || /translator|çevirmen|trl/i.test(el.getAttribute("opf:role") || ""))
+        .map(el => cleanText(el.textContent)).filter(Boolean);
+      return {
+        title: (titleEl && titleEl.textContent.trim()) || file.name.replace(/\.epub$/i, ""),
+        author: metadataText("creator"), publicationDate,
+        firstPublicationYear: (publicationDate.match(/(?:18|19|20)\d{2}/) || [])[0] || "",
+        description: metadataText("description"), language: metadataText("language"),
+        publisher: metadataText("publisher"), translator: translators.join(", "), coverBlob
+      };
+    }
+    throw new Error("Desteklenmeyen dosya formatı. Lütfen PDF, EPUB veya TXT seç.");
+  }
+
   window.BookParser = {
+    async readMetadata(file) { return readMetadata(file); },
     async parseFile(file) {
       const name = (file.name || "").toLowerCase();
       if (name.endsWith(".pdf")) return parsePDF(file);

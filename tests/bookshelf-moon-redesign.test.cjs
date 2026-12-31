@@ -7,6 +7,7 @@ const app = fs.readFileSync("js/app.js", "utf8");
 const redesign = fs.readFileSync("js/bookshelf-moon-redesign.js", "utf8");
 const css = fs.readFileSync("css/style.css", "utf8");
 const library = fs.readFileSync("js/library.js", "utf8");
+const parser = fs.readFileSync("js/parser.js", "utf8");
 
 test("Moon bookshelf controller is loaded by the app", () => {
   assert.match(html, /js\/bookshelf-moon-redesign\.js/);
@@ -91,6 +92,12 @@ test("folder import uses bounded parallel reads and parsing while retaining prog
   assert.match(app, /await Promise\.all\(Array\.from\(\{ length: Math\.min\(2, total\) \}/);
   assert.match(app, /processed\s*\+\s*" \/ "\s*\+\s*total/);
   assert.match(app, /known\.add\(key\)/);
+});
+
+test("folder import defers full chapter parsing until a book is opened", () => {
+  assert.match(app, /window\.BookParser\.readMetadata/);
+  assert.match(parser, /async readMetadata\(file\)/);
+  assert.match(parser, /Full chapter extraction is deferred until the user opens the book/);
 });
 
 test("the supplied wooden plank is applied once per shelf row without overriding user backgrounds or alternate layouts", () => {

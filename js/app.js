@@ -996,12 +996,10 @@
             // cannot import the same relative path twice.
             known.add(key);
             reserved = true;
-            const parsed = await window.BookParser.parseFile(file);
-            const chapters = (parsed.chapters || []).map(chapter => ({
-              title: chapter.title || "Bölüm",
-              paragraphs: (chapter.paragraphs || []).filter(paragraph => typeof paragraph === "string" && paragraph.trim())
-            })).filter(chapter => chapter.paragraphs.length);
-            if (!chapters.length) throw new Error("Okunabilir metin bulunamadı.");
+            // Import metadata and cover only; full chapter parsing waits until open.
+            const parsed = window.BookParser.readMetadata
+              ? await window.BookParser.readMetadata(file)
+              : await window.BookParser.parseFile(file);
             const id = makeBookId();
             await window.BookLibrary.save({
               id,
