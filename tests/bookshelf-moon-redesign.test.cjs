@@ -59,3 +59,8 @@ test("folder menu groups books by parent directory instead of listing each file"
   assert.match(redesign, /folderCounts\.set\(path, \(folderCounts\.get\(path\) \|\| 0\) \+ 1\)/);
   assert.match(redesign, /activeFolderPath=path/);
 });
+
+test("folder navigation displays the selected folder name, not its parent", () => {
+  assert.match(redesign, /path\.split\("\/"\)\.pop\(\) \|\| path/);
+  assert.doesNotMatch(redesign, /path\.split\("\/"\)\.slice\(-2,-1\)\[0\]/);
+});
