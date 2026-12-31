@@ -807,8 +807,82 @@
       console.error(error); status(error && error.message ? error.message : "Dosya açılamadı", true);
     } finally { if (el.file) el.file.value = ""; }
   }
+  async function importBookFolder(fileList) {
+    const input = $("folderImportInput");
+    const button = $("folderImportBtn");
+    const panel = $("folderImportStatus");
+    const ratio = $("folderImportRatio");
+    const progress = $("folderImportProgress");
+    const detail = $("folderImportDetail");
+    if (!fileList || !fileList.length || !window.BookParser || !window.BookLibrary) return;
+    const supported = Array.from(fileList).filter(file => /\\.(pdf|epub|txt)$/i.test(file.name));
+    const total = supported.length;
+    let imported = 0;
+    let failed = 0;
+    if (panel) panel.hidden = false;
+    if (button) button.setAttribute("aria-disabled", "true");
+    if (ratio) ratio.textContent = "0 / " + total;
+    if (progress) { progress.max = Math.max(1, total); progress.value = 0; }
+    if (detail) detail.textContent = total ? "Dosyalar hazırlanıyor…" : "Desteklenen PDF, EPUB veya TXT dosyası bulunamadı.";
+    try {
+      const existing = await window.BookLibrary.list();
+      const known = new Set(existing.map(book => (book.filePath || book.fileName || "").toLocaleLowerCase("tr-TR")));
+      for (let index = 0; index < total; index++) {
+        const file = supported[index];
+        const relativePath = file.webkitRelativePath || file.name;
+        try {
+          const key = relativePath.toLocaleLowerCase("tr-TR");
+          if (known.has(key)) throw new Error("Bu dosya kitaplıkta zaten var.");
+          const parsed = await window.BookParser.parseFile(file);
+          const chapters = (parsed.chapters || []).map(chapter => ({
+            title: chapter.title || "Bölüm",
+            paragraphs: (chapter.paragraphs || []).filter(paragraph => typeof paragraph === "string" && paragraph.trim())
+          })).filter(chapter => chapter.paragraphs.length);
+          if (!chapters.length) throw new Error("Okunabilir metin bulunamadı.");
+          const id = makeBookId();
+          await window.BookLibrary.save({
+            id,
+            title: parsed.title || file.name,
+            fileName: file.name,
+            author: parsed.author || "",
+            publicationDate: parsed.publicationDate || "",
+            firstPublicationYear: parsed.firstPublicationYear || "",
+            filePath: relativePath,
+            translator: parsed.translator || "",
+            description: parsed.description || "",
+            language: parsed.language || "",
+            publisher: parsed.publisher || "",
+            mimeType: file.type || "",
+            blob: file,
+            coverBlob: parsed.coverBlob || null,
+            chapterIndex: 0,
+            paragraphIndex: 0,
+            updatedAt: Date.now()
+          });
+          known.add(key);
+          imported++;
+        } catch (error) {
+          failed++;
+          console.warn("Klasör içe aktarma başarısız:", file.name, error);
+        }
+        if (ratio) ratio.textContent = imported + " / " + total;
+        if (progress) progress.value = index + 1;
+        if (detail) detail.textContent = (index + 1) + " / " + total + " dosya işlendi · " + failed + " başarısız";
+      }
+      await refreshLibrary();
+      if (detail) detail.textContent = "Tamamlandı · " + imported + " dosya içe aktarıldı · " + failed + " başarısız";
+      status(imported + " / " + total + " dosya içe aktarıldı");
+    } catch (error) {
+      if (detail) detail.textContent = "İçe aktarma durdu: " + (error.message || "Bilinmeyen hata");
+      status("Klasör içe aktarılamadı", true);
+    } finally {
+      if (button) button.removeAttribute("aria-disabled");
+      if (input) input.value = "";
+    }
+  }
   function bindEvents() {
     if (el.file) el.file.addEventListener("change", (event) => openBook(event.target.files && event.target.files[0]));
+    if ($("folderImportInput")) $("folderImportInput").addEventListener("change", event => importBookFolder(event.target.files));
     if (el.play) el.play.addEventListener("click", togglePlayback);
     if (el.seek) el.seek.addEventListener("change", () => {
       if (!state.book) return; stop();
