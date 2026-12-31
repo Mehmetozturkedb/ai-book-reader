@@ -6,6 +6,7 @@ on:
   push:
     branches:
       - "automation/**"
+      - "fix/**"
   workflow_dispatch:
 
 permissions:
