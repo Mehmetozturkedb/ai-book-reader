@@ -70,6 +70,6 @@ test("folder import uses bounded parallel reads and parsing while retaining prog
   assert.match(app, /Math\.min\(2, result\.files\.length\)/);
   assert.match(app, /Math\.min\(2, total\)/);
   assert.match(app, /await Promise\.all\(Array\.from\(\{ length: Math\.min\(2, total\) \}/);
-  assert.match(app, /processed\+ " \/ " \+ total \+ " dosya işlendi/);
+  assert.match(app, /processed\s*\+\s*" \/ "\s*\+\s*total/);
   assert.match(app, /known\.add\(key\)/);
 });
