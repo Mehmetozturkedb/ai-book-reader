@@ -54,3 +54,16 @@ test("clearing custom paper image removes it from the page", () => {
   assert.equal(app.reader.dataset.paperImage, undefined);
   assert.equal(app.reader.style.backgroundImage, "");
 });
+
+
+test("immersive reader keeps the full book text in a touch-scrollable viewport", () => {
+  const css = fs.readFileSync(path.join(__dirname, "../css/style.css"), "utf8");
+  const marker = "Reliable full-page text scrolling in the immersive reader";
+  const rules = css.slice(css.lastIndexOf(marker));
+  assert.match(rules, /#readerView\.reader-view\.active\s*\{[^}]*display:\s*flex\s*!important/s);
+  assert.match(rules, /#readerContent\.reader-content\s*\{[^}]*flex:\s*1 1 auto\s*!important/s);
+  assert.match(rules, /min-height:\s*0\s*!important/);
+  assert.match(rules, /overflow-y:\s*auto\s*!important/);
+  assert.match(rules, /-webkit-overflow-scrolling:\s*touch/);
+  assert.match(rules, /touch-action:\s*pan-y/);
+});
