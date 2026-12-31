@@ -162,8 +162,3 @@ test("reopening the bookshelf restores both legacy and direction-aware topbar st
   assert.match(redesign, /function showShelfTopbar\(\)\s*\{\s*panel\.classList\.remove\("moon-topbar-hidden", "moon-controls-hidden"\)/);
 });
 
-
-test("reopening the bookshelf restores both legacy and direction-aware topbar states", () => {
-  assert.match(redesign, /panel\.classList\.remove\("moon-controls-hidden", "moon-topbar-hidden"\)/);
-  assert.match(redesign, /function showShelfTopbar\(\)\s*\{\s*panel\.classList\.remove\("moon-topbar-hidden", "moon-controls-hidden"\)/);
-});
