@@ -886,28 +886,28 @@
         options.type = "button"; options.className = "book-card-options"; options.setAttribute("aria-label", "Kitap seçenekleri");
         options.innerHTML = '<span></span><span></span>';
         const menu = document.createElement("div"); menu.className = "book-card-options-menu"; menu.hidden = true;
-        const actions = [
-          { label: book.pinned ? "Üstten kaldır" : "Başa tuttur", run: () => setBookPinned(book, !book.pinned) },
-          { label: "Kitap bilgisi", run: () => showBookInfo(book) },
-          { label: "Kapak ekle", run: () => openCoverSearch(book) },
-          { label: "Kitabı gönder", run: async () => {
+        const actions = window.BookShelfCardActions.createActions(book, {
+          togglePinned: () => setBookPinned(book, !book.pinned),
+          showInfo: () => showBookInfo(book),
+          addCover: () => openCoverSearch(book),
+          sendBook: async () => {
             const record = await window.BookLibrary.get(book.id);
             const file = new File([record.blob], record.fileName || "kitap", { type: record.mimeType || record.blob.type || "application/octet-stream" });
             if (navigator.share && (!navigator.canShare || navigator.canShare({ files: [file] }))) await navigator.share({ files: [file], title: record.title || record.fileName });
             else downloadBlob(record.blob, record.fileName || "kitap");
-          }},
-          { label: "Kitap kapağı indir", run: async () => {
+          },
+          downloadCover: async () => {
             const record = await window.BookLibrary.get(book.id);
             if (!record || !record.coverBlob) { status("Bu kitap için kayıtlı kapak görseli yok", true); return; }
             downloadBlob(record.coverBlob, (record.title || "kitap") + "-kapak.jpg");
-          }},
-          { label: "Kitabı sil", danger: true, run: async () => {
+          },
+          deleteBook: async () => {
             if (!window.confirm((book.title || book.fileName || "Bu kitap") + " cihaz kitaplığından silinsin mi?")) return;
             await window.BookLibrary.remove(book.id);
             if (state.bookId === book.id) state.bookId = null;
             await refreshLibrary(); status("Kitap cihaz kitaplığından silindi");
-          }}
-        ];
+          }
+        });
         actions.forEach((action) => {
           const button = document.createElement("button"); button.type = "button"; button.textContent = action.label;
           if (action.danger) button.className = "danger";
