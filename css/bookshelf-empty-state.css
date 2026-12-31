@@ -128,7 +128,7 @@ body.bookshelf-empty-launch-active #libraryList.bookshelf-layout {
 }
 
 
-/* Center the imported/total label over the entire progress track. */
+/* Place the count above the track and the percentage below it. */
 .first-screen-import-track {
   position:relative;
   height:28px;
@@ -152,6 +152,30 @@ body.bookshelf-empty-launch-active #libraryList.bookshelf-layout {
   text-align:center;
   text-shadow:0 1px 2px #003c7a,0 0 4px #003c7a;
   pointer-events:none;
+}
+.first-screen-import-detail {
+  text-align:center;
+}
+
+
+.first-screen-import-track {
+  position:relative;
+  height:10px;
+}
+.first-screen-import-fill {
+  position:relative;
+  height:100%;
+}
+.first-screen-import-label {
+  position:static;
+  display:block;
+  padding:0;
+  color:#43220f;
+  font-weight:700;
+  line-height:1.35;
+  text-align:center;
+  text-shadow:none;
+  pointer-events:auto;
 }
 .first-screen-import-detail {
   text-align:center;
