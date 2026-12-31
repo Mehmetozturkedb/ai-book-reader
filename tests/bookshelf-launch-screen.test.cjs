@@ -61,9 +61,9 @@ test("multiple special days on one date are shown together without repeating the
   const fixedStart = app.indexOf("const fixed=");
   const dateHelperEnd = app.indexOf("function dateTR", fixedStart);
   const messageStart = app.indexOf("function messages(", dateHelperEnd);
-  const messageEnd = app.indexOf("\\nfunction render", messageStart);
+  const messageEnd = app.indexOf("\nfunction render", messageStart);
   assert.ok(fixedStart >= 0 && dateHelperEnd > fixedStart && messageStart > dateHelperEnd && messageEnd > messageStart);
-  const logic = app.slice(fixedStart, dateHelperEnd) + app.slice(messageStart, messageEnd) + "\\nthis.getMessages = messages;";
+  const logic = app.slice(fixedStart, dateHelperEnd) + app.slice(messageStart, messageEnd) + "\nthis.getMessages = messages;";
   const context = vm.createContext({});
   vm.runInContext(logic, context);
   const result = context.getMessages({ iso: "2026-04-23", md: "04-23" }, [
