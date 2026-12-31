@@ -1,6 +1,7 @@
 (function () {
   "use strict";
   const list = document.getElementById("libraryList");
+  const panel = document.getElementById("libraryPanel");
   if (!list) return;
   const GENRES_KEY = "aiBookReaderGenres";
   const BOOK_GENRES_KEY = "aiBookReaderBookGenres";
@@ -179,6 +180,10 @@
     next.push(value); write(GENRES_KEY, next); input.value = ""; fillGenreFilter(); render();
   }
   function init() {
+    // The Moon-style bookshelf is rendered by app.js. The legacy renderer
+    // assumes direct .library-item children and would erase books nested in
+    // .bookshelf-shelf wrappers, leaving only stale controls visible.
+    if (panel && panel.classList.contains("moon-fullscreen-library")) return;
     // One-time migration: remove the previously saved shelf background so the
     // committed original bookshelf photo becomes visible on existing installs.
     try {
