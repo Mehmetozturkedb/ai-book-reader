@@ -640,7 +640,6 @@
     if (!title.trim()) { status("Önce kitaba bir ad verin.", true); return; }
     try {
       sessionStorage.setItem("aiBookReaderPendingCoverBookId", book.id);
-      alert("Google Görseller açılacak. İstediğiniz kapak görseline basılı tutun ve Paylaş → AI Book Reader seçeneğine dokunun. Görsel otomatik olarak bu kitabın kapağı yapılacak.");
       await plugin.openImageSearch({ query: title.trim() });
       status("Google Görseller açıldı. Görsele basılı tutup Paylaş → AI Book Reader seçin.");
     } catch (error) {
