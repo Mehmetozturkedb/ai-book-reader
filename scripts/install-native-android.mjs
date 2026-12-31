@@ -55,6 +55,16 @@ public class MainActivity extends BridgeActivity {
         setIntent(intent);
         CoverSharePlugin.captureIntent(intent);
     }
+
+    @Override
+    @SuppressWarnings("deprecation")
+    public void onBackPressed() {
+        if (getBridge() != null && getBridge().getWebView() != null && getBridge().getWebView().canGoBack()) {
+            getBridge().getWebView().goBack();
+            return;
+        }
+        super.onBackPressed();
+    }
 }
 `);
 
