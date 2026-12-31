@@ -75,7 +75,13 @@
     const node = $("moonLibraryCount");
     if (node) node.textContent = visible.length + " / " + cards.length + " kitap";
   }
-  function folderPath(card) { return card.dataset.filePath || "Cihaz kitaplığı"; }
+  function folderPath(card) {
+    const raw = (card.dataset.filePath || "").split("\\\\").join("/").replace(/^\\/+|\\/+$/g, "");
+    if (!raw) return "Cihaz kitaplığı";
+    const parts = raw.split("/").filter(Boolean);
+    if (parts.length > 1) parts.pop();
+    return parts.join("/") || "Cihaz kitaplığı";
+  }
   function categoryLabel() {
     const option = genreSelect && genreSelect.options[genreSelect.selectedIndex];
     $("moonCategoryLabel").textContent = option ? option.textContent : "Bütün kitaplar";
@@ -137,12 +143,19 @@
     folderDetails.replaceChildren();
     const title=document.createElement("strong");title.textContent="Depolama Klasörü";folderDetails.appendChild(title);
     const hint=document.createElement("span");hint.textContent="Bir klasör seçerek yalnızca o klasördeki kitapları görüntüleyin.";folderDetails.appendChild(hint);
+    const folderCounts = new Map();
     allCards().forEach((card)=>{
-      const path=folderPath(card);
-      const row=document.createElement("div");row.className="moon-folder-summary";
-      const name=document.createElement("strong");name.textContent=path.split("/").slice(-2,-1)[0]||path;
-      const count=document.createElement("span");count.textContent="1 kitap";
-      row.append(name,count);folderDetails.appendChild(row);
+      const path = folderPath(card);
+      folderCounts.set(path, (folderCounts.get(path) || 0) + 1);
+    });
+    Array.from(folderCounts.entries()).sort((a,b)=>a[0].localeCompare(b[0],"tr")).forEach(([path,total])=>{
+      const row=document.createElement("button");row.type="button";row.className="moon-folder-summary";
+      const name=document.createElement("strong");name.textContent=path.split("/").pop()||path;
+      const count=document.createElement("span");count.textContent=total+" kitap";
+      const full=document.createElement("small");full.textContent=path;
+      row.append(name,count,full);
+      row.addEventListener("click",()=>{activeCategory="folder";activeFolderPath=path;genreSelect.value="all";filterCards();categoryMenu.hidden=true;$("moonCategoryLabel").textContent=name.textContent;});
+      folderDetails.appendChild(row);
     });
   }
   function readStates() {
