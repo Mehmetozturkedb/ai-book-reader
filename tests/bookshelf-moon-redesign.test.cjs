@@ -175,3 +175,11 @@ test("bookshelf topbar uses eased motion and respects reduced-motion preferences
   assert.match(motion, /transition: none !important/);
 });
 
+
+
+test("pinned book marker uses a minimal clothespin emblem instead of a bookmark ribbon", () => {
+  assert.match(app, /book-card-clothespin-icon/);
+  assert.match(app, /aria-label", "Başa tutturulmuş kitap"/);
+  assert.doesNotMatch(app, /pinnedMarker\.textContent\s*=\s*"🔖"/);
+  assert.match(css, /\.book-card-clothespin-icon[\s\S]*?width: 19px[\s\S]*?height: 19px/);
+});
