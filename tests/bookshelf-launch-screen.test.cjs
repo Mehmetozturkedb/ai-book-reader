@@ -42,3 +42,16 @@ test("launch layout can scroll on short screens and respects safe areas", () => 
   assert.match(css, /safe-area-inset-bottom/);
   assert.match(css, /max-height:700px/);
 });
+test("external requests have a bounded timeout and always clear their timer", () => {
+  assert.match(app, /REQUEST_TIMEOUT=4500/);
+  assert.match(app, /new AbortController\(\)/);
+  assert.match(app, /controller\.abort\(\)/);
+  assert.match(app, /signal:controller\.signal/);
+  assert.match(app, /finally\{clearTimeout\(timer\);\}/);
+});
+test("book quote and holiday calendar load independently without blocking each other", () => {
+  assert.match(app, /quote\(d\)\.then\(q=>\{/);
+  assert.match(app, /holidays\(d\.year\)\.then\(items=>\{/);
+  assert.doesNotMatch(app, /Promise\.all\(\[quote\(d\),\s*holidays/);
+  assert.match(app, /catch\(\)=>\{const c=read\(HKEY\)/);
+});
