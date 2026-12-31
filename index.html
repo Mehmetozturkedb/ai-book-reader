@@ -2,13 +2,14 @@
 <html lang="tr">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>AI Book Reader</title>
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#0b0d10" />
   <link rel="stylesheet" href="css/style.css" />
   <link rel="stylesheet" href="css/bookshelf-rating-filter.css" />
   <link rel="stylesheet" href="css/bookshelf-drawer-banner.css" />
+  <link rel="stylesheet" href="css/bookshelf-empty-state.css" />
   <link rel="icon" type="image/svg+xml" href="assets/icons/app-icon.svg" />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
@@ -141,7 +142,7 @@
             <select id="bookmarkColor" aria-label="Yer imi rengi">
               <option value="red">Kırmızı</option><option value="blue">Mavi</option><option value="green">Yeşil</option><option value="yellow">Sarı</option><option value="purple">Mor</option>
             </select>
-            <button id="addBookmarkBtn" class="btn btn-ghost" type="button">🔖 Yer imi ekle</button>
+            <button id="addBookmarkBtn" class="btn btn-ghost bookmark-add-btn" type="button" aria-label="Bulunduğum yeri ayraçla kaydet" title="Bulunduğum yeri ayraçla kaydet"><svg class="bookmark-ribbon-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3.75h10a1 1 0 0 1 1 1V21l-6-4-6 4V4.75a1 1 0 0 1 1-1Z" fill="#3185e8" stroke="#2168c4" stroke-width="1.1" stroke-linejoin="round"/></svg><span>Yer imi ekle</span></button>
           </div>
           <div id="bookmarkList" class="bookmark-list" aria-label="Kayıtlı yer imleri"></div>
           <div class="reader-search" role="search" aria-label="Kitap içinde ara">
@@ -197,6 +198,14 @@
         <label for="accentInput">Vurgu Rengi</label>
         <input id="accentInput" type="color" value="#e11d48" />
       </div>
+
+      <section class="theme-folder-section" aria-labelledby="themeFolderTitle">
+        <div class="theme-folder-heading">
+          <span class="theme-folder-icon" aria-hidden="true">▣</span>
+          <h3 id="themeFolderTitle">Tema Klasörü</h3>
+        </div>
+        <p>Kendi temalarını burada bir araya getirebileceğin alan. Tema dosyalarını ekleme ve yönetme seçenekleri daha sonra eklenecek.</p>
+      </section>
 
       <div class="setting-row">
         <label for="blurToggle">Arka Plan Bulanıklığı</label>
@@ -256,5 +265,6 @@
   <script src="js/reader-paper.js"></script>
   <script src="js/bookshelf-moon-redesign.js"></script>
   <script src="js/bookshelf-rating-filter.js"></script>
+  <script src="js/bookshelf-launch-screen.js"></script>
 </body>
 </html>

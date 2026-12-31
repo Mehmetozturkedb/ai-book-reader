@@ -65,6 +65,7 @@
   panel.appendChild(fab);
 
   let activeCategory = null;
+  let activeCategoryValue = "";
   let activeFolderPath = "";
   function allCards() { return Array.from(list.querySelectorAll(".moon-book-card")); }
   function selectedCategory() { return genreSelect ? genreSelect.value : "all"; }
@@ -99,7 +100,7 @@
       const button = document.createElement("button");
       button.type = "button";
       button.textContent = label + (value === "folder" ? "　›" : "");
-      button.className = (selectedCategory() === value || (value === "folder" && selectedCategory() !== "all" && !entries.some((entry) => entry[0] === selectedCategory()))) ? "active" : "";
+      button.className = (selectedCategory() === value || activeCategory === value || (value === "folder" && selectedCategory() !== "all" && !entries.some((entry) => entry[0] === selectedCategory()))) ? "active" : "";
       button.addEventListener("click", () => {
         if (value === "folder") {
           activeCategory = "folder";
@@ -122,12 +123,55 @@
           return;
         }
         activeFolderPath = "";
-        if (["favorites","series","author","tag","rating"].includes(value)) {
+        if (["series", "author", "tag"].includes(value)) {
           activeCategory = value;
+          activeCategoryValue = "";
+          genreSelect.value = "all";
+          const field = value === "series" ? "series" : value === "author" ? "author" : "genre";
+          const headingText = value === "series" ? "Diziler" : value === "author" ? "Yazarlar" : "Etiketler";
+          folderDetails.replaceChildren();
+          const heading = document.createElement("strong");
+          heading.textContent = headingText;
+          const hint = document.createElement("span");
+          hint.textContent = "Görüntülemek istediğiniz grubu seçin.";
+          folderDetails.append(heading, hint);
+          const groups = new Map();
+          allCards().forEach((card) => {
+            const name = (card.dataset[field] || "").trim();
+            if (name) groups.set(name, (groups.get(name) || 0) + 1);
+          });
+          Array.from(groups.entries()).sort((a, b) => a[0].localeCompare(b[0], "tr")).forEach(([name, count]) => {
+            const item = document.createElement("button");
+            item.type = "button";
+            const label = document.createElement("strong");
+            label.textContent = name;
+            const meta = document.createElement("span");
+            meta.textContent = count + " kitap";
+            item.append(label, meta);
+            item.addEventListener("click", () => {
+              activeCategory = value;
+              activeCategoryValue = name;
+              filterCards();
+              categoryMenu.hidden = true;
+              $("moonCategoryLabel").textContent = headingText + " · " + name;
+            });
+            folderDetails.appendChild(item);
+          });
+          if (!groups.size) {
+            const empty = document.createElement("span");
+            empty.textContent = "Henüz gruplandırılabilecek kitap bulunmuyor.";
+            folderDetails.appendChild(empty);
+          }
+          return;
+        }
+        if (["favorites", "rating"].includes(value)) {
+          activeCategory = value;
+          activeCategoryValue = "";
           genreSelect.value = "all";
           filterCards();
         } else {
           activeCategory = value === "all" ? null : "genre";
+          activeCategoryValue = "";
           genreSelect.value = value;
           genreSelect.dispatchEvent(new Event("change",{bubbles:true}));
         }
@@ -172,9 +216,9 @@
       let ok=Boolean(states[state]) && (type==="all"||type===ext);
       if(activeCategory==="folder") ok=ok&&folderPath(card)===activeFolderPath;
       if(activeCategory==="favorites") ok=ok&&card.dataset.pinned==="true";
-      if(activeCategory==="series") ok=ok&&Boolean(card.dataset.series);
-      if(activeCategory==="author") ok=ok&&Boolean(card.dataset.author);
-      if(activeCategory==="tag") ok=ok&&Boolean(card.dataset.genre);
+      if(activeCategory==="series") ok=ok&&Boolean(card.dataset.series)&&(!activeCategoryValue||card.dataset.series===activeCategoryValue);
+      if(activeCategory==="author") ok=ok&&Boolean(card.dataset.author)&&(!activeCategoryValue||card.dataset.author===activeCategoryValue);
+      if(activeCategory==="tag") ok=ok&&Boolean(card.dataset.genre)&&(!activeCategoryValue||card.dataset.genre===activeCategoryValue);
       if(activeCategory==="rating") ok=ok&&Number(card.dataset.rating||0)>0;
       if(activeCategory==="genre" && selectedCategory()!=="all") ok=ok&&card.dataset.genre===selectedCategory();
       if(selectedCategory()==="read") ok=ok&&state!=="unread";
@@ -286,6 +330,33 @@
   $("moonSearchHistory").addEventListener("click",(event)=>{const button=event.target.closest("button");if(button)saveSearch(button.textContent.replace(/^◷　/,""));});
   document.addEventListener("keydown",(event)=>{if(event.key==="Escape"){drawer.hidden=true;filter.hidden=true;search.hidden=true;top.classList.remove("moon-search-active");closeMenus();}});
   if(genreSelect)genreSelect.addEventListener("change",()=>{activeCategory=genreSelect.value==="all"||genreSelect.value==="read"?null:"genre";activeFolderPath="";categoryLabel();syncCategories();filterCards();});
+  // Keep the bookshelf controls visible on entry, hide them while scrolling
+  // down, and restore them as soon as the user scrolls back up.
+  panel.classList.remove("moon-controls-hidden", "moon-topbar-hidden");
+  // Use one direction-aware listener so the top bar has a single source of truth.
+  let lastShelfScrollTop = list.scrollTop;
+  function showShelfTopbar() {
+    panel.classList.remove("moon-topbar-hidden", "moon-controls-hidden");
+  }
+  list.addEventListener("scroll", () => {
+    const currentTop = list.scrollTop;
+    const delta = currentTop - lastShelfScrollTop;
+    if (currentTop <= 2 || delta < -4) {
+      showShelfTopbar();
+    } else if (delta > 4) {
+      panel.classList.add("moon-topbar-hidden");
+    }
+    lastShelfScrollTop = currentTop;
+  }, { passive: true });
+  // Every time the bookshelf is opened again, start with its controls visible.
+  const visibilityObserver = new MutationObserver(() => {
+    if (!panel.hidden) {
+      showShelfTopbar();
+      lastShelfScrollTop = list.scrollTop;
+    }
+  });
+  visibilityObserver.observe(panel, { attributes: true, attributeFilter: ["hidden"] });
+
   const observer=new MutationObserver(()=>{decorate();});
   observer.observe(list,{childList:true,subtree:true});
   decorate();

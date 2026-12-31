@@ -329,7 +329,16 @@
         const colors = {red:"#ef4444",blue:"#3b82f6",green:"#22c55e",yellow:"#eab308",purple:"#a855f7"};
         chip.style.setProperty("--bookmark-color", colors[item.color] || colors.red);
         const go = document.createElement("button");
-        go.type = "button"; go.textContent = "🔖 " + item.label;
+        go.type = "button";
+        go.className = "bookmark-go";
+        const ribbon = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+        ribbon.setAttribute("viewBox", "0 0 24 24");
+        ribbon.setAttribute("class", "bookmark-ribbon-icon");
+        ribbon.setAttribute("aria-hidden", "true");
+        ribbon.innerHTML = '<path d="M7 3.75h10a1 1 0 0 1 1 1V21l-6-4-6 4V4.75a1 1 0 0 1 1-1Z" fill="#3185e8" stroke="#2168c4" stroke-width="1.1" stroke-linejoin="round"/>';
+        const label = document.createElement("span");
+        label.textContent = item.label;
+        go.append(ribbon, label);
         go.addEventListener("click", () => { stop(); setPosition(item.chapterIndex, item.paragraphIndex); showView("reader"); });
         const del = document.createElement("button");
         del.type = "button"; del.textContent = "×"; del.setAttribute("aria-label", "Yer imini sil");
@@ -662,7 +671,7 @@
       modal = document.createElement("div");
       modal.id = "bookInfoDialog";
       modal.className = "book-info-backdrop";
-      modal.innerHTML = '<section class="book-info-dialog" role="dialog" aria-modal="true" aria-labelledby="bookInfoHeading"><header><button type="button" class="book-info-back" aria-label="Geri">‹</button><h2 id="bookInfoHeading">Kitap Bilgisi</h2></header><form class="book-info-form"><div class="book-info-top"><div class="book-info-cover-wrap"><img class="book-info-cover" alt="Kitap kapağı"><span class="book-info-no-cover" hidden>Kapak yok</span></div><div class="book-info-fields"><label>Kitap adı<input name="title" type="text"></label><label>Yazar adı<input name="author" type="text"></label><label>İlk baskı yılı<input name="firstPublicationYear" type="text" inputmode="numeric" maxlength="4"></label><label>Çeviri<input name="translator" type="text"></label></div></div><div class="book-info-rating"><label>Yıldız (1–10)<select name="ratingStars"><option value="0">Puanlanmadı</option></select></label><label>Puan (1–100)<input name="ratingScore" type="number" min="0" max="100" step="1"></label></div><label>Kitap hakkında / Arka kapak yazısı<textarea name="description" rows="5"></textarea></label><label>Kategori <span class="book-info-category-wrap"><select name="category"></select><span aria-hidden="true">▼</span></span></label><label>Dosya yolu<input name="filePath" type="text" readonly></label><footer><button type="button" class="book-info-cancel">İptal</button><button type="submit" class="book-info-save">Kaydet</button></footer></form></section>';
+      modal.innerHTML = '<section class="book-info-dialog" role="dialog" aria-modal="true" aria-labelledby="bookInfoHeading"><header><button type="button" class="book-info-back" aria-label="Geri">‹</button><h2 id="bookInfoHeading">Kitap Bilgisi</h2></header><form class="book-info-form"><div class="book-info-top"><div class="book-info-cover-wrap"><img class="book-info-cover" alt="Kitap kapağı"><span class="book-info-no-cover" hidden>Kapak yok</span></div><div class="book-info-fields"><label>Kitap adı<input name="title" type="text"></label><label>Yazar adı<input name="author" type="text"></label><label>Dizi / Seri<input name="series" type="text"></label><label>İlk baskı yılı<input name="firstPublicationYear" type="text" inputmode="numeric" maxlength="4"></label><label>Çeviri<input name="translator" type="text"></label></div></div><div class="book-info-rating"><label>Yıldız (1–10)<select name="ratingStars"><option value="0">Puanlanmadı</option></select></label><label>Puan (1–100)<input name="ratingScore" type="number" min="0" max="100" step="1"></label></div><label>Kitap hakkında / Arka kapak yazısı<textarea name="description" rows="5"></textarea></label><label>Kategori <span class="book-info-category-wrap"><select name="category"></select><span aria-hidden="true">▼</span></span></label><label>Dosya yolu<input name="filePath" type="text" readonly></label><footer><button type="button" class="book-info-cancel">İptal</button><button type="submit" class="book-info-save">Kaydet</button></footer></form></section>';
       document.getElementById("libraryPanel").appendChild(modal);
       const close = () => { modal.hidden = true; };
       modal.querySelector(".book-info-back").addEventListener("click", close);
@@ -676,7 +685,7 @@
         const score = Math.max(0, Math.min(100, Number(values.ratingScore) || 0));
         try {
           await window.BookLibrary.update(modal.dataset.bookId, {
-            title: values.title.trim(), author: values.author.trim(),
+            title: values.title.trim(), author: values.author.trim(), series: values.series.trim(),
             firstPublicationYear: values.firstPublicationYear.trim(),
             translator: values.translator.trim(), ratingStars: stars, ratingScore: score,
             description: values.description.trim(), category: values.category
@@ -709,7 +718,7 @@
       modal._coverUrl = URL.createObjectURL(record.coverBlob); cover.src = modal._coverUrl;
       cover.hidden = false; noCover.hidden = true;
     } else { cover.removeAttribute("src"); cover.hidden = true; noCover.hidden = false; }
-    ["title","author","firstPublicationYear","translator","ratingStars","ratingScore","description"].forEach((key) => {
+    ["title","author","series","firstPublicationYear","translator","ratingStars","ratingScore","description"].forEach((key) => {
       form.elements[key].value = record[key] == null ? (key === "title" ? record.fileName || "" : "") : record[key];
     });
     const category = form.elements.category;
@@ -773,6 +782,7 @@
       el.libraryList.className = "library-list bookshelf-layout";
       libraryCoverUrls.splice(0).forEach((url) => URL.revokeObjectURL(url));
       const books = await window.BookLibrary.list();
+      document.body.classList.toggle("bookshelf-empty-launch-active", books.length === 0);
       const genreFilter = $("bookshelfGenreFilter");
       const savedBookGenres = (() => {
         try { const value = JSON.parse(localStorage.getItem("aiBookReaderBookGenres") || "{}"); return value && typeof value === "object" ? value : {}; }
@@ -801,9 +811,28 @@
         (selectedCategory === "read" ? Boolean(book.completed) : categoryFor(book) === selectedCategory));
       el.libraryList.replaceChildren();
       if (!books.length) {
-        const empty = document.createElement("p"); empty.className = "placeholder";
-        empty.textContent = "Henüz kayıtlı kitap yok. Dosya Aç ile bir kitap ekleyebilirsiniz.";
-        el.libraryList.appendChild(empty); return;
+        const empty = document.createElement("div");
+        empty.className = "bookshelf-empty-state";
+        const addButton = document.createElement("button");
+        addButton.type = "button";
+        addButton.className = "bookshelf-empty-add";
+        addButton.textContent = "Dosya ekle";
+        addButton.addEventListener("click", () => {
+          // The single launch action imports a complete folder, not just one book.
+          // Prefer Android's native folder picker; use the browser directory picker elsewhere.
+          const folderButton = $("folderImportBtn");
+          const folderInput = $("folderImportInput");
+          if (window.NativeFolderImport && window.NativeFolderImport.pickFolder && folderButton) {
+            folderButton.click();
+          } else if (folderInput) {
+            folderInput.click();
+          } else if (el.file) {
+            el.file.click();
+          }
+        });
+        empty.appendChild(addButton);
+        el.libraryList.appendChild(empty);
+        return;
       }
       if (!visibleBooks.length) {
         const empty = document.createElement("p"); empty.className = "bookshelf-empty-filter";
@@ -824,7 +853,7 @@
         const activeShelf = shelfNodes[shelfIndex];
         const item = document.createElement("div"); item.className = "library-item book-card moon-book-card";
         item.dataset.bookId = book.id; item.dataset.addedAt = String(book.updatedAt || 0);
-        item.dataset.pinned = String(Boolean(book.pinned)); item.dataset.bookTitle = book.title || book.fileName || ""; item.dataset.genre = categoryFor(book); item.dataset.filePath = book.filePath || ""; item.dataset.fileName = book.fileName || ""; item.dataset.author = book.author || ""; item.dataset.rating = String(book.ratingScore || book.ratingStars || 0); item.dataset.lastRead = String(book.lastReadAt || book.updatedAt || 0);
+        item.dataset.pinned = String(Boolean(book.pinned)); item.dataset.bookTitle = book.title || book.fileName || ""; item.dataset.genre = categoryFor(book); item.dataset.filePath = book.filePath || ""; item.dataset.fileName = book.fileName || ""; item.dataset.author = book.author || ""; item.dataset.series = book.series || ""; item.dataset.rating = String(book.ratingScore || book.ratingStars || 0); item.dataset.lastRead = String(book.lastReadAt || book.updatedAt || 0);
         const hasProgress = Number(book.chapterIndex || 0) > 0 || Number(book.paragraphIndex || 0) > 0;
         item.dataset.readState = book.completed ? "finished" : hasProgress ? "reading" : "unread";
         if (book.completed) item.dataset.completed = "true";
@@ -851,6 +880,15 @@
           const caption = document.createElement("span"); caption.textContent = title;
           fallback.append(monogram, caption);
           item.appendChild(fallback);
+        }
+        if (book.pinned) {
+          const pinnedMarker = document.createElement("span");
+          pinnedMarker.className = "book-card-pinned-marker";
+          pinnedMarker.innerHTML = '<svg class="book-card-clothespin-icon" viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="clothespinWood" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8b5128"/><stop offset=".28" stop-color="#d9a568"/><stop offset=".62" stop-color="#b8793d"/><stop offset="1" stop-color="#75401f"/></linearGradient><linearGradient id="clothespinMetal" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f1eee7"/><stop offset=".5" stop-color="#77736d"/><stop offset="1" stop-color="#e8e2d8"/></linearGradient></defs><path d="M13 3.5c-2.2 0-3.8 1.8-3.8 4v32.8c0 2.1 1.6 3.7 3.8 3.7h5.1V3.5H13Z" fill="url(#clothespinWood)" stroke="#70401f" stroke-width="1.2"/><path d="M29.9 3.5c2.2 0 3.8 1.8 3.8 4v32.8c0 2.1-1.6 3.7-3.8 3.7h-5.1V3.5h5.1Z" fill="url(#clothespinWood)" stroke="#70401f" stroke-width="1.2"/><path d="M12 8v28M15 7v31M30 7v31M33 8v28" stroke="#f4c78e" stroke-opacity=".55" stroke-width="1"/><path d="M18.1 19.5c2.4-3.1 8.8-3.1 11.2 0 1.2 1.6 1.2 7.4 0 9-2.4 3.1-8.8 3.1-11.2 0-1.2-1.6-1.2-7.4 0-9Z" fill="none" stroke="url(#clothespinMetal)" stroke-width="2.6"/><path d="M18.2 24h11.6" stroke="#6b6a67" stroke-width="1.4" stroke-linecap="round"/><circle cx="24" cy="24" r="2.3" fill="#aaa49a" stroke="#625d55" stroke-width=".8"/></svg>';
+          pinnedMarker.setAttribute("role", "img");
+          pinnedMarker.setAttribute("aria-label", "Başa tutturulmuş kitap");
+          pinnedMarker.title = "Başa tutturulmuş";
+          item.appendChild(pinnedMarker);
         }
         const options = document.createElement("button");
         options.type = "button"; options.className = "book-card-options"; options.setAttribute("aria-label", "Kitap seçenekleri");
@@ -900,9 +938,18 @@
             const record = await window.BookLibrary.get(book.id);
             if (!record || !record.blob) throw new Error("Kitap dosyası cihazda bulunamadı.");
             const file = new File([record.blob], record.fileName, { type: record.mimeType || record.blob.type || "" });
+            // Selecting a book is a forward navigation into the reader, not a request
+            // to go back through the library history entry. Let openBook hide the
+            // library and replace the current navigation state after parsing succeeds.
+            const hadLibraryHistory = state.libraryHistoryOpen;
+            state.libraryHistoryOpen = false;
             await openBook(file, record);
-            if (state.bookId === record.id) { setPosition(record.chapterIndex || 0, record.paragraphIndex || 0, record.completed); status("Kaldığınız yerden açıldı"); }
-            closeLibraryPanel();
+            if (state.bookId === record.id) {
+              setPosition(record.chapterIndex || 0, record.paragraphIndex || 0, record.completed);
+              status("Kaldığınız yerden açıldı");
+            } else {
+              state.libraryHistoryOpen = hadLibraryHistory;
+            }
           } catch (error) { status(error.message || "Kitap açılamadı", true); }
         });
         activeShelf.appendChild(item);
@@ -914,10 +961,96 @@
       status("Cihaz kitaplığı kullanılamıyor", true);
     }
   }
+  function normalizeBookFilePath(value) {
+    return String(value || "").split(String.fromCharCode(92)).join("/").replace(/^\/+/, "").toLocaleLowerCase("tr-TR");
+  }
+  function getBookFileFingerprint(file) {
+    if (!file || !Number.isFinite(Number(file.size))) return "";
+    return [String(file.name || "").toLocaleLowerCase("tr-TR"), Number(file.size), Number(file.lastModified) || 0].join("|");
+  }
+  function getBookRecordFingerprint(record) {
+    if (!record) return "";
+    const size = Number.isFinite(Number(record.fileSize)) ? Number(record.fileSize) : Number(record.blob && record.blob.size);
+    if (!Number.isFinite(size)) return "";
+    const modified = Number.isFinite(Number(record.fileLastModified)) ? Number(record.fileLastModified) : Number(record.blob && record.blob.lastModified) || 0;
+    return [String(record.fileName || "").toLocaleLowerCase("tr-TR"), size, modified].join("|");
+  }
+  // Compare files in bounded chunks. Metadata is only a candidate key, never proof
+  // that two books have identical contents (important for files copied from backups).
+  async function sameBookFileContents(left, right) {
+    if (!left || !right || typeof left.slice !== "function" || typeof right.slice !== "function" || Number(left.size) !== Number(right.size)) return false;
+    const chunkSize = 64 * 1024;
+    for (let offset = 0; offset < left.size; offset += chunkSize) {
+      const [a, b] = await Promise.all([
+        left.slice(offset, Math.min(offset + chunkSize, left.size)).arrayBuffer(),
+        right.slice(offset, Math.min(offset + chunkSize, right.size)).arrayBuffer()
+      ]);
+      if (a.byteLength !== b.byteLength) return false;
+      const av = new Uint8Array(a), bv = new Uint8Array(b);
+      for (let i = 0; i < av.length; i++) if (av[i] !== bv[i]) return false;
+    }
+    return true;
+  }
+  async function findExistingBookRecord(file, relativePath) {
+    if (!window.BookLibrary || !file) return null;
+    const records = await window.BookLibrary.list();
+    const pathKey = normalizeBookFilePath(relativePath || file.webkitRelativePath || file.name);
+    const fingerprint = getBookFileFingerprint(file);
+    const candidates = records.filter(record =>
+      (pathKey && normalizeBookFilePath(record.filePath || record.fileName) === pathKey) ||
+      (fingerprint && getBookRecordFingerprint(record) === fingerprint)
+    );
+    for (const record of candidates) {
+      if (await sameBookFileContents(file, record.blob)) return record;
+    }
+    return null;
+  }
+  async function reserveBookFingerprint(counts, fingerprint, file) {
+    if (!fingerprint) return { duplicate: false, finish: () => {} };
+    const previous = counts.fingerprintLocks.get(fingerprint) || Promise.resolve();
+    let unlock;
+    const gate = new Promise(resolve => { unlock = resolve; });
+    const tail = previous.then(() => gate);
+    counts.fingerprintLocks.set(fingerprint, tail);
+    await previous;
+    const bucket = counts.fingerprintBlobs.get(fingerprint) || [];
+    try {
+      for (const existing of bucket) {
+        if (await sameBookFileContents(file, existing)) {
+          unlock();
+          return { duplicate: true, finish: () => {} };
+        }
+      }
+      bucket.push(file);
+      counts.fingerprintBlobs.set(fingerprint, bucket);
+      return {
+        duplicate: false,
+        finish: (saved) => {
+          if (!saved) {
+            const index = bucket.indexOf(file);
+            if (index >= 0) bucket.splice(index, 1);
+            if (!bucket.length) counts.fingerprintBlobs.delete(fingerprint);
+          }
+          unlock();
+        }
+      };
+    } catch (error) {
+      unlock();
+      throw error;
+    }
+  }
   async function openBook(file, savedRecord) {
     if (!file || !window.BookParser) return;
     stop(); status(file.name + " yükleniyor…");
     try {
+      if (!savedRecord && window.BookLibrary) {
+        try {
+          savedRecord = await findExistingBookRecord(file, file.webkitRelativePath || file.name);
+          if (savedRecord) status("Bu kitap zaten kitaplıkta kayıtlı; mevcut kayıt açılıyor.");
+        } catch (lookupError) {
+          console.warn("Yinelenen kitap kontrolü yapılamadı:", lookupError);
+        }
+      }
       const parsed = await window.BookParser.parseFile(file);
       if (!parsed.chapters || !parsed.chapters.length) throw new Error("Dosyada okunabilir bölüm bulunamadı.");
       parsed.chapters = parsed.chapters.map((chapter) => ({
@@ -952,7 +1085,9 @@
             id: state.bookId, title: parsed.title || file.name, fileName: file.name,
             author: parsed.author || "", publicationDate: parsed.publicationDate || "", firstPublicationYear: parsed.firstPublicationYear || "", filePath: file.webkitRelativePath || file.name,
             translator: parsed.translator || "", description: parsed.description || "", language: parsed.language || "", publisher: parsed.publisher || "",
-            mimeType: file.type || "", blob: file, coverBlob: parsed.coverBlob || null,
+            mimeType: file.type || "", fileSize: Number(file.size) || 0,
+            fileLastModified: Number(file.lastModified) || 0,
+            blob: file, coverBlob: parsed.coverBlob || null,
             chapterIndex: 0, paragraphIndex: 0, updatedAt: Date.now()
           });
           status("Kitap açıldı ve bu cihaza kaydedildi");
@@ -966,7 +1101,49 @@
       console.error(error); status(error && error.message ? error.message : "Dosya açılamadı", true);
     } finally { if (el.file) el.file.value = ""; }
   }
-  async function importBookFolder(fileList) {
+  function updateFirstScreenImportProgress(counts) {
+    const emptyState = el.libraryList && el.libraryList.querySelector(".bookshelf-empty-state");
+    if (!emptyState || !counts) return;
+    let panel = emptyState.querySelector(".first-screen-import-progress");
+    if (!panel) {
+      panel = document.createElement("div");
+      panel.className = "first-screen-import-progress";
+      panel.setAttribute("role", "status");
+      panel.setAttribute("aria-live", "polite");
+      const label = document.createElement("div");
+      label.className = "first-screen-import-label";
+      const track = document.createElement("div");
+      track.className = "first-screen-import-track";
+      track.setAttribute("role", "progressbar");
+      track.setAttribute("aria-label", "Kitap ekleme ilerlemesi");
+      track.setAttribute("aria-valuemin", "0");
+      const fill = document.createElement("div");
+      fill.className = "first-screen-import-fill";
+      const detail = document.createElement("div");
+      detail.className = "first-screen-import-detail";
+      track.appendChild(fill);
+      panel.append(label, track, detail);
+      const addButton = emptyState.querySelector(".launch-add-button");
+      if (addButton && addButton.parentNode === emptyState) {
+        addButton.insertAdjacentElement("afterend", panel);
+      } else {
+        emptyState.appendChild(panel);
+      }
+    }
+    const processed = Math.min(counts.processed || 0, counts.total || 0);
+    const total = Math.max(0, counts.total || 0);
+    const remaining = Math.max(0, total - processed);
+    const percent = total ? Math.round((processed / total) * 100) : 0;
+    panel.querySelector(".first-screen-import-label").textContent =
+      counts.imported + " / " + total + " Kitap yüklendi";
+    const track = panel.querySelector(".first-screen-import-track");
+    track.setAttribute("aria-valuemax", String(total));
+    track.setAttribute("aria-valuenow", String(processed));
+    panel.querySelector(".first-screen-import-fill").style.width = percent + "%";
+    panel.querySelector(".first-screen-import-detail").textContent =
+      percent + "% yüklendi" + (counts.skipped ? " · " + counts.skipped + " yinelenen atlandı" : "") + (counts.failed ? " · " + counts.failed + " başarısız" : "");
+  }
+  async function importBookFolder(fileList, progressState, deferRefresh) {
     const input = $("folderImportInput");
     const button = $("folderImportBtn");
     const panel = $("folderImportStatus");
@@ -976,41 +1153,70 @@
     if (!fileList || !fileList.length || !window.BookParser || !window.BookLibrary) return;
     const supported = Array.from(fileList).filter(file => /\.(pdf|epub|txt)$/i.test(file.name));
     const total = supported.length;
-    let imported = 0;
-    let failed = 0;
-    let processed = 0;
+    const counts = progressState || { total, imported: 0, skipped: 0, failed: 0, processed: 0 };
+    counts.skipped = Number(counts.skipped) || 0;
     let nextIndex = 0;
     if (panel) panel.hidden = false;
     if (button) button.setAttribute("aria-disabled", "true");
-    if (ratio) ratio.textContent = "0 / " + total;
-    if (progress) { progress.max = Math.max(1, total); progress.value = 0; }
+    if (ratio) ratio.textContent = counts.imported + " / " + counts.total;
+    if (progress) { progress.max = Math.max(1, counts.total); progress.value = counts.processed; }
     if (detail) detail.textContent = total ? "Dosyalar hazırlanıyor…" : "Desteklenen PDF, EPUB veya TXT dosyası bulunamadı.";
+    updateFirstScreenImportProgress(counts);
     try {
-      const existing = await window.BookLibrary.list();
-      const known = new Set(existing.map(book => (book.filePath || book.fileName || "").toLocaleLowerCase("tr-TR")));
+      if (!counts.knownPaths) {
+        const existing = await window.BookLibrary.list();
+        counts.knownPaths = new Set(existing.map(book => normalizeBookFilePath(book.filePath || book.fileName)));
+        counts.knownPathFingerprints = new Map(existing.map(book => [normalizeBookFilePath(book.filePath || book.fileName), getBookRecordFingerprint(book)]));
+        counts.knownFingerprints = new Set(existing.map(getBookRecordFingerprint).filter(Boolean));
+        counts.fingerprintBlobs = new Map();
+        existing.forEach(record => {
+          const fingerprint = getBookRecordFingerprint(record);
+          if (fingerprint && record.blob) {
+            if (!counts.fingerprintBlobs.has(fingerprint)) counts.fingerprintBlobs.set(fingerprint, []);
+            counts.fingerprintBlobs.get(fingerprint).push(record.blob);
+          }
+        });
+        counts.fingerprintLocks = new Map();
+        counts.reservedPaths = new Set();
+      }
+      const known = counts.knownPaths;
+      const knownFingerprints = counts.knownFingerprints || (counts.knownFingerprints = new Set());
       const worker = async () => {
         while (true) {
           const index = nextIndex++;
           if (index >= total) return;
           const file = supported[index];
           const relativePath = file.webkitRelativePath || file.name;
-          const key = relativePath.toLocaleLowerCase("tr-TR");
-          let reserved = false;
+          const key = normalizeBookFilePath(relativePath);
+          const fingerprint = getBookFileFingerprint(file);
+          const previousPathFingerprint = counts.knownPathFingerprints.get(key);
+          const hadKnownPath = known.has(key);
+          let reservedPath = false;
+          let fingerprintReservation = null;
           try {
-            if (known.has(key)) throw new Error("Bu dosya kitaplıkta zaten var.");
-            // Reserve synchronously before awaiting parsing so parallel workers
-            // cannot import the same relative path twice.
+            if (counts.reservedPaths.has(key)) {
+              const duplicateError = new Error("Bu dosya yolu içe aktarma sırasında zaten işleniyor.");
+              duplicateError.code = "DUPLICATE_BOOK";
+              throw duplicateError;
+            }
+            fingerprintReservation = await reserveBookFingerprint(counts, fingerprint, file);
+            if (fingerprintReservation.duplicate) {
+              const duplicateError = new Error("Bu dosya kitaplıkta zaten var.");
+              duplicateError.code = "DUPLICATE_BOOK";
+              throw duplicateError;
+            }
             known.add(key);
-            reserved = true;
+            counts.knownPathFingerprints.set(key, fingerprint);
+            counts.reservedPaths.add(key);
+            reservedPath = true;
             const parsed = await window.BookParser.parseFile(file);
             const chapters = (parsed.chapters || []).map(chapter => ({
               title: chapter.title || "Bölüm",
               paragraphs: (chapter.paragraphs || []).filter(paragraph => typeof paragraph === "string" && paragraph.trim())
             })).filter(chapter => chapter.paragraphs.length);
             if (!chapters.length) throw new Error("Okunabilir metin bulunamadı.");
-            const id = makeBookId();
             await window.BookLibrary.save({
-              id,
+              id: makeBookId(),
               title: parsed.title || file.name,
               fileName: file.name,
               author: parsed.author || "",
@@ -1022,36 +1228,45 @@
               language: parsed.language || "",
               publisher: parsed.publisher || "",
               mimeType: file.type || "",
+              fileSize: Number(file.size) || 0,
+              fileLastModified: Number(file.lastModified) || 0,
               blob: file,
               coverBlob: parsed.coverBlob || null,
               chapterIndex: 0,
               paragraphIndex: 0,
               updatedAt: Date.now()
             });
-            imported++;
+            counts.imported++;
+            if (fingerprintReservation) fingerprintReservation.finish(true);
           } catch (error) {
-            if (reserved) known.delete(key);
-            failed++;
+            if (fingerprintReservation && !fingerprintReservation.duplicate) fingerprintReservation.finish(false);
+            if (reservedPath) {
+              counts.reservedPaths.delete(key);
+              if (hadKnownPath) counts.knownPathFingerprints.set(key, previousPathFingerprint);
+              else { known.delete(key); counts.knownPathFingerprints.delete(key); }
+            }
+            if (error && error.code === "DUPLICATE_BOOK") counts.skipped++;
+            else counts.failed++;
             console.warn("Klasör içe aktarma başarısız:", file.name, error);
           } finally {
-            processed++;
-            if (ratio) ratio.textContent = imported + " / " + total;
-            if (progress) progress.value = processed;
-            if (detail) detail.textContent = processed + " / " + total + " dosya işlendi · " + failed + " başarısız";
+            counts.processed++;
+            if (ratio) ratio.textContent = counts.imported + " / " + counts.total;
+            if (progress) progress.value = counts.processed;
+            if (detail) detail.textContent = counts.processed + " / " + counts.total + " dosya işlendi" + (counts.skipped ? " · " + counts.skipped + " yinelenen atlandı" : "") + (counts.failed ? " · " + counts.failed + " başarısız" : "");
+            updateFirstScreenImportProgress(counts);
           }
         }
       };
-      // Two concurrent workers reduce end-to-end latency without loading every
-      // document into memory or overwhelming older Android WebViews.
       await Promise.all(Array.from({ length: Math.min(2, total) }, () => worker()));
-      await refreshLibrary();
-      if (detail) detail.textContent = "Tamamlandı · " + imported + " dosya içe aktarıldı · " + failed + " başarısız";
-      status(imported + " / " + total + " dosya içe aktarıldı");
+      if (!deferRefresh) await refreshLibrary();
+      if (detail) detail.textContent = "Tamamlandı · " + counts.imported + " dosya içe aktarıldı" + (counts.skipped ? " · " + counts.skipped + " yinelenen atlandı" : "") + (counts.failed ? " · " + counts.failed + " başarısız" : "");
+      status(counts.imported + " / " + counts.total + " dosya içe aktarıldı");
     } catch (error) {
       if (detail) detail.textContent = "İçe aktarma durdu: " + (error.message || "Bilinmeyen hata");
       status("Klasör içe aktarılamadı", true);
     } finally {
-      if (button) button.removeAttribute("aria-disabled");
+      // Native folder import owns the lock for the entire multi-file session.
+      if (!progressState && button) button.removeAttribute("aria-disabled");
       if (input) input.value = "";
     }
   }
@@ -1060,30 +1275,67 @@
     if ($("folderImportBtn")) $("folderImportBtn").addEventListener("click", async (event) => {
       if (!window.NativeFolderImport || !window.NativeFolderImport.pickFolder) return;
       event.preventDefault();
+      const folderButton = $("folderImportBtn");
+      if (folderButton && folderButton.getAttribute("aria-disabled") === "true") return;
+      if (folderButton) folderButton.setAttribute("aria-disabled", "true");
       try {
         const result = await window.NativeFolderImport.pickFolder();
         if (!result || !result.files || !result.files.length) return;
-        const files = new Array(result.files.length);
-        let nextReadIndex = 0;
-        const readWorker = async () => {
-          while (true) {
-            const index = nextReadIndex++;
-            if (index >= result.files.length) return;
-            const item = result.files[index];
-            const data = await window.NativeFolderImport.readFile({ uri: item.uri });
-            const binary = atob(data.base64);
-            const bytes = new Uint8Array(binary.length);
-            for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
-            const file = new File([bytes], item.name, { type: item.mimeType || "application/octet-stream", lastModified: item.lastModified || Date.now() });
-            Object.defineProperty(file, "webkitRelativePath", { value: item.relativePath || item.name });
-            files[index] = file;
+        const counts = { total: result.files.length, imported: 0, skipped: 0, failed: 0, processed: 0 };
+        const panel = $("folderImportStatus");
+        const ratio = $("folderImportRatio");
+        const progress = $("folderImportProgress");
+        const detail = $("folderImportDetail");
+        if (panel) panel.hidden = false;
+        if (ratio) ratio.textContent = "0 / " + counts.total;
+        if (progress) { progress.max = Math.max(1, counts.total); progress.value = 0; }
+        if (detail) detail.textContent = "Klasördeki dosyalar sırayla hazırlanıyor…";
+        updateFirstScreenImportProgress(counts);
+        // Read at most two files concurrently, then parse/save that small batch.
+        // The old one-by-one bridge round-trip left the phone idle between every
+        // file read and parser start; a bounded batch overlaps I/O without loading
+        // the entire folder into memory.
+        const batchSize = 2;
+        for (let offset = 0; offset < result.files.length; offset += batchSize) {
+          const batchItems = result.files.slice(offset, offset + batchSize);
+          const readResults = await Promise.all(batchItems.map(async (item) => {
+            try {
+              const data = await window.NativeFolderImport.readFile({ uri: item.uri });
+              const binary = atob(data.base64);
+              const bytes = new Uint8Array(binary.length);
+              for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+              const file = new File([bytes], item.name, { type: item.mimeType || "application/octet-stream", lastModified: Number.isFinite(Number(item.lastModified)) ? Number(item.lastModified) : 0 });
+              Object.defineProperty(file, "webkitRelativePath", { value: item.relativePath || item.name });
+              return { file, item };
+            } catch (error) {
+              return { error, item };
+            }
+          }));
+          const readyFiles = [];
+          for (const resultItem of readResults) {
+            if (resultItem.file) readyFiles.push(resultItem.file);
+            else {
+              counts.failed++;
+              counts.processed++;
+              console.warn("Klasör dosyası okunamadı:", resultItem.item.name, resultItem.error);
+            }
           }
-        };
-        await Promise.all(Array.from({ length: Math.min(2, result.files.length) }, () => readWorker()));
-        await importBookFolder(files);
+          if (readyFiles.length) await importBookFolder(readyFiles, counts, true);
+          if (ratio) ratio.textContent = counts.imported + " / " + counts.total;
+          if (progress) progress.value = counts.processed;
+          if (detail) detail.textContent = counts.processed + " / " + counts.total + " dosya işlendi" + (counts.skipped ? " · " + counts.skipped + " yinelenen atlandı" : "") + (counts.failed ? " · " + counts.failed + " başarısız" : "");
+          updateFirstScreenImportProgress(counts);
+        }
+        updateFirstScreenImportProgress(counts);
+        await refreshLibrary();
+        if (detail) detail.textContent = "Tamamlandı · " + counts.imported + " dosya içe aktarıldı" + (counts.skipped ? " · " + counts.skipped + " yinelenen atlandı" : "") + (counts.failed ? " · " + counts.failed + " başarısız" : "");
+        updateFirstScreenImportProgress(counts);
+        status(counts.imported + " / " + counts.total + " dosya içe aktarıldı");
       } catch (error) {
         console.error("Klasör seçimi başarısız:", error);
         status("Klasör seçilemedi: " + (error.message || "Erişim hatası"), true);
+      } finally {
+        if (folderButton) folderButton.removeAttribute("aria-disabled");
       }
     });
     if ($("folderImportInput")) $("folderImportInput").addEventListener("change", event => importBookFolder(event.target.files));
