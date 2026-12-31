@@ -130,7 +130,7 @@
       const orderedCards = orderedIds.map((id) => byId.get(id)).filter(Boolean);
       const mapping = bookGenres(), filter = $("bookshelfGenreFilter");
       const selected = filter ? filter.value : "all";
-      const visible = orderedCards.filter((card) => selected === "all" || mapping[card.dataset.bookId] === selected);
+      const visible = orderedCards.filter((card) => selected === "all" || (selected === "read" ? card.dataset.completed === "true" : mapping[card.dataset.bookId] === selected));
       if (!visible.length) {
         const empty = document.createElement("p");
         empty.className = "bookshelf-empty-filter";
