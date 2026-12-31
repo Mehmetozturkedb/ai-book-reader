@@ -2178,3 +2178,24 @@ body.immersive-reader #readerContent.reader-content p.active-para {
     will-change: auto;
   }
 }
+
+
+/* Reliable full-page text scrolling in the immersive reader, including Android WebView.
+   The reader view owns the viewport; the text article gets the remaining height and
+   becomes the single vertical scroll container instead of relying on percentage height. */
+body.immersive-reader #readerView.reader-view.active {
+  display: flex !important;
+  flex-direction: column !important;
+  min-height: 0 !important;
+}
+body.immersive-reader #readerContent.reader-content {
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  height: auto !important;
+  max-height: none !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
+  overscroll-behavior-y: contain;
+}
