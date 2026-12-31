@@ -17,4 +17,11 @@ assert.match(source, /item\.put\("relativePath", prefix \+ name\)/, "The origina
 assert.match(source, /if \(!visited\.add\(parentId\)\) return/, "Repeated directory IDs must not cause recursive loops.");
 assert.match(source, /100L \* 1024L \* 1024L/, "The existing 100 MB per-file safety limit must remain.");
 assert.match(source, /Base64OutputStream/, "Files must be streamed into Base64 without an extra raw full-size byte array.");
+
+// Preserve provider timestamps exactly: substituting Date.now() for a missing
+// Android timestamp makes the same file look new on every folder import.
+const appSource = fs.readFileSync(path.join(__dirname, "..", "js", "app.js"), "utf8");
+assert.match(appSource, /lastModified: Number\.isFinite\(Number\(item\.lastModified\)\) \? Number\(item\.lastModified\) : 0/);
+assert.doesNotMatch(appSource, /lastModified: item\.lastModified \|\| Date\.now\(\)/);
+
 console.log("Native Android folder import regression checks passed.");
