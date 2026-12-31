@@ -662,7 +662,7 @@
       modal = document.createElement("div");
       modal.id = "bookInfoDialog";
       modal.className = "book-info-backdrop";
-      modal.innerHTML = '<section class="book-info-dialog" role="dialog" aria-modal="true" aria-labelledby="bookInfoHeading"><header><button type="button" class="book-info-back" aria-label="Geri">‹</button><h2 id="bookInfoHeading">Kitap Bilgisi</h2></header><form class="book-info-form"><div class="book-info-top"><div class="book-info-cover-wrap"><img class="book-info-cover" alt="Kitap kapağı"><span class="book-info-no-cover" hidden>Kapak yok</span></div><div class="book-info-fields"><label>Kitap adı<input name="title" type="text"></label><label>Yazar adı<input name="author" type="text"></label><label>İlk baskı yılı<input name="firstPublicationYear" type="text" inputmode="numeric" maxlength="4"></label><label>Çeviri<input name="translator" type="text"></label></div></div><div class="book-info-rating"><label>Yıldız (1–10)<select name="ratingStars"><option value="0">Puanlanmadı</option></select></label><label>Puan (1–100)<input name="ratingScore" type="number" min="0" max="100" step="1"></label></div><label>Kitap hakkında / Arka kapak yazısı<textarea name="description" rows="5"></textarea></label><label>Kategori <span class="book-info-category-wrap"><select name="category"></select><span aria-hidden="true">▼</span></span></label><label>Dosya yolu<input name="filePath" type="text" readonly></label><footer><button type="button" class="book-info-cancel">İptal</button><button type="submit" class="book-info-save">Kaydet</button></footer></form></section>';
+      modal.innerHTML = '<section class="book-info-dialog" role="dialog" aria-modal="true" aria-labelledby="bookInfoHeading"><header><button type="button" class="book-info-back" aria-label="Geri">‹</button><h2 id="bookInfoHeading">Kitap Bilgisi</h2></header><form class="book-info-form"><div class="book-info-top"><div class="book-info-cover-wrap"><img class="book-info-cover" alt="Kitap kapağı"><span class="book-info-no-cover" hidden>Kapak yok</span></div><div class="book-info-fields"><label>Kitap adı<input name="title" type="text"></label><label>Yazar adı<input name="author" type="text"></label><label>Dizi / Seri<input name="series" type="text"></label><label>İlk baskı yılı<input name="firstPublicationYear" type="text" inputmode="numeric" maxlength="4"></label><label>Çeviri<input name="translator" type="text"></label></div></div><div class="book-info-rating"><label>Yıldız (1–10)<select name="ratingStars"><option value="0">Puanlanmadı</option></select></label><label>Puan (1–100)<input name="ratingScore" type="number" min="0" max="100" step="1"></label></div><label>Kitap hakkında / Arka kapak yazısı<textarea name="description" rows="5"></textarea></label><label>Kategori <span class="book-info-category-wrap"><select name="category"></select><span aria-hidden="true">▼</span></span></label><label>Dosya yolu<input name="filePath" type="text" readonly></label><footer><button type="button" class="book-info-cancel">İptal</button><button type="submit" class="book-info-save">Kaydet</button></footer></form></section>';
       document.getElementById("libraryPanel").appendChild(modal);
       const close = () => { modal.hidden = true; };
       modal.querySelector(".book-info-back").addEventListener("click", close);
@@ -676,7 +676,7 @@
         const score = Math.max(0, Math.min(100, Number(values.ratingScore) || 0));
         try {
           await window.BookLibrary.update(modal.dataset.bookId, {
-            title: values.title.trim(), author: values.author.trim(),
+            title: values.title.trim(), author: values.author.trim(), series: values.series.trim(),
             firstPublicationYear: values.firstPublicationYear.trim(),
             translator: values.translator.trim(), ratingStars: stars, ratingScore: score,
             description: values.description.trim(), category: values.category
@@ -709,7 +709,7 @@
       modal._coverUrl = URL.createObjectURL(record.coverBlob); cover.src = modal._coverUrl;
       cover.hidden = false; noCover.hidden = true;
     } else { cover.removeAttribute("src"); cover.hidden = true; noCover.hidden = false; }
-    ["title","author","firstPublicationYear","translator","ratingStars","ratingScore","description"].forEach((key) => {
+    ["title","author","series","firstPublicationYear","translator","ratingStars","ratingScore","description"].forEach((key) => {
       form.elements[key].value = record[key] == null ? (key === "title" ? record.fileName || "" : "") : record[key];
     });
     const category = form.elements.category;
@@ -824,7 +824,7 @@
         const activeShelf = shelfNodes[shelfIndex];
         const item = document.createElement("div"); item.className = "library-item book-card moon-book-card";
         item.dataset.bookId = book.id; item.dataset.addedAt = String(book.updatedAt || 0);
-        item.dataset.pinned = String(Boolean(book.pinned)); item.dataset.bookTitle = book.title || book.fileName || ""; item.dataset.genre = categoryFor(book); item.dataset.filePath = book.filePath || ""; item.dataset.fileName = book.fileName || ""; item.dataset.author = book.author || ""; item.dataset.rating = String(book.ratingScore || book.ratingStars || 0); item.dataset.lastRead = String(book.lastReadAt || book.updatedAt || 0);
+        item.dataset.pinned = String(Boolean(book.pinned)); item.dataset.bookTitle = book.title || book.fileName || ""; item.dataset.genre = categoryFor(book); item.dataset.filePath = book.filePath || ""; item.dataset.fileName = book.fileName || ""; item.dataset.author = book.author || ""; item.dataset.series = book.series || ""; item.dataset.rating = String(book.ratingScore || book.ratingStars || 0); item.dataset.lastRead = String(book.lastReadAt || book.updatedAt || 0);
         const hasProgress = Number(book.chapterIndex || 0) > 0 || Number(book.paragraphIndex || 0) > 0;
         item.dataset.readState = book.completed ? "finished" : hasProgress ? "reading" : "unread";
         if (book.completed) item.dataset.completed = "true";
