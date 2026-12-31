@@ -599,6 +599,37 @@
     if (size) document.documentElement.style.setProperty("--reader-size", size.value + "px");
     if (family) {
       const fonts = {
+        "sans-serif": "sans-serif",
+        serif: 'Georgia, "Times New Roman", serif',
+        monospace: "monospace",
+        "arial-file": 'Arial, "Liberation Sans", sans-serif',
+        "calluna-file": 'Calluna, Georgia, serif',
+        "times-new-roman-file": '"Times New Roman", Times, serif',
+        "vollkorn-file": 'Vollkorn, Georgia, serif',
+        "kisi-file": 'KISI, serif',
+        "literata-file": 'Literata, Georgia, serif',
+        "times-file": '"Times", "Times New Roman", serif',
+        "olivetti-file": '"Olivetti Lettera 22", monospace',
+        "android-clock-file": '"Android Clock", sans-serif',
+        "carrois-file": '"Carrois Gothic SC", sans-serif',
+        "coming-soon-file": '"Coming Soon", cursive',
+        "cutive-mono-file": '"Cutive Mono", monospace',
+        "dancing-script-bold-file": '"Dancing Script", cursive',
+        "dancing-script-file": '"Dancing Script", cursive',
+        "droid-sans-bold-file": '"Droid Sans", sans-serif',
+        "droid-sans-file": '"Droid Sans", sans-serif',
+        "droid-sans-chinese-file": '"Droid Sans Chinese", sans-serif',
+        "droid-sans-mono-file": '"Droid Sans Mono", monospace',
+        "harmony-italic-file": '"HarmonyOS", sans-serif',
+        "harmony-file": '"HarmonyOS", sans-serif',
+        "harmony-condensed-italic-file": '"HarmonyOS Condensed", sans-serif',
+        "harmony-condensed-file": '"HarmonyOS Condensed", sans-serif',
+        "harmony-hans-file": '"HarmonyOS Hans", sans-serif',
+        "harmony-hant-file": '"HarmonyOS Hant", sans-serif',
+        "harmony-naskh-arabic-file": '"HarmonyOS Naskh Arabic", serif',
+        "harmony-naskh-arabic-ui-file": '"HarmonyOS Naskh Arabic UI", serif',
+        "hw-font-file": '"HwFont", sans-serif',
+        // Preserve previously saved values from earlier versions.
         arial: 'Arial, "Liberation Sans", sans-serif',
         roboto: 'Roboto, "Arial", sans-serif',
         "open-sans": '"Open Sans", "Arial", sans-serif',
@@ -609,12 +640,11 @@
         merriweather: 'Merriweather, Georgia, serif',
         lora: 'Lora, Georgia, serif',
         "noto-sans": '"Noto Sans", Roboto, sans-serif',
-        // Keep saved settings from earlier versions working.
-        serif: 'Georgia, "Times New Roman", serif',
         sans: "system-ui, sans-serif",
         mono: "ui-monospace, monospace"
       };
-      document.documentElement.style.setProperty("--reader-font", fonts[family.value] || fonts.georgia);
+      const customFamily = family.value.startsWith("custom-font-");
+      document.documentElement.style.setProperty("--reader-font", customFamily ? '"UserAddedFont", sans-serif' : (fonts[family.value] || fonts.serif));
     }
     if (blur) document.body.classList.toggle("blur-on", blur.checked);
     if (wave) document.body.classList.toggle("no-waveform", !wave.checked);
@@ -1155,6 +1185,39 @@
     if ($("pauseRange") && state.engine) {
       state.engine.pauseMs = Number($("pauseRange").value) || 0;
       $("pauseRange").addEventListener("input", () => { state.engine.pauseMs = Number($("pauseRange").value) || 0; });
+    }
+    const customFontInput = $("customFontInput");
+    if (customFontInput) customFontInput.addEventListener("change", async () => {
+      const file = customFontInput.files && customFontInput.files[0];
+      if (!file) return;
+      const statusNode = $("customFontStatus");
+      if (!window.ReaderCustomFonts) { if (statusNode) statusNode.textContent = "Font ekleme modülü yüklenemedi."; return; }
+      try {
+        if (statusNode) statusNode.textContent = "Yazı tipi ekleniyor…";
+        const saved = await window.ReaderCustomFonts.save(file);
+        let option = $("fontFamilySelect").querySelector('option[value="' + saved.id + '"]');
+        if (!option) { option = document.createElement("option"); option.value = saved.id; option.textContent = saved.name + " (Eklenen)"; $("fontFamilySelect").appendChild(option); }
+        $("fontFamilySelect").value = saved.id;
+        await window.ReaderCustomFonts.apply(saved.id);
+        applySettings();
+        if (statusNode) statusNode.textContent = saved.name + " eklendi ve seçildi. Bu cihazda saklanır.";
+      } catch (error) {
+        if (statusNode) statusNode.textContent = error && error.message ? error.message : "Font eklenemedi.";
+      } finally { customFontInput.value = ""; }
+    });
+    if (window.ReaderCustomFonts) {
+      const storedSettings = JSON.parse(localStorage.getItem("aiBookReaderSettings") || "{}");
+      if (storedSettings.fontFamily && storedSettings.fontFamily.startsWith("custom-font-")) {
+        window.ReaderCustomFonts.restore(storedSettings.fontFamily).then((saved) => {
+          if (!saved) return;
+          const option = document.createElement("option");
+          option.value = saved.id; option.textContent = saved.name + " (Eklenen)";
+          $("fontFamilySelect").appendChild(option);
+          $("fontFamilySelect").value = saved.id;
+          window.ReaderCustomFonts.apply(saved.id);
+          applySettings();
+        }).catch((error) => console.warn("Özel yazı tipi yüklenemedi", error));
+      }
     }
     ["themeSelect", "accentInput", "fontSizeRange", "fontFamilySelect", "blurToggle", "waveformToggle", "buttonDisplaySelect"].forEach((id) => {
       const node = $(id); if (node) { node.addEventListener("input", applySettings); node.addEventListener("change", applySettings); }
