@@ -1864,3 +1864,29 @@ body[data-button-display="both"] .transport-controls .play-btn {
     max-height:none !important;
   }
 }
+
+
+/* Phone layout: exactly four books on each shelf, in one horizontal row. */
+@media(max-width:560px) {
+  .library-panel.moon-fullscreen-library .bookshelf-shelf {
+    min-height:clamp(290px,38vh,350px) !important;
+    height:auto !important;
+    grid-template-columns:repeat(4,minmax(0,1fr)) !important;
+    grid-template-rows:minmax(0,1fr) !important;
+    gap:8px !important;
+    padding:14px 8px 20px !important;
+  }
+  .library-panel.moon-fullscreen-library .bookshelf-shelf > .moon-book-card {
+    width:100% !important;
+    min-width:0 !important;
+    height:100% !important;
+  }
+  .library-panel.moon-fullscreen-library .bookshelf-shelf .moon-book-cover-image,
+  .library-panel.moon-fullscreen-library .bookshelf-shelf .moon-book-cover-fallback {
+    width:100% !important;
+    max-width:100% !important;
+    height:auto !important;
+    max-height:none !important;
+    aspect-ratio:2 / 3 !important;
+  }
+}
