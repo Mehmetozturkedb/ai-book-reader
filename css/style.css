@@ -1824,3 +1824,17 @@ body[data-button-display="both"] .transport-controls .play-btn {
     max-height:calc(100vh - 104px) !important;
   }
 }
+
+
+/* Keep the two-line options control anchored to the lower-left of its cover. */
+.library-panel.moon-fullscreen-library .bookshelf-shelf > .moon-book-card {
+  position:relative !important;
+}
+.library-panel.moon-fullscreen-library .bookshelf-shelf > .moon-book-card > .book-card-options {
+  position:absolute !important;
+  left:2px !important;
+  bottom:2px !important;
+  max-width:calc(100% - 4px) !important;
+  overflow:hidden !important;
+  z-index:5 !important;
+}
