@@ -332,7 +332,7 @@
   if(genreSelect)genreSelect.addEventListener("change",()=>{activeCategory=genreSelect.value==="all"||genreSelect.value==="read"?null:"genre";activeFolderPath="";categoryLabel();syncCategories();filterCards();});
   // Keep the bookshelf controls visible on entry, hide them while scrolling
   // down, and restore them as soon as the user scrolls back up.
-  panel.classList.remove("moon-controls-hidden");
+  panel.classList.remove("moon-controls-hidden", "moon-topbar-hidden");
   let lastBookshelfScrollTop = list.scrollTop || 0;
   let scrollDirectionReady = false;
   list.addEventListener("scroll", () => {
@@ -352,7 +352,7 @@
   // reveal them again when the user scrolls back toward the top.
   let lastShelfScrollTop = list.scrollTop;
   function showShelfTopbar() {
-    panel.classList.remove("moon-topbar-hidden");
+    panel.classList.remove("moon-topbar-hidden", "moon-controls-hidden");
   }
   list.addEventListener("scroll", () => {
     const currentTop = list.scrollTop;
