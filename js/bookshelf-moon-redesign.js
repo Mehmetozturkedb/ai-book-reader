@@ -333,23 +333,7 @@
   // Keep the bookshelf controls visible on entry, hide them while scrolling
   // down, and restore them as soon as the user scrolls back up.
   panel.classList.remove("moon-controls-hidden", "moon-topbar-hidden");
-  let lastBookshelfScrollTop = list.scrollTop || 0;
-  let scrollDirectionReady = false;
-  list.addEventListener("scroll", () => {
-    const currentTop = Math.max(0, list.scrollTop || 0);
-    const delta = currentTop - lastBookshelfScrollTop;
-    if (currentTop <= 4) {
-      panel.classList.remove("moon-controls-hidden");
-      scrollDirectionReady = true;
-    } else if (Math.abs(delta) >= 3) {
-      if (delta > 0) panel.classList.add("moon-controls-hidden");
-      else panel.classList.remove("moon-controls-hidden");
-      scrollDirectionReady = true;
-    }
-    lastBookshelfScrollTop = currentTop;
-  }, { passive: true });
-  // Hide the bookshelf top buttons while moving down through the shelves;
-  // reveal them again when the user scrolls back toward the top.
+  // Use one direction-aware listener so the top bar has a single source of truth.
   let lastShelfScrollTop = list.scrollTop;
   function showShelfTopbar() {
     panel.classList.remove("moon-topbar-hidden", "moon-controls-hidden");
