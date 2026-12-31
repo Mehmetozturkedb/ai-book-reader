@@ -14,17 +14,16 @@ updated = updated.replace("</application>", [
   '        <service android:name=".NativeTtsService" android:exported="false" android:foregroundServiceType="mediaPlayback" />',
   "    </application>"
 ].join("\n"));
-
-if (!updated.includes('android.intent.action.SEND')) {
-  updated = updated.replace(/(<activity[^>]*android:name="[^"]*MainActivity"[^>]*>[\\s\\S]*?<\\/activity>)/, (activity) =>
+if (!updated.includes("android.intent.action.SEND")) {
+  updated = updated.replace(/(<activity[^>]*android:name="[^"]*MainActivity"[^>]*>[\s\S]*?<\/activity>)/, (activity) =>
     activity.replace("</activity>", [
-      '            <intent-filter>',
+      "            <intent-filter>",
       '                <action android:name="android.intent.action.SEND" />',
       '                <category android:name="android.intent.category.DEFAULT" />',
       '                <data android:mimeType="image/*" />',
-      '            </intent-filter>',
-      '        </activity>'
-    ].join("\\n"))
+      "            </intent-filter>",
+      "        </activity>"
+    ].join("\n"))
   );
 }
 await writeFile(manifestPath, updated);
@@ -34,18 +33,27 @@ await mkdir(javaRoot, { recursive: true });
 for (const name of ["NativeTtsPlugin.java", "NativeTtsService.java", "CoverSharePlugin.java"]) {
   await copyFile(path.join(root, "native", "android", name), path.join(javaRoot, name));
 }
-
 const mainJava = path.join(javaRoot, "MainActivity.java");
 await writeFile(mainJava, `package com.mehmetozturk.aibookreader;
 
-import android.os.Bundle;\nimport android.content.Intent;
+import android.os.Bundle;
+import android.content.Intent;
 import com.getcapacitor.BridgeActivity;
 
 public class MainActivity extends BridgeActivity {
     @Override
     public void onCreate(Bundle savedInstanceState) {
-        registerPlugin(NativeTtsPlugin.class);\n        registerPlugin(CoverSharePlugin.class);
+        registerPlugin(NativeTtsPlugin.class);
+        registerPlugin(CoverSharePlugin.class);
         super.onCreate(savedInstanceState);
+        CoverSharePlugin.captureIntent(getIntent());
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        CoverSharePlugin.captureIntent(intent);
     }
 }
 `);
