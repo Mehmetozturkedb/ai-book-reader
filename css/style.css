@@ -1048,7 +1048,12 @@ body[data-button-display="both"] .transport-controls .play-btn {
   margin:0 !important;
   padding:12px 10px max(20px, env(safe-area-inset-bottom)) !important;
   gap:0 !important;
-  background:transparent !important;
+  background-color:transparent !important;
+  background-image:var(--bookshelf-custom-image, url("../assets/bookshelf/bookshelf-original.jpg")) !important;
+  background-size:100% auto !important;
+  background-position:center top !important;
+  background-repeat:repeat-y !important;
+  background-attachment:local !important;
   box-shadow:none !important;
 }
 .library-panel.moon-fullscreen-library .bookshelf-shelf {
