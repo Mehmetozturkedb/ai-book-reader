@@ -127,6 +127,6 @@ test("immersive reader initially hides non-text controls and uses a paper-like s
 test("pinned books show a visible pin marker and the cover options button is nudged slightly right", () => {
   assert.match(app, /if \(book\.pinned\)\s*\{[\s\S]*?book-card-pinned-marker/);
   assert.match(app, /Başa tutturulmuş kitap/);
-  assert.match(css, /\.book-card-pinned-marker[\s\S]*?background:rgba\(22,119,232/);
+  assert.match(css, /\.book-card-pinned-marker[\s\S]*?background:var\(--accent\)/, "The pinned marker must use the selected theme accent.");
   assert.match(css, /\.book-card-options\s*\{[\s\S]*?left:8px/);
 });
