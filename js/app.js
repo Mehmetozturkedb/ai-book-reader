@@ -839,7 +839,7 @@
     const progress = $("folderImportProgress");
     const detail = $("folderImportDetail");
     if (!fileList || !fileList.length || !window.BookParser || !window.BookLibrary) return;
-    const supported = Array.from(fileList).filter(file => /\\.(pdf|epub|txt)$/i.test(file.name));
+    const supported = Array.from(fileList).filter(file => /\.(pdf|epub|txt)$/i.test(file.name));
     const total = supported.length;
     let imported = 0;
     let failed = 0;
