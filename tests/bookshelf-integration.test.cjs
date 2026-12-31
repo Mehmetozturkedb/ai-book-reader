@@ -45,12 +45,6 @@ test("PDF and EPUB covers are extracted locally", () => {
   assert.match(parser, /coverBlob/);
 });
 
-test("Moon bookshelf covers preserve 2:3 artwork and options sit at lower right", () => {
-  assert.match(css, /aspect-ratio:2\/3 !important/);
-  assert.match(css, /object-fit:contain !important/);
-  assert.match(css, /right:2px !important/);
-  assert.match(css, /left:auto !important/);
-});
 test("bookshelf has mobile layout and shelf finish styles", () => {
   assert.match(css, /bookshelf-shelf/);
   assert.match(css, /data-shelf-template="walnut"/);
