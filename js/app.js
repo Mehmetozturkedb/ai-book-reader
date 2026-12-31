@@ -329,7 +329,16 @@
         const colors = {red:"#ef4444",blue:"#3b82f6",green:"#22c55e",yellow:"#eab308",purple:"#a855f7"};
         chip.style.setProperty("--bookmark-color", colors[item.color] || colors.red);
         const go = document.createElement("button");
-        go.type = "button"; go.textContent = "🔖 " + item.label;
+        go.type = "button";
+        go.className = "bookmark-go";
+        const ribbon = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+        ribbon.setAttribute("viewBox", "0 0 24 24");
+        ribbon.setAttribute("class", "bookmark-ribbon-icon");
+        ribbon.setAttribute("aria-hidden", "true");
+        ribbon.innerHTML = '<path d="M7 3.75h10a1 1 0 0 1 1 1V21l-6-4-6 4V4.75a1 1 0 0 1 1-1Z" fill="#3185e8" stroke="#2168c4" stroke-width="1.1" stroke-linejoin="round"/>';
+        const label = document.createElement("span");
+        label.textContent = item.label;
+        go.append(ribbon, label);
         go.addEventListener("click", () => { stop(); setPosition(item.chapterIndex, item.paragraphIndex); showView("reader"); });
         const del = document.createElement("button");
         del.type = "button"; del.textContent = "×"; del.setAttribute("aria-label", "Yer imini sil");
