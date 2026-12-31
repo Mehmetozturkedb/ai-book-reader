@@ -26,7 +26,7 @@ test("bookshelf stores local genres, ratings, order and shelf appearance", () =>
 });
 
 test("library cards retain stable book IDs and local cover blobs", () => {
-  assert.match(app, /item\.dataset\.bookId = book\.id/);
+  assert.match(app, /window\.BookShelfData\.cardMetadata\(book, categoryFor\(book\)\)/);
   assert.match(app, /book\.coverBlob instanceof Blob/);
   assert.match(app, /coverBlob: parsed\.coverBlob \|\| null/);
 });
