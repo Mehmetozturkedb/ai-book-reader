@@ -22,3 +22,9 @@ assert.match(css, /\.bookshelf-empty-add\s*\{[\s\S]*?border:0;/, "The add-file b
 assert.match(css, /\.bookshelf-empty-add\s*\{[\s\S]*?box-shadow:none;/, "The add-file button must not have a shadow.");
 assert.match(css, /align-items:center[\s\S]*justify-content:center/, "The file action must be centered.");
 console.log("Wooden empty bookshelf launch screen checks passed.");
+
+assert.match(app, /function updateFirstScreenImportProgress\(counts\)/, "The first launch screen must show import progress.");
+assert.match(app, /counts\.imported \+ " kitap eklendi · " \+ remaining \+ " kitap kaldı"/, "The progress label must show added and remaining books.");
+assert.match(app, /updateFirstScreenImportProgress\(counts\)/, "The first-screen progress must update while importing.");
+assert.match(css, /\.first-screen-import-fill[\s\S]*?background:#1677e8/, "The completed progress portion must be blue.");
+assert.match(css, /\.first-screen-import-track[\s\S]*?background:#addcff/, "The remaining progress portion must be light blue.");
