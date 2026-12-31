@@ -1020,8 +1020,8 @@ body[data-button-display="both"] .transport-controls .play-btn {
   background-color:#3c281b !important;
   background-image:url("../assets/bookshelf/bookshelf-original.jpg") !important;
   background-position:center top !important;
-  /* One unmodified source photo fills the viewport; never tile it vertically. */
-  background-size:100% 100% !important;
+  /* Preserve the source photo's exact aspect ratio; show it once, without tiling or stretching. */
+  background-size:100% auto !important;
   background-repeat:no-repeat !important;
 }
 .library-panel.moon-fullscreen-library > .library-heading,
