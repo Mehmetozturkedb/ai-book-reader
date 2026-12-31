@@ -74,6 +74,7 @@
   function applyGenresToCards(cards) {
     const mapping = bookGenres(), options = genres();
     cards.forEach((card) => {
+      if (card.classList.contains("moon-book-card")) return;
       addOrderControls(card);
       if (card.querySelector(".book-card-genre")) return;
       const info = card.querySelector(".library-item-info");
@@ -128,7 +129,7 @@
       const orderedIds = storedOrder.filter((id) => allCards.has(id));
       currentCards.forEach((card) => { if (!orderedIds.includes(card.dataset.bookId)) orderedIds.push(card.dataset.bookId); });
       const byId = new Map(currentCards.map((card) => [card.dataset.bookId, card]));
-      const orderedCards = orderedIds.map((id) => byId.get(id)).filter(Boolean);
+      const orderedCards = orderedIds.map((id) => byId.get(id)).filter(Boolean).sort((a, b) => Number(b.dataset.pinned === "true") - Number(a.dataset.pinned === "true"));
       const mapping = bookGenres(), filter = $("bookshelfGenreFilter");
       const selected = filter ? filter.value : "all";
       const visible = orderedCards.filter((card) => selected === "all" || (selected === "read" ? card.dataset.completed === "true" : mapping[card.dataset.bookId] === selected));
