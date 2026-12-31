@@ -1027,7 +1027,7 @@
     const remaining = Math.max(0, total - processed);
     const percent = total ? Math.round((processed / total) * 100) : 0;
     panel.querySelector(".first-screen-import-label").textContent =
-      counts.imported + " kitap eklendi · " + remaining + " kitap kaldı";
+      counts.imported + " / " + total + " Kitap yüklendi";
     const track = panel.querySelector(".first-screen-import-track");
     track.setAttribute("aria-valuemax", String(total));
     track.setAttribute("aria-valuenow", String(processed));
