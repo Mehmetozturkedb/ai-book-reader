@@ -598,8 +598,23 @@
     if (accent) document.documentElement.style.setProperty("--accent", accent.value);
     if (size) document.documentElement.style.setProperty("--reader-size", size.value + "px");
     if (family) {
-      const fonts = { serif: 'Georgia, "Times New Roman", serif', sans: "system-ui, sans-serif", mono: "ui-monospace, monospace" };
-      document.documentElement.style.setProperty("--reader-font", fonts[family.value] || fonts.serif);
+      const fonts = {
+        arial: 'Arial, "Liberation Sans", sans-serif',
+        roboto: 'Roboto, "Arial", sans-serif',
+        "open-sans": '"Open Sans", "Arial", sans-serif',
+        lato: 'Lato, "Arial", sans-serif',
+        verdana: 'Verdana, Geneva, sans-serif',
+        georgia: 'Georgia, "Times New Roman", serif',
+        "times-new-roman": '"Times New Roman", Times, serif',
+        merriweather: 'Merriweather, Georgia, serif',
+        lora: 'Lora, Georgia, serif',
+        "noto-sans": '"Noto Sans", Roboto, sans-serif',
+        // Keep saved settings from earlier versions working.
+        serif: 'Georgia, "Times New Roman", serif',
+        sans: "system-ui, sans-serif",
+        mono: "ui-monospace, monospace"
+      };
+      document.documentElement.style.setProperty("--reader-font", fonts[family.value] || fonts.georgia);
     }
     if (blur) document.body.classList.toggle("blur-on", blur.checked);
     if (wave) document.body.classList.toggle("no-waveform", !wave.checked);
