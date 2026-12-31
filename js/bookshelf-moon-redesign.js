@@ -348,6 +348,31 @@
     }
     lastBookshelfScrollTop = currentTop;
   }, { passive: true });
+  // Hide the bookshelf top buttons while moving down through the shelves;
+  // reveal them again when the user scrolls back toward the top.
+  let lastShelfScrollTop = list.scrollTop;
+  function showShelfTopbar() {
+    panel.classList.remove("moon-topbar-hidden");
+  }
+  list.addEventListener("scroll", () => {
+    const currentTop = list.scrollTop;
+    const delta = currentTop - lastShelfScrollTop;
+    if (currentTop <= 2 || delta < -4) {
+      showShelfTopbar();
+    } else if (delta > 4) {
+      panel.classList.add("moon-topbar-hidden");
+    }
+    lastShelfScrollTop = currentTop;
+  }, { passive: true });
+  // Every time the bookshelf is opened again, start with its controls visible.
+  const visibilityObserver = new MutationObserver(() => {
+    if (!panel.hidden) {
+      showShelfTopbar();
+      lastShelfScrollTop = list.scrollTop;
+    }
+  });
+  visibilityObserver.observe(panel, { attributes: true, attributeFilter: ["hidden"] });
+
   const observer=new MutationObserver(()=>{decorate();});
   observer.observe(list,{childList:true,subtree:true});
   decorate();
