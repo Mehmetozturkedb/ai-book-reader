@@ -1062,3 +1062,31 @@ body[data-button-display="both"] .transport-controls .play-btn {
 .library-panel.moon-fullscreen-library .book-card-options-menu[hidden] {
   display:none !important;
 }
+
+
+/* Folder import progress: compact and theme-aware. */
+.folder-import-status {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  flex: 1 1 100%;
+  min-width: 180px;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  color: var(--text);
+  background: var(--surface);
+  font-size: .82rem;
+  font-variant-numeric: tabular-nums;
+}
+.folder-import-status[hidden] { display: none; }
+.folder-import-status progress {
+  flex: 1 1 110px;
+  width: 100%;
+  min-width: 90px;
+  height: 8px;
+  accent-color: var(--accent);
+}
+.folder-import-status span:last-child { flex: 1 1 100%; color: var(--muted); }
+#folderImportBtn[aria-disabled="true"] { opacity: .55; pointer-events: none; }
