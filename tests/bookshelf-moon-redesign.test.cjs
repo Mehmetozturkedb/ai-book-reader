@@ -165,3 +165,13 @@ test("reopening the bookshelf restores both legacy and direction-aware topbar st
   assert.match(redesign, /function showShelfTopbar\(\)\s*\{\s*panel\.classList\.remove\("moon-topbar-hidden", "moon-controls-hidden"\)/);
 });
 
+
+test("bookshelf topbar uses eased motion and respects reduced-motion preferences", () => {
+  const motion = css.slice(css.lastIndexOf("Smoother bookshelf top-button motion"));
+  assert.match(motion, /flex-basis 340ms cubic-bezier/);
+  assert.match(motion, /opacity 240ms ease-out/);
+  assert.match(motion, /transform: translateY\(-12px\)/);
+  assert.match(motion, /prefers-reduced-motion: reduce/);
+  assert.match(motion, /transition: none !important/);
+});
+
