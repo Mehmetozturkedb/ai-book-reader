@@ -1,13 +1,9 @@
 name: Android APK build
 
-# Temporary one-commit trigger for the requested final APK build.
+# APK builds are manual so routine code/test commits do not create
+# intermediate APKs. Run this workflow only after project checks are complete.
 on:
   workflow_dispatch:
-  push:
-    branches:
-      - feature/wooden-empty-bookshelf
-    paths:
-      - .github/workflows/android-build.yml
 
 permissions:
   contents: read
