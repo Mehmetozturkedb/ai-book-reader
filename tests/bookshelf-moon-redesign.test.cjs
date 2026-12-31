@@ -52,3 +52,10 @@ test("existing ratings remain available", () => {
   assert.match(shelf, /score <= 10/);
   assert.match(shelf, /max = "100"/);
 });
+
+test("folder menu groups books by parent directory instead of listing each file", () => {
+  assert.match(redesign, /function folderPath\(card\)/);
+  assert.match(redesign, /parts\.pop\(\)/);
+  assert.match(redesign, /folderCounts\.set\(path, \(folderCounts\.get\(path\) \|\| 0\) \+ 1\)/);
+  assert.match(redesign, /activeFolderPath=path/);
+});
