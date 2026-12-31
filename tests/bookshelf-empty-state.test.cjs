@@ -42,3 +42,7 @@ assert.match(css, /first-screen-import-track[\s\S]*?background:var\(--surface-2\
 assert.match(css, /first-screen-import-fill[\s\S]*?background:var\(--accent\)/, "Progress fill must follow the selected theme accent.");
 assert.match(css, /first-screen-import-detail[\s\S]*?color:var\(--muted\)/, "Progress percentage must follow the selected theme text palette.");
 assert.match(index, /id="accentInput" type="color"/, "Theme accent remains customizable with the existing color picker.");
+
+assert.match(app, /clothespinWood/, "The pin illustration must have a wooden finish.");
+assert.match(style, /book-card-clothespin-icon[\\s\\S]*?transform: rotate\\(90deg\\)/, "The wooden clothespin must be horizontal.");
+assert.match(style, /book-card-pinned-marker[\\s\\S]*?left: 50%/, "The clothespin must be centered on the book cover edge.");
