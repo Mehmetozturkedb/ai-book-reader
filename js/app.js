@@ -567,7 +567,7 @@
       modal = document.createElement("div");
       modal.id = "bookInfoDialog";
       modal.className = "book-info-backdrop";
-      modal.innerHTML = '<section class="book-info-dialog" role="dialog" aria-modal="true" aria-labelledby="bookInfoHeading"><header><button type="button" class="book-info-back" aria-label="Geri">‹</button><h2 id="bookInfoHeading">Kitap Bilgisi</h2></header><form class="book-info-form"><div class="book-info-top"><div class="book-info-cover-wrap"><img class="book-info-cover" alt="Kitap kapağı"><span class="book-info-no-cover" hidden>Kapak yok</span></div><div class="book-info-fields"><label>Kitap adı<input name="title" type="text"></label><label>Yazar adı<input name="author" type="text"></label><label>İlk baskı yılı<input name="firstPublicationYear" type="text" inputmode="numeric" maxlength="4"></label><label>Çeviri<input name="translator" type="text"></label></div></div><div class="book-info-rating"><label>Yıldız (1–10)<select name="ratingStars"><option value="0">Puanlanmadı</option>${Array.from({length:10},(_,i)=>`<option value="${i+1}">${"★".repeat(i+1)}${"☆".repeat(9-i)} (${i+1}/10)</option>`).join("")}</select></label><label>Puan (1–100)<input name="ratingScore" type="number" min="0" max="100" step="1"></label></div><label>Kitap hakkında / Arka kapak yazısı<textarea name="description" rows="5"></textarea></label><label>Kategori <span class="book-info-category-wrap"><select name="category"></select><span aria-hidden="true">▼</span></span></label><label>Dosya yolu<input name="filePath" type="text" readonly></label><footer><button type="button" class="book-info-cancel">İptal</button><button type="submit" class="book-info-save">Kaydet</button></footer></form></section>';
+      modal.innerHTML = '<section class="book-info-dialog" role="dialog" aria-modal="true" aria-labelledby="bookInfoHeading"><header><button type="button" class="book-info-back" aria-label="Geri">‹</button><h2 id="bookInfoHeading">Kitap Bilgisi</h2></header><form class="book-info-form"><div class="book-info-top"><div class="book-info-cover-wrap"><img class="book-info-cover" alt="Kitap kapağı"><span class="book-info-no-cover" hidden>Kapak yok</span></div><div class="book-info-fields"><label>Kitap adı<input name="title" type="text"></label><label>Yazar adı<input name="author" type="text"></label><label>İlk baskı yılı<input name="firstPublicationYear" type="text" inputmode="numeric" maxlength="4"></label><label>Çeviri<input name="translator" type="text"></label></div></div><div class="book-info-rating"><label>Yıldız (1–10)<select name="ratingStars"><option value="0">Puanlanmadı</option></select></label><label>Puan (1–100)<input name="ratingScore" type="number" min="0" max="100" step="1"></label></div><label>Kitap hakkında / Arka kapak yazısı<textarea name="description" rows="5"></textarea></label><label>Kategori <span class="book-info-category-wrap"><select name="category"></select><span aria-hidden="true">▼</span></span></label><label>Dosya yolu<input name="filePath" type="text" readonly></label><footer><button type="button" class="book-info-cancel">İptal</button><button type="submit" class="book-info-save">Kaydet</button></footer></form></section>';
       document.getElementById("libraryPanel").appendChild(modal);
       const close = () => { modal.hidden = true; };
       modal.querySelector(".book-info-back").addEventListener("click", close);
@@ -599,6 +599,14 @@
     }
     modal.dataset.bookId = record.id;
     const form = modal.querySelector(".book-info-form");
+    const ratingSelect = form.elements.ratingStars;
+    if (ratingSelect.options.length === 1) {
+      for (let score = 1; score <= 10; score++) {
+        const option = document.createElement("option"); option.value = String(score);
+        option.textContent = "★".repeat(score) + "☆".repeat(10 - score) + " (" + score + "/10)";
+        ratingSelect.appendChild(option);
+      }
+    }
     const cover = modal.querySelector(".book-info-cover");
     const noCover = modal.querySelector(".book-info-no-cover");
     if (modal._coverUrl) URL.revokeObjectURL(modal._coverUrl);
