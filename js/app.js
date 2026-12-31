@@ -1071,7 +1071,7 @@
     track.setAttribute("aria-valuenow", String(processed));
     panel.querySelector(".first-screen-import-fill").style.width = percent + "%";
     panel.querySelector(".first-screen-import-detail").textContent =
-      percent + "% işlendi" + (counts.skipped ? " · " + counts.skipped + " yinelenen atlandı" : "") + (counts.failed ? " · " + counts.failed + " başarısız" : "");
+      percent + "% yüklendi" + (counts.skipped ? " · " + counts.skipped + " yinelenen atlandı" : "") + (counts.failed ? " · " + counts.failed + " başarısız" : "");
   }
   async function importBookFolder(fileList, progressState, deferRefresh) {
     const input = $("folderImportInput");
