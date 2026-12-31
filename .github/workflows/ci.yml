@@ -7,6 +7,7 @@ on:
     branches:
       - "automation/**"
       - "perf/faster-folder-import"
+      - "feature/bookshelf-four-book-pagination"
   workflow_dispatch:
 
 permissions:
