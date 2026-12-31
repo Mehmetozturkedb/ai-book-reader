@@ -788,12 +788,8 @@
         try { const value = JSON.parse(localStorage.getItem("aiBookReaderBookGenres") || "{}"); return value && typeof value === "object" ? value : {}; }
         catch (_) { return {}; }
       })();
-      const folderCategory = (book) => {
-        const parts = String(book.filePath || "").replace(/\\/g, "/").split("/").filter(Boolean);
-        return parts.length > 2 ? parts.slice(1, -1).join(" › ") : "";
-      };
-      const categoryFor = (book) => folderCategory(book) || savedBookGenres[book.id] || "Diğer";
-      const categories = Array.from(new Set(books.map(categoryFor))).sort((a, b) => a.localeCompare(b, "tr"));
+      const categoryFor = (book) => window.BookShelfData.categoryFor(book, savedBookGenres);
+      const categories = window.BookShelfData.categoriesFor(books, savedBookGenres);
       if (genreFilter) {
         const selected = genreFilter.value || "all";
         genreFilter.replaceChildren();
