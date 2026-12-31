@@ -47,6 +47,11 @@ test("all books render in groups of four per scrollable shelf without a page cap
   assert.match(css, /left:auto !important/);
   assert.match(css, /aspect-ratio:2 \/ 3 !important/);
 });
+test("shelf rows cannot be forced to share one viewport height", () => {
+  assert.doesNotMatch(css, /\.library-panel\.moon-fullscreen-library \.library-list\.bookshelf-layout > \.bookshelf-shelf\s*\{[^}]*height:\s*20% !important/s);
+  assert.match(css, /\.library-panel\.moon-fullscreen-library \.bookshelf-shelf[\s\S]*?flex:0 0 auto !important/);
+  assert.match(css, /\.library-panel\.moon-fullscreen-library \.library-list\.bookshelf-layout[\s\S]*?overflow-y:auto !important/);
+});
 test("book records and cover blobs remain in IndexedDB", () => {
   assert.match(library, /indexedDB\.open\(DB_NAME/);
   assert.match(library, /store\.put\(record\)/);
