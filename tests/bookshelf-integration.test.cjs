@@ -31,6 +31,14 @@ test("library cards retain stable book IDs and local cover blobs", () => {
   assert.match(app, /coverBlob: parsed\.coverBlob \|\| null/);
 });
 
+test("single-file and folder imports skip matching saved paths and file fingerprints", () => {
+  assert.ok(app.includes("async function findExistingBookRecord(file, relativePath)"));
+  assert.ok(app.includes("normalizeBookFilePath(record.filePath || record.fileName)"));
+  assert.ok(app.includes("fileSize: Number(file.size) || 0"));
+  assert.ok(app.includes("fileLastModified: Number(file.lastModified) || 0"));
+  assert.ok(app.includes("knownFingerprints.has(fingerprint)"));
+  assert.ok(app.includes("mevcut kayıt açılıyor"));
+});
 test("PDF and EPUB covers are extracted locally", () => {
   assert.match(parser, /createPDFCover/);
   assert.match(parser, /cover-image/);
