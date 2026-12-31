@@ -16,7 +16,9 @@ import com.getcapacitor.annotation.CapacitorPlugin;
 import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 @CapacitorPlugin(name = "NativeFolderImport")
 public class NativeFolderImportPlugin extends Plugin {
@@ -41,7 +43,7 @@ public class NativeFolderImportPlugin extends Plugin {
             String rootName = getDocumentName(tree, rootId);
             String rootPrefix = rootName.isEmpty() ? "" : rootName + "/";
             List<JSObject> found = new ArrayList<>();
-            walk(tree, rootId, rootPrefix, found, 0);
+            walk(tree, rootId, rootPrefix, found, new HashSet<String>());
             JSArray array = new JSArray();
             for (JSObject item : found) array.put(item);
             JSObject out = new JSObject(); out.put("files", array); call.resolve(out);
@@ -66,8 +68,10 @@ public class NativeFolderImportPlugin extends Plugin {
         return fallback.trim();
     }
 
-    private void walk(Uri tree, String parentId, String prefix, List<JSObject> out, int depth) throws Exception {
-        if (depth > 30) return;
+    private void walk(Uri tree, String parentId, String prefix, List<JSObject> out, Set<String> visited) throws Exception {
+        // Some document providers may expose repeated document IDs. Track visited
+        // directories to avoid cycles without silently truncating deep folder trees.
+        if (!visited.add(parentId)) return;
         Uri children = DocumentsContract.buildChildDocumentsUriUsingTree(tree, parentId);
         String[] columns = { DocumentsContract.Document.COLUMN_DOCUMENT_ID, DocumentsContract.Document.COLUMN_DISPLAY_NAME, DocumentsContract.Document.COLUMN_MIME_TYPE, DocumentsContract.Document.COLUMN_LAST_MODIFIED };
         try (Cursor cursor = getContext().getContentResolver().query(children, columns, null, null, null)) {
@@ -75,7 +79,7 @@ public class NativeFolderImportPlugin extends Plugin {
             while (cursor.moveToNext()) {
                 String id = cursor.getString(0), name = cursor.getString(1), mime = cursor.getString(2);
                 if (DocumentsContract.Document.MIME_TYPE_DIR.equals(mime)) {
-                    walk(tree, id, prefix + name + "/", out, depth + 1);
+                    walk(tree, id, prefix + name + "/", out, visited);
                 } else if (name != null && name.matches("(?i).*\\.(pdf|epub|txt)$")) {
                     JSObject item = new JSObject();
                     item.put("uri", DocumentsContract.buildDocumentUriUsingTree(tree, id).toString());
