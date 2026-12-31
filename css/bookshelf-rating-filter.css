@@ -1,0 +1,27 @@
+/* Additive rating-filter styles; the existing bookshelf menu remains intact. */
+#moonFolderDetails .moon-rating-choice {
+  display: block;
+  width: 100%;
+  min-height: 39px;
+  margin: 3px 0;
+  padding: 7px 9px;
+  border: 1px solid rgba(255,255,255,.07);
+  border-radius: 7px;
+  color: #e5e7eb;
+  background: rgba(255,255,255,.025);
+  text-align: left;
+  font-size: 11px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+#moonFolderDetails .moon-rating-choice:active,
+#moonFolderDetails .moon-rating-choice[aria-pressed="true"] {
+  border-color: rgba(203,213,225,.35);
+  background: #4b515c;
+}
+.library-panel.moon-fullscreen-library .library-list[data-rating-filter-active="true"] .moon-book-card[data-rating-filter-match="false"] {
+  display: none !important;
+}
+.library-panel.moon-fullscreen-library .library-list[data-rating-filter-active="true"] .bookshelf-shelf[data-rating-empty="true"] {
+  display: none !important;
+}
