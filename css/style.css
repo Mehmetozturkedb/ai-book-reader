@@ -1144,3 +1144,45 @@ body[data-button-display="both"] .transport-controls .play-btn {
   line-height:1.25;
   text-shadow:0 1px 3px rgba(0,0,0,.65);
 }
+
+
+/* Android WebView safeguard: keep every book cover visible above its menu button. */
+.library-panel.moon-fullscreen-library .bookshelf-shelf > .moon-book-card {
+  display:flex !important;
+  flex-direction:column !important;
+  align-items:center !important;
+  justify-content:flex-end !important;
+  align-self:end !important;
+  width:100% !important;
+  min-width:0 !important;
+  min-height:clamp(118px,19vh,190px) !important;
+  height:auto !important;
+  position:relative !important;
+}
+.library-panel.moon-fullscreen-library .bookshelf-shelf > .moon-book-card > img.moon-book-cover-image,
+.library-panel.moon-fullscreen-library .bookshelf-shelf > .moon-book-card > .book-card-cover-fallback {
+  display:flex !important;
+  visibility:visible !important;
+  opacity:1 !important;
+  flex:0 1 auto !important;
+  width:min(100%,138px) !important;
+  min-width:0 !important;
+  min-height:0 !important;
+  height:auto !important;
+  aspect-ratio: .68 !important;
+  object-fit:contain !important;
+  position:relative !important;
+  z-index:2 !important;
+}
+.library-panel.moon-fullscreen-library .bookshelf-shelf > .moon-book-card > img.moon-book-cover-image {
+  display:block !important;
+}
+.library-panel.moon-fullscreen-library .bookshelf-shelf > .moon-book-card > .book-card-options {
+  z-index:4 !important;
+}
+@media(max-width:560px) {
+  .library-panel.moon-fullscreen-library .bookshelf-shelf > .moon-book-card > img.moon-book-cover-image,
+  .library-panel.moon-fullscreen-library .bookshelf-shelf > .moon-book-card > .book-card-cover-fallback {
+    width:100% !important;
+  }
+}
