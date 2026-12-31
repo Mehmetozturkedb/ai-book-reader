@@ -76,6 +76,7 @@
     if (sort === "title" || sort === "author" || sort === "date" || sort === "folder") {
       const ids = sorted.map((card) => card.dataset.bookId);
       try { localStorage.setItem("aiBookReaderBookOrder", JSON.stringify(ids)); } catch (_) {}
+      if (genreSelect) genreSelect.dispatchEvent(new Event("change", { bubbles: true }));
     }
   }
   function decorate() {
