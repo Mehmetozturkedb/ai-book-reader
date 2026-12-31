@@ -1753,3 +1753,5 @@ body[data-button-display="both"] .transport-controls .play-btn {
   .library-panel.moon-fullscreen-library .moon-library-controls { background:rgba(32,35,40,1); }
 }
 .library-panel.moon-fullscreen-library .shelf-row { background-repeat:no-repeat; }
+
+.library-panel.moon-fullscreen-library .moon-topbar.moon-search-active { display:none !important; }
