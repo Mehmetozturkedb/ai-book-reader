@@ -36,7 +36,7 @@ public class MainActivity extends BridgeActivity {
     }
 
     @Override
-    protected void onDestroy() {
+    public void onDestroy() {
         if (isFinishing()) {
             android.content.Intent stop = new android.content.Intent(this, NativeTtsService.class);
             stop.setAction(NativeTtsService.ACTION_STOP);
