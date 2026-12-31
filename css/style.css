@@ -1246,3 +1246,130 @@ body[data-button-display="both"] .transport-controls .play-btn {
   aspect-ratio:.68 !important;
   object-fit:contain !important;
 }
+
+
+/* Folder-aware Moon bookshelf: keep a dedicated top control band and fill
+   the remaining viewport with exactly five shelves. The original photo is
+   vertically fitted to the shelf area without horizontal distortion. */
+.library-panel.moon-fullscreen-library:not([hidden]) {
+  display:flex;
+  flex-direction:column;
+  gap:0;
+  height:100dvh;
+  max-height:100dvh;
+  overflow:hidden;
+  padding-top:max(8px, env(safe-area-inset-top));
+  padding-bottom:max(8px, env(safe-area-inset-bottom));
+}
+.library-panel.moon-fullscreen-library .library-heading {
+  position:relative;
+  top:auto;
+  flex:0 0 auto;
+  min-height:40px;
+  padding:4px 8px;
+}
+.library-panel.moon-fullscreen-library .moon-library-controls {
+  position:relative;
+  top:auto;
+  flex:0 0 auto;
+  min-height:48px;
+  padding:5px 8px 9px;
+}
+.library-panel.moon-fullscreen-library .moon-control-left {
+  position:relative;
+  min-width:0;
+}
+.library-panel.moon-fullscreen-library #moonGenreBtn {
+  min-height:38px;
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  font-weight:600;
+}
+.library-panel.moon-fullscreen-library #moonGenreBtn span {
+  font-size:.82em;
+}
+.library-panel.moon-fullscreen-library .library-list.bookshelf-layout {
+  display:flex;
+  flex:1 1 auto;
+  flex-direction:column;
+  min-height:0;
+  height:auto;
+  max-height:none;
+  overflow-y:auto;
+  overflow-x:hidden;
+  gap:0;
+  padding:0;
+  margin:0;
+  background-image:var(--bookshelf-custom-image, url("../assets/bookshelf/bookshelf-original.jpg")) !important;
+  background-size:100% 100% !important;
+  background-position:center top !important;
+  background-repeat:no-repeat !important;
+  background-attachment:local !important;
+}
+.library-panel.moon-fullscreen-library .bookshelf-shelf {
+  display:grid;
+  flex:1 1 20%;
+  height:20%;
+  min-height:0;
+  max-height:20%;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  align-items:end;
+  justify-items:center;
+  gap:clamp(5px,1.5vw,12px);
+  padding:clamp(8px,1.5vh,15px) clamp(7px,2vw,16px) 10px;
+  margin:0;
+  border:0 !important;
+  background:transparent !important;
+  box-shadow:none !important;
+  overflow:visible;
+}
+.library-panel.moon-fullscreen-library .library-item.book-card.moon-book-card {
+  display:flex;
+  align-items:flex-end;
+  justify-content:center;
+  width:100%;
+  height:100%;
+  min-width:0;
+  min-height:0;
+  padding:0;
+  margin:0;
+}
+.library-panel.moon-fullscreen-library .moon-book-cover-image,
+.library-panel.moon-fullscreen-library .moon-book-cover-fallback {
+  width:auto;
+  max-width:100%;
+  height:auto;
+  max-height:100%;
+  aspect-ratio:.68;
+  object-fit:contain;
+}
+.library-panel.moon-fullscreen-library .moon-book-cover-fallback {
+  min-height:0;
+}
+.library-panel.moon-fullscreen-library .book-card-options {
+  left:2px;
+  bottom:2px;
+  width:24px;
+  height:23px;
+}
+@media(max-width:560px) {
+  .library-panel.moon-fullscreen-library .library-heading { min-height:38px; }
+  .library-panel.moon-fullscreen-library .moon-library-controls { min-height:46px; }
+  .library-panel.moon-fullscreen-library .bookshelf-shelf {
+    grid-template-columns:repeat(4,minmax(0,1fr));
+    padding-left:6px;
+    padding-right:6px;
+    gap:4px;
+  }
+}
+
+
+/* Keep book covers inside each of the five shelf bands on short phone screens. */
+.library-panel.moon-fullscreen-library .bookshelf-shelf > .moon-book-card > .moon-book-cover-image,
+.library-panel.moon-fullscreen-library .bookshelf-shelf > .moon-book-card > .moon-book-cover-fallback {
+  height:min(100%, 16vh) !important;
+  max-height:100% !important;
+  width:auto !important;
+  max-width:100% !important;
+}

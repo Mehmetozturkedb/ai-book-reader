@@ -29,3 +29,20 @@ test("existing ten-star and hundred-point ratings remain available", () => {
   assert.match(shelf, /score <= 10/);
   assert.match(shelf, /max = "100"/);
 });
+
+
+test("selected root folder hierarchy becomes automatic bookshelf categories", () => {
+  assert.match(app, /String\(book\.filePath \|\| ""\)/);
+  assert.match(app, /parts\.slice\(1, -1\)\.join\(" › "\)/);
+  assert.match(app, /const visibleBooks = books\.filter/);
+  assert.match(app, /item\.dataset\.genre = categoryFor\(book\)/);
+  assert.match(app, /length: 5/);
+});
+test("Moon bookshelf shows the requested all-books dropdown label", () => {
+  assert.match(redesign, /id="moonGenreBtn">Tüm kitaplar <span[^>]*>🔽<\/span>/);
+  assert.match(redesign, /selectedOption\.textContent/);
+});
+test("bookshelf photo fills only the shelf area vertically", () => {
+  assert.match(css, /\.library-list\.bookshelf-layout[\s\S]*?background-size:100% 100% !important/);
+  assert.match(css, /\.bookshelf-shelf[\s\S]*?height:20%/);
+});
