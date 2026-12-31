@@ -38,6 +38,8 @@ await writeFile(mainJava, `package com.mehmetozturk.aibookreader;
 
 import android.os.Bundle;
 import android.content.Intent;
+import android.graphics.Color;
+import android.view.View;
 import com.getcapacitor.BridgeActivity;
 
 public class MainActivity extends BridgeActivity {
@@ -46,6 +48,14 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(NativeTtsPlugin.class);
         registerPlugin(CoverSharePlugin.class);\n        registerPlugin(NativeFolderImportPlugin.class);
         super.onCreate(savedInstanceState);
+        // Keep Android's clock, battery and signal icons visible over a transparent status bar.
+        // The launch screen is drawn behind this area; use dark icons for its light wood background.
+        getWindow().setStatusBarColor(Color.TRANSPARENT);
+        getWindow().getDecorView().setSystemUiVisibility(
+            View.SYSTEM_UI_FLAG_LAYOUT_STABLE
+                | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
+                | View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR
+        );
         CoverSharePlugin.captureIntent(getIntent());
     }
 
@@ -96,4 +106,4 @@ if (!colors.includes('name="ai_book_reader_icon_background"')) {
 }
 await writeFile(colorsPath, colors);
 
-console.log("Installed Native TTS, Chrome image-share plugins, and the new AI Book Reader launcher icon.");
+console.log("Installed Native TTS, Chrome image-share plugins, the new AI Book Reader launcher icon, and transparent status-bar layout.");
