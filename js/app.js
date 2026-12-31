@@ -866,14 +866,11 @@
           fallback.className = "book-card-cover-empty book-card-cover-fallback";
           fallback.setAttribute("role", "img");
           fallback.setAttribute("aria-label", (book.title || book.fileName || "Kitap") + " için oluşturulmuş kapak");
-          const title = String(book.title || book.fileName || "Kitap").replace(/\.[^.]+$/, "");
-          const words = title.trim().split(/\s+/).filter(Boolean);
-          const initials = (words.length > 1 ? words[0][0] + words[1][0] : title.slice(0, 2)).toLocaleUpperCase("tr-TR");
-          const hash = Array.from(title).reduce((n, ch) => (n * 31 + ch.charCodeAt(0)) >>> 0, 7);
-          fallback.style.setProperty("--fallback-cover-a", "hsl(" + (hash % 360) + " 38% 43%)");
-          fallback.style.setProperty("--fallback-cover-b", "hsl(" + ((hash + 53) % 360) + " 32% 22%)");
-          const monogram = document.createElement("strong"); monogram.textContent = initials;
-          const caption = document.createElement("span"); caption.textContent = title;
+          const presentation = window.BookShelfData.coverPresentation(book);
+          fallback.style.setProperty("--fallback-cover-a", "hsl(" + presentation.hueA + " 38% 43%)");
+          fallback.style.setProperty("--fallback-cover-b", "hsl(" + presentation.hueB + " 32% 22%)");
+          const monogram = document.createElement("strong"); monogram.textContent = presentation.initials;
+          const caption = document.createElement("span"); caption.textContent = presentation.title;
           fallback.append(monogram, caption);
           item.appendChild(fallback);
         }
