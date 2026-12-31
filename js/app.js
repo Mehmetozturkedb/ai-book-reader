@@ -675,6 +675,8 @@
   async function refreshLibrary() {
     if (!el.libraryList || !window.BookLibrary) return;
     try {
+      if (el.library) el.library.classList.add("moon-fullscreen-library");
+      el.libraryList.className = "library-list bookshelf-layout";
       libraryCoverUrls.splice(0).forEach((url) => URL.revokeObjectURL(url));
       const books = await window.BookLibrary.list();
       el.libraryList.replaceChildren();
@@ -683,7 +685,15 @@
         empty.textContent = "Henüz kayıtlı kitap yok. Dosya Aç ile bir kitap ekleyebilirsiniz.";
         el.libraryList.appendChild(empty); return;
       }
-      books.forEach((book) => {
+      let activeShelf = null;
+      books.forEach((book, bookIndex) => {
+        if (bookIndex % 4 === 0) {
+          activeShelf = document.createElement("div");
+          activeShelf.className = "bookshelf-shelf";
+          activeShelf.setAttribute("role", "group");
+          activeShelf.setAttribute("aria-label", "Kitap rafı " + (Math.floor(bookIndex / 4) + 1));
+          el.libraryList.appendChild(activeShelf);
+        }
         const item = document.createElement("div"); item.className = "library-item book-card moon-book-card";
         item.dataset.bookId = book.id; item.dataset.addedAt = String(book.updatedAt || 0);
         item.dataset.pinned = String(Boolean(book.pinned)); item.dataset.bookTitle = book.title || book.fileName || "";
@@ -752,7 +762,7 @@
             if (el.library) el.library.hidden = true;
           } catch (error) { status(error.message || "Kitap açılamadı", true); }
         });
-        el.libraryList.appendChild(item);
+        activeShelf.appendChild(item);
       });
     } catch (error) {
       console.error(error);
