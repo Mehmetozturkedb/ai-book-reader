@@ -1114,7 +1114,12 @@
       detail.className = "first-screen-import-detail";
       track.appendChild(fill);
       panel.append(label, track, detail);
-      emptyState.appendChild(panel);
+      const addButton = emptyState.querySelector(".launch-add-button");
+      if (addButton && addButton.parentNode === emptyState) {
+        addButton.insertAdjacentElement("afterend", panel);
+      } else {
+        emptyState.appendChild(panel);
+      }
     }
     const processed = Math.min(counts.processed || 0, counts.total || 0);
     const total = Math.max(0, counts.total || 0);
