@@ -93,3 +93,35 @@ body.bookshelf-empty-launch-active #libraryList.bookshelf-layout {
     font-size:15px;
   }
 }
+
+/* First-screen file import progress: completed portion blue, remaining portion light blue. */
+.first-screen-import-progress {
+  display:flex;
+  flex-direction:column;
+  gap:9px;
+  width:min( min(82vw, 340px), 100%);
+  margin:22px auto 0;
+  color:#43220f;
+  text-align:center;
+  font:600 13px/1.35 system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+.first-screen-import-label { font-weight:700; }
+.first-screen-import-track {
+  width:100%;
+  height:10px;
+  overflow:hidden;
+  border-radius:999px;
+  background:#addcff;
+}
+.first-screen-import-fill {
+  width:0;
+  height:100%;
+  border-radius:inherit;
+  background:#1677e8;
+  transition:width .2s ease;
+}
+.first-screen-import-detail {
+  color:#68482f;
+  font-size:12px;
+  font-weight:500;
+}
