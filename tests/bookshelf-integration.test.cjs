@@ -36,7 +36,7 @@ test("single-file and folder imports skip matching saved paths and file fingerpr
   assert.ok(app.includes("normalizeBookFilePath(record.filePath || record.fileName)"));
   assert.ok(app.includes("fileSize: Number(file.size) || 0"));
   assert.ok(app.includes("fileLastModified: Number(file.lastModified) || 0"));
-  assert.ok(app.includes("knownFingerprints.has(fingerprint)"));
+  assert.ok(app.includes("reserveBookFingerprint(counts, fingerprint, file)"));
   assert.ok(app.includes("knownPathFingerprints.get(key)"));
   assert.ok(app.includes("reservedPaths.has(key)"));
   assert.ok(app.includes("mevcut kayıt açılıyor"));
