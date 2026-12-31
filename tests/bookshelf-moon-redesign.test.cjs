@@ -37,9 +37,9 @@ test("all books render in groups of four per scrollable shelf without a page cap
   assert.match(css, /aspect-ratio:2 \/ 3 !important/);
   assert.match(css, /background-repeat:no-repeat/);
   assert.match(css, /book-card-options/);
-  assert.match(app, /Math\.ceil\(sorted\.length\/4\)/);
-  assert.match(app, /Math\.floor\(index\/4\)/);
-  assert.doesNotMatch(app, /length:5|Math\.min\(4,Math\.floor/);
+  assert.match(redesign, /Math\.ceil\(sorted\.length\/4\)/);
+  assert.match(redesign, /Math\.floor\(index\/4\)/);
+  assert.doesNotMatch(redesign, /length:5|Math\.min\(4,Math\.floor/);
   assert.match(css, /flex:1 1 0 !important/);
   assert.match(css, /overflow-y:auto !important/);
   assert.match(css, /right:2px !important/);
