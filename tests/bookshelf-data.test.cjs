@@ -30,3 +30,19 @@ assert.equal(coverA.hueB, (coverA.hueA + 53) % 360);
 const coverB = shelf.coverPresentation({ fileName: "şiirler.pdf" });
 assert.equal(coverB.title, "şiirler");
 assert.equal(coverB.initials, "Şİ");
+
+const metadata = shelf.cardMetadata({
+  id: "book-1", title: "Deneme", fileName: "deneme.epub", updatedAt: 123,
+  pinned: true, filePath: "books/Şiir/deneme.epub", author: "Yazar",
+  series: "Dizi", ratingScore: 84, lastReadAt: 456, chapterIndex: 2,
+  paragraphIndex: 0, completed: false
+}, "Şiir");
+assert.equal(metadata.bookId, "book-1");
+assert.equal(metadata.pinned, "true");
+assert.equal(metadata.genre, "Şiir");
+assert.equal(metadata.rating, "84");
+assert.equal(metadata.lastRead, "456");
+assert.equal(metadata.readState, "reading");
+assert.equal(metadata.completed, "");
+assert.equal(shelf.cardMetadata({ id: "done", completed: true }, "Diğer").readState, "finished");
+assert.equal(shelf.cardMetadata({ id: "new" }, "Diğer").readState, "unread");
