@@ -22,6 +22,13 @@
       <div class="top-actions">
         <label id="fileOpenBtn" class="btn btn-ghost" for="fileInput">Dosya Aç</label>
         <input id="fileInput" type="file" accept=".pdf,.epub,.txt" hidden />
+        <label id="folderImportBtn" class="btn btn-ghost" for="folderImportInput">Klasör İçe Aktar</label>
+        <input id="folderImportInput" type="file" accept=".pdf,.epub,.txt" webkitdirectory directory multiple hidden />
+        <div id="folderImportStatus" class="folder-import-status" hidden role="status" aria-live="polite">
+          <span id="folderImportRatio">0 / 0</span>
+          <progress id="folderImportProgress" max="1" value="0"></progress>
+          <span id="folderImportDetail"></span>
+        </div>
         <button id="toggleViewBtn" class="btn btn-ghost" type="button">Metin Modu</button>
         <button id="toggleSettingsBtn" class="btn btn-ghost" type="button">Ayarlar</button>
         <button id="toggleLibraryBtn" class="btn btn-ghost" type="button">Kitaplığım</button>
