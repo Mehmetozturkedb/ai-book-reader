@@ -154,3 +154,9 @@ test("every visible book card uses the same grid-cell dimensions regardless of s
   assert.match(finalSizing, /\.bookshelf-shelf > \.moon-book-card[\s\S]*?width:100% !important[\s\S]*?aspect-ratio:2 \/ 3 !important/);
   assert.match(finalSizing, /\.moon-book-cover-image,[\s\S]*?width:100% !important[\s\S]*?height:100% !important[\s\S]*?object-fit:cover !important/);
 });
+
+
+test("reopening the bookshelf restores both legacy and direction-aware topbar states", () => {
+  assert.match(redesign, /panel\.classList\.remove\("moon-controls-hidden", "moon-topbar-hidden"\)/);
+  assert.match(redesign, /function showShelfTopbar\(\)\s*\{\s*panel\.classList\.remove\("moon-topbar-hidden", "moon-controls-hidden"\)/);
+});
