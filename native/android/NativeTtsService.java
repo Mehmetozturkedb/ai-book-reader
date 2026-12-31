@@ -335,6 +335,17 @@ public class NativeTtsService extends Service implements TextToSpeech.OnInitList
 
     @Override public IBinder onBind(Intent intent) { return null; }
 
+    /**
+     * Android calls this when the user removes the app task from Recents.
+     * Screen-off and ordinary backgrounding do not remove the task, so
+     * playback continues normally in those cases.
+     */
+    @Override
+    public void onTaskRemoved(Intent rootIntent) {
+        stopSpeech();
+        super.onTaskRemoved(rootIntent);
+    }
+
     @Override
     public void onDestroy() {
         handler.removeCallbacks(finishWhenQueueEmpty);

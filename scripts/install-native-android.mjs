@@ -34,6 +34,16 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(NativeTtsPlugin.class);
         super.onCreate(savedInstanceState);
     }
+
+    @Override
+    public void onDestroy() {
+        if (isFinishing()) {
+            android.content.Intent stop = new android.content.Intent(this, NativeTtsService.class);
+            stop.setAction(NativeTtsService.ACTION_STOP);
+            startService(stop);
+        }
+        super.onDestroy();
+    }
 }
 `);
 
