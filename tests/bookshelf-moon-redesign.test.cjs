@@ -147,3 +147,10 @@ test("bookshelf top buttons hide while scrolling down and reappear while scrolli
   assert.match(redesign, /visibilityObserver\.observe\(panel, \{ attributes: true, attributeFilter: \["hidden"\] \}\)/);
   assert.match(css, /moon-topbar-hidden \.moon-topbar[\s\S]*?flex:0 0 0/);
 });
+
+
+test("every visible book card uses the same grid-cell dimensions regardless of source cover ratio", () => {
+  const finalSizing = css.slice(css.lastIndexOf("Final cover-size normalization"));
+  assert.match(finalSizing, /\.bookshelf-shelf > \.moon-book-card[\s\S]*?width:100% !important[\s\S]*?aspect-ratio:2 \/ 3 !important/);
+  assert.match(finalSizing, /\.moon-book-cover-image,[\s\S]*?width:100% !important[\s\S]*?height:100% !important[\s\S]*?object-fit:cover !important/);
+});
