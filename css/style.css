@@ -2155,3 +2155,11 @@ body.immersive-reader #readerContent.reader-content p.active-para {
   aspect-ratio:auto !important;
   object-fit:contain !important;
 }
+
+/* Keep the per-book options control inside the cover at its lower-right corner. */
+.library-panel.moon-fullscreen-library .bookshelf-shelf .book-card-options {
+  left:auto !important;
+  right:2px !important;
+  bottom:2px !important;
+  box-sizing:border-box;
+}
