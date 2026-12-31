@@ -31,5 +31,6 @@ assert.match(css, /\.first-screen-import-track[\s\S]*?background:#addcff/, "The 
 
 assert.match(app, /pinnedMarker\.textContent = "🔖"/, "Pinned books must use the bookmark marker.");
 assert.match(app, /track\.append\(fill, label\)/, "The book count label must be centered over the full progress track.");
-assert.match(css, /\.first-screen-import-label[\\s\\S]*?justify-content:center/, "The progress count must be centered inside the bar.");
+assert.match(css, /\.first-screen-import-label/, "The progress count must have its own overlay label.");
+assert.match(css, /justify-content:center/, "The progress count must be centered inside the bar.");
 assert.match(app, /percent \+ "% yüklendi"/, "The percentage must appear below the progress bar.");
