@@ -952,10 +952,36 @@
       status("Cihaz kitaplığı kullanılamıyor", true);
     }
   }
+  function normalizeBookFilePath(value) {
+    return String(value || "").split(String.fromCharCode(92)).join("/").replace(/^\/+/, "").toLocaleLowerCase("tr-TR");
+  }
+  function getBookFileFingerprint(file) {
+    if (!file || !Number.isFinite(Number(file.size))) return "";
+    return [String(file.name || "").toLocaleLowerCase("tr-TR"), Number(file.size), Number(file.lastModified) || 0].join("|");
+  }
+  async function findExistingBookRecord(file, relativePath) {
+    if (!window.BookLibrary || !file) return null;
+    const records = await window.BookLibrary.list();
+    const pathKey = normalizeBookFilePath(relativePath || file.webkitRelativePath || file.name);
+    const fingerprint = getBookFileFingerprint(file);
+    return records.find(record => pathKey && normalizeBookFilePath(record.filePath || record.fileName) === pathKey) ||
+      (fingerprint ? records.find(record =>
+        String(record.fileName || "").toLocaleLowerCase("tr-TR") === String(file.name || "").toLocaleLowerCase("tr-TR") &&
+        Number(record.fileSize) === Number(file.size) && Number(record.fileLastModified) === (Number(file.lastModified) || 0)
+      ) : null);
+  }
   async function openBook(file, savedRecord) {
     if (!file || !window.BookParser) return;
     stop(); status(file.name + " yükleniyor…");
     try {
+      if (!savedRecord && window.BookLibrary) {
+        try {
+          savedRecord = await findExistingBookRecord(file, file.webkitRelativePath || file.name);
+          if (savedRecord) status("Bu kitap zaten kitaplıkta kayıtlı; mevcut kayıt açılıyor.");
+        } catch (lookupError) {
+          console.warn("Yinelenen kitap kontrolü yapılamadı:", lookupError);
+        }
+      }
       const parsed = await window.BookParser.parseFile(file);
       if (!parsed.chapters || !parsed.chapters.length) throw new Error("Dosyada okunabilir bölüm bulunamadı.");
       parsed.chapters = parsed.chapters.map((chapter) => ({
@@ -990,7 +1016,9 @@
             id: state.bookId, title: parsed.title || file.name, fileName: file.name,
             author: parsed.author || "", publicationDate: parsed.publicationDate || "", firstPublicationYear: parsed.firstPublicationYear || "", filePath: file.webkitRelativePath || file.name,
             translator: parsed.translator || "", description: parsed.description || "", language: parsed.language || "", publisher: parsed.publisher || "",
-            mimeType: file.type || "", blob: file, coverBlob: parsed.coverBlob || null,
+            mimeType: file.type || "", fileSize: Number(file.size) || 0,
+            fileLastModified: Number(file.lastModified) || 0,
+            blob: file, coverBlob: parsed.coverBlob || null,
             chapterIndex: 0, paragraphIndex: 0, updatedAt: Date.now()
           });
           status("Kitap açıldı ve bu cihaza kaydedildi");
@@ -1062,21 +1090,26 @@
     try {
       if (!counts.knownPaths) {
         const existing = await window.BookLibrary.list();
-        counts.knownPaths = new Set(existing.map(book => (book.filePath || book.fileName || "").toLocaleLowerCase("tr-TR")));
+        counts.knownPaths = new Set(existing.map(book => normalizeBookFilePath(book.filePath || book.fileName)));
+        counts.knownFingerprints = new Set(existing.filter(book => book.fileName && Number.isFinite(Number(book.fileSize))).map(book => [String(book.fileName).toLocaleLowerCase("tr-TR"), Number(book.fileSize), Number(book.fileLastModified) || 0].join("|")));
       }
       const known = counts.knownPaths;
+      const knownFingerprints = counts.knownFingerprints || (counts.knownFingerprints = new Set());
       const worker = async () => {
         while (true) {
           const index = nextIndex++;
           if (index >= total) return;
           const file = supported[index];
           const relativePath = file.webkitRelativePath || file.name;
-          const key = relativePath.toLocaleLowerCase("tr-TR");
-          let reserved = false;
+          const key = normalizeBookFilePath(relativePath);
+          const fingerprint = getBookFileFingerprint(file);
+          let reservedPath = false;
+          let reservedFingerprint = false;
           try {
-            if (known.has(key)) throw new Error("Bu dosya kitaplıkta zaten var.");
+            if (known.has(key) || (fingerprint && knownFingerprints.has(fingerprint))) throw new Error("Bu dosya kitaplıkta zaten var.");
             known.add(key);
-            reserved = true;
+            reservedPath = true;
+            if (fingerprint) { knownFingerprints.add(fingerprint); reservedFingerprint = true; }
             const parsed = await window.BookParser.parseFile(file);
             const chapters = (parsed.chapters || []).map(chapter => ({
               title: chapter.title || "Bölüm",
@@ -1096,6 +1129,8 @@
               language: parsed.language || "",
               publisher: parsed.publisher || "",
               mimeType: file.type || "",
+              fileSize: Number(file.size) || 0,
+              fileLastModified: Number(file.lastModified) || 0,
               blob: file,
               coverBlob: parsed.coverBlob || null,
               chapterIndex: 0,
@@ -1104,7 +1139,8 @@
             });
             counts.imported++;
           } catch (error) {
-            if (reserved) known.delete(key);
+            if (reservedPath) known.delete(key);
+            if (reservedFingerprint) knownFingerprints.delete(fingerprint);
             counts.failed++;
             console.warn("Klasör içe aktarma başarısız:", file.name, error);
           } finally {
