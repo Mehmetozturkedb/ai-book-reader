@@ -2078,3 +2078,28 @@ body.immersive-reader #readerContent.reader-content p.active-para {
   padding: 8px;
   text-align: center;
 }
+
+
+/* Auto-hide only the bookshelf's upper action bar while scrolling down.
+   The bar is restored on upward scroll and is visible on every entry. */
+.library-panel.moon-fullscreen-library .moon-topbar {
+  overflow: hidden;
+  max-height: 54px;
+  transition: max-height .2s ease, min-height .2s ease, flex-basis .2s ease,
+    padding .2s ease, opacity .16s ease, transform .2s ease;
+  will-change: max-height, transform;
+}
+.library-panel.moon-fullscreen-library.moon-controls-hidden .moon-topbar {
+  flex-basis: 0;
+  min-height: 0;
+  max-height: 0;
+  padding-top: 0;
+  padding-bottom: 0;
+  border-bottom-width: 0;
+  opacity: 0;
+  transform: translateY(-100%);
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .library-panel.moon-fullscreen-library .moon-topbar { transition: none; }
+}
