@@ -586,6 +586,13 @@
             translator: values.translator.trim(), ratingStars: stars, ratingScore: score,
             description: values.description.trim(), category: values.category
           });
+          try {
+            const genres = JSON.parse(localStorage.getItem("aiBookReaderGenres") || "null") || BOOK_CATEGORIES;
+            const map = JSON.parse(localStorage.getItem("aiBookReaderBookGenres") || "{}");
+            map[modal.dataset.bookId] = values.category;
+            localStorage.setItem("aiBookReaderBookGenres", JSON.stringify(map));
+            if (!genres.includes(values.category)) localStorage.setItem("aiBookReaderGenres", JSON.stringify([...genres, values.category]));
+          } catch (_) {}
           close(); await refreshLibrary(); status("Kitap bilgileri kaydedildi");
         } catch (error) { status(error.message || "Kitap bilgileri kaydedilemedi", true); }
       });
@@ -713,14 +720,23 @@
       if (el.searchStatus) el.searchStatus.textContent = "Kitapta ara";
       state.bookId = savedRecord ? savedRecord.id : makeBookId();
       renderBook(); showView("player"); refreshBookmarks();
-      if (savedRecord && parsed.coverBlob && !savedRecord.coverBlob && window.BookLibrary) {
-        try { await window.BookLibrary.save({ ...savedRecord, coverBlob: parsed.coverBlob }); }
-        catch (coverError) { console.warn("Kitap kapağı kaydedilemedi:", coverError); }
+      if (savedRecord && window.BookLibrary) {
+        const metadataPatch = {};
+        ["author","publicationDate","firstPublicationYear","translator","description","language","publisher"].forEach((key) => {
+          if (!savedRecord[key] && parsed[key]) metadataPatch[key] = parsed[key];
+        });
+        if (parsed.coverBlob && !savedRecord.coverBlob) metadataPatch.coverBlob = parsed.coverBlob;
+        if (Object.keys(metadataPatch).length) {
+          try { await window.BookLibrary.update(savedRecord.id, metadataPatch); }
+          catch (metadataError) { console.warn("Kitap bilgileri güncellenemedi:", metadataError); }
+        }
       }
       if (!savedRecord && window.BookLibrary) {
         try {
           await window.BookLibrary.save({
             id: state.bookId, title: parsed.title || file.name, fileName: file.name,
+            author: parsed.author || "", publicationDate: parsed.publicationDate || "", firstPublicationYear: parsed.firstPublicationYear || "",
+            translator: parsed.translator || "", description: parsed.description || "", language: parsed.language || "", publisher: parsed.publisher || "",
             mimeType: file.type || "", blob: file, coverBlob: parsed.coverBlob || null,
             chapterIndex: 0, paragraphIndex: 0, updatedAt: Date.now()
           });
