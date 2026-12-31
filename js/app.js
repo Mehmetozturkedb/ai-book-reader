@@ -989,6 +989,43 @@
       console.error(error); status(error && error.message ? error.message : "Dosya açılamadı", true);
     } finally { if (el.file) el.file.value = ""; }
   }
+  function updateFirstScreenImportProgress(counts) {
+    const emptyState = el.libraryList && el.libraryList.querySelector(".bookshelf-empty-state");
+    if (!emptyState || !counts) return;
+    let panel = emptyState.querySelector(".first-screen-import-progress");
+    if (!panel) {
+      panel = document.createElement("div");
+      panel.className = "first-screen-import-progress";
+      panel.setAttribute("role", "status");
+      panel.setAttribute("aria-live", "polite");
+      const label = document.createElement("div");
+      label.className = "first-screen-import-label";
+      const track = document.createElement("div");
+      track.className = "first-screen-import-track";
+      track.setAttribute("role", "progressbar");
+      track.setAttribute("aria-label", "Kitap ekleme ilerlemesi");
+      track.setAttribute("aria-valuemin", "0");
+      const fill = document.createElement("div");
+      fill.className = "first-screen-import-fill";
+      track.appendChild(fill);
+      const detail = document.createElement("div");
+      detail.className = "first-screen-import-detail";
+      panel.append(label, track, detail);
+      emptyState.appendChild(panel);
+    }
+    const processed = Math.min(counts.processed || 0, counts.total || 0);
+    const total = Math.max(0, counts.total || 0);
+    const remaining = Math.max(0, total - processed);
+    const percent = total ? Math.round((processed / total) * 100) : 0;
+    panel.querySelector(".first-screen-import-label").textContent =
+      counts.imported + " kitap eklendi · " + remaining + " kitap kaldı";
+    const track = panel.querySelector(".first-screen-import-track");
+    track.setAttribute("aria-valuemax", String(total));
+    track.setAttribute("aria-valuenow", String(processed));
+    panel.querySelector(".first-screen-import-fill").style.width = percent + "%";
+    panel.querySelector(".first-screen-import-detail").textContent =
+      percent + "% tamamlandı" + (counts.failed ? " · " + counts.failed + " başarısız" : "");
+  }
   async function importBookFolder(fileList, progressState, deferRefresh) {
     const input = $("folderImportInput");
     const button = $("folderImportBtn");
@@ -1006,6 +1043,7 @@
     if (ratio) ratio.textContent = counts.imported + " / " + counts.total;
     if (progress) { progress.max = Math.max(1, counts.total); progress.value = counts.processed; }
     if (detail) detail.textContent = total ? "Dosyalar hazırlanıyor…" : "Desteklenen PDF, EPUB veya TXT dosyası bulunamadı.";
+    updateFirstScreenImportProgress(counts);
     try {
       if (!counts.knownPaths) {
         const existing = await window.BookLibrary.list();
@@ -1059,6 +1097,7 @@
             if (ratio) ratio.textContent = counts.imported + " / " + counts.total;
             if (progress) progress.value = counts.processed;
             if (detail) detail.textContent = counts.processed + " / " + counts.total + " dosya işlendi · " + counts.failed + " başarısız";
+            updateFirstScreenImportProgress(counts);
           }
         }
       };
@@ -1095,6 +1134,7 @@
         if (ratio) ratio.textContent = "0 / " + counts.total;
         if (progress) { progress.max = Math.max(1, counts.total); progress.value = 0; }
         if (detail) detail.textContent = "Klasördeki dosyalar sırayla hazırlanıyor…";
+        updateFirstScreenImportProgress(counts);
         // Read and import one file at a time to limit peak memory use on Android.
         for (const item of result.files) {
           try {
@@ -1112,10 +1152,13 @@
             if (ratio) ratio.textContent = counts.imported + " / " + counts.total;
             if (progress) progress.value = counts.processed;
             if (detail) detail.textContent = counts.processed + " / " + counts.total + " dosya işlendi · " + counts.failed + " başarısız";
+            updateFirstScreenImportProgress(counts);
           }
         }
+        updateFirstScreenImportProgress(counts);
         await refreshLibrary();
         if (detail) detail.textContent = "Tamamlandı · " + counts.imported + " dosya içe aktarıldı · " + counts.failed + " başarısız";
+        updateFirstScreenImportProgress(counts);
         status(counts.imported + " / " + counts.total + " dosya içe aktarıldı");
       } catch (error) {
         console.error("Klasör seçimi başarısız:", error);
