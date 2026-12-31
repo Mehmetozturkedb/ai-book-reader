@@ -93,6 +93,12 @@ test("folder import uses bounded parallel reads and parsing while retaining prog
   assert.match(app, /known\.add\(key\)/);
 });
 
+test("folder import defers full chapter parsing until a book is opened", () => {
+  assert.match(app, /window\.BookParser\.readMetadata/);
+  assert.match(parser, /async readMetadata\(file\)/);
+  assert.match(parser, /Full chapter extraction is deferred until the user opens the book/);
+});
+
 test("the supplied wooden plank is applied once per shelf row without overriding user backgrounds or alternate layouts", () => {
   assert.ok(fs.existsSync("assets/shelf-row.webp"), "the row artwork must exist in the assets folder");
   assert.match(css, /bookshelf-layout:not\(\[data-bookshelf-layout="list"\]\):not\(\[data-custom-background="true"\]\)/);
