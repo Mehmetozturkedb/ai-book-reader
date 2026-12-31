@@ -26,7 +26,9 @@ test("book quote is retrieved from a free Turkish endpoint and cached for offlin
   assert.match(app, /aiBookReaderLaunchQuoteV1/);
   assert.match(app, /çevrimdışı söz/);
 });
-test("empty-library action is only added to empty state and all elements use normal flow", () => {
+test("empty-library action appears on the splash and empty state only when the library is empty", () => {
+  assert.match(app, /showAdd=!!\(empty\|\|document\.body\.classList\.contains\("bookshelf-empty-launch-active"\)\)/);
+  assert.match(app, /render\(inner,state\.quote,msg,showAdd\)/);
   assert.match(app, /render\(empty,state\.quote,msg,true\)/);
   assert.match(app, /bookshelf-empty-add launch-add-button/);
   assert.match(css, /\.launch-add-button\{flex:0 0 auto/);
