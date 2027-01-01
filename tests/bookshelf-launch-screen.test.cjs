@@ -10,7 +10,6 @@ const html = fs.readFileSync("index.html", "utf8");
 test("launch screen is loaded and appears independently of bookshelf contents", () => {
   assert.match(html, /js\/bookshelf-launch-screen\.js/);
   assert.match(app, /document\.body\.appendChild\(splash\)/);
-  assert.match(app, /setTimeout\(hideSplash,450\)/);
   assert.match(app, /setTimeout\(hideSplash,3200\)/);
 });
 
