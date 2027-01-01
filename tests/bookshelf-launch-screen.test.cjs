@@ -144,3 +144,14 @@ test("the user's uploaded library photo is used only by the launch splash", () =
   assert.match(css, /\.launch-splash\{[^}]*launch-library-user\.jpg/s);
   assert.match(css, /#libraryList\.bookshelf-layout\s*\{[^}]*classic-library-warm\.jpg/s);
 });
+
+
+test("the in-app daily launch logo remains, while the initial Android system splash is plain white", () => {
+  const nativeInstaller = fs.readFileSync("scripts/install-native-android.mjs", "utf8");
+  assert.match(app, /logo\.src = "assets\/icons\/app-icon\.svg"/, "Keep the existing logo above the calendar note on the in-app launch screen.");
+  assert.match(nativeInstaller, /android:windowBackground/);
+  assert.match(nativeInstaller, /@android:color\/white/);
+  assert.match(nativeInstaller, /android:windowSplashScreenAnimatedIcon[^\n]*@drawable\/splash_transparent/);
+  assert.match(nativeInstaller, /splash_transparent\.xml/);
+  assert.doesNotMatch(nativeInstaller, /windowSplashScreenAnimatedIcon[^\n]*@mipmap\/ic_launcher/);
+});
