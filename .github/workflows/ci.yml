@@ -15,6 +15,7 @@ on:
       - feature/bookshelf-drawer-banner
       - feature/bookshelf-author-tag-series-filters
       - fix/launch-screen-requested-updates
+      - fix/launch-quote-logo-button-polish
   workflow_dispatch:
 
 permissions:
