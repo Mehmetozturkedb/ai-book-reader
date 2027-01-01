@@ -1,16 +1,19 @@
-name: Gemini Agent — Nightly Read-only Repository Audit
+name: Gemini Agent — Manual Read-only Repository Audit
 
 on:
-  schedule:
-    # 00:00 and 04:00 UTC = 03:00 and 07:00 Türkiye time (TRT, UTC+3)
-    - cron: "0 0,4 * * *"
   workflow_dispatch:
     inputs:
       report_issue_number:
-        description: "GitHub issue number where the report should be posted"
+        description: "Positive issue number where the report should be posted"
         required: true
-        default: "48"
         type: string
+      zero_cost_confirmation:
+        description: "Confirm billing is disabled and current Gemini free-tier pricing/quota were checked"
+        required: true
+        type: choice
+        options:
+          - "NO — keep the audit blocked"
+          - "YES — I verified zero-cost conditions"
 
 permissions: {}
 
@@ -21,8 +24,9 @@ concurrency:
 jobs:
   inspect:
     if: >-
-      github.event_name == 'schedule' ||
-      (github.actor == 'Mehmetozturkedb' && github.event_name == 'workflow_dispatch')
+      github.actor == 'Mehmetozturkedb' &&
+      github.event_name == 'workflow_dispatch' &&
+      inputs.zero_cost_confirmation == 'YES — I verified zero-cost conditions'
     permissions:
       contents: read
       issues: write
@@ -40,11 +44,12 @@ jobs:
       - name: Enforce the zero-cost safety switch
         env:
           ZERO_COST_CONFIRMATION: ${{ vars.GEMINI_ZERO_COST_CONFIRMED }}
+          RUN_CONFIRMATION: ${{ inputs.zero_cost_confirmation }}
         shell: bash
         run: |
           set -euo pipefail
-          if [ "${ZERO_COST_CONFIRMATION:-}" != "YES_FREE_TIER_ONLY" ]; then
-            echo "::error::Gemini inspection is paused because the zero-cost confirmation is missing."
+          if [ "${ZERO_COST_CONFIRMATION:-}" != "YES_FREE_TIER_ONLY" ] || [ "${RUN_CONFIRMATION:-}" != "YES — I verified zero-cost conditions" ]; then
+            echo "::error::Gemini inspection is blocked. Verify billing is disabled and current free-tier pricing/quota before manually confirming."
             exit 1
           fi
 
@@ -52,7 +57,8 @@ jobs:
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GH_TOKEN: ${{ github.token }}
-          ISSUE_NUMBER: ${{ inputs.report_issue_number || '48' }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          ISSUE_NUMBER: ${{ inputs.report_issue_number }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         shell: bash
         run: |
@@ -69,8 +75,20 @@ jobs:
             ".github/workflows/gemini-readonly-inspection.yml"
           ];
 
+          if (!/^[1-9][0-9]*$/.test(process.env.ISSUE_NUMBER || "")) {
+            throw new Error("Report target must be a positive integer issue number.");
+          }
           if (!process.env.GEMINI_API_KEY) {
             throw new Error("GEMINI_API_KEY secret is missing. No paid fallback will be used.");
+          }
+
+          const issue = JSON.parse(cp.execFileSync(
+            "gh",
+            ["api", "repos/" + process.env.GITHUB_REPOSITORY + "/issues/" + process.env.ISSUE_NUMBER],
+            { encoding: "utf8", env: process.env, stdio: ["ignore", "pipe", "inherit"] }
+          ));
+          if (issue.pull_request || Number(issue.number) !== Number(process.env.ISSUE_NUMBER)) {
+            throw new Error("Report target must be an existing issue, not a pull request.");
           }
 
           for (const path of paths) {
@@ -99,8 +117,10 @@ jobs:
           ].join("\n\n");
 
           (async () => {
+            const requestTimeout = AbortSignal.timeout(45000);
             const catalogResponse = await fetch("https://generativelanguage.googleapis.com/v1beta/models?pageSize=100", {
-              headers: { "x-goog-api-key": process.env.GEMINI_API_KEY }
+              headers: { "x-goog-api-key": process.env.GEMINI_API_KEY },
+              signal: requestTimeout
             });
             if (!catalogResponse.ok) {
               throw new Error("Gemini model discovery failed with HTTP " + catalogResponse.status + ". No fallback will be used.");
@@ -132,7 +152,8 @@ jobs:
                     maxOutputTokens: 8192,
                     responseMimeType: "application/json"
                   }
-                })
+                }),
+                signal: AbortSignal.timeout(45000)
               }
             );
 
@@ -159,7 +180,7 @@ jobs:
             }
 
             const report = [
-              "## Gemini — Nightly read-only repository audit",
+              "## Gemini — Manual read-only repository audit",
               "",
               "**Date (UTC):** " + new Date().toISOString(),
               "**Files inspected:** " + paths.map(path => "`" + path + "`").join(", "),
@@ -176,9 +197,9 @@ jobs:
               ["issue", "comment", process.env.ISSUE_NUMBER, "--body", report],
               { stdio: "inherit", env: process.env }
             );
-            console.log(report);
+            console.log("Read-only report posted to the validated issue.");
           })().catch(error => {
-            console.error(error.message);
+            console.error("Read-only audit failed:", error.name || "Error");
             process.exit(1);
           });
           NODE
