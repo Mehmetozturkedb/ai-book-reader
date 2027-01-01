@@ -125,3 +125,10 @@ test("multiple special days on one date are shown together without repeating the
   ]);
   assert.deepEqual(Array.from(result, item => item[0]), ["23 Nisan Ulusal Egemenlik ve Çocuk Bayramı", "Kurban Bayramı", "Ramazan Bayramı"]);
 });
+
+test("normal app UI stays hidden until the daily launch decision is ready", () => {
+  assert.match(html, /<body[^>]*launch-pending/);
+  assert.match(css, /body\\.launch-pending \\.app-shell[\\s\\S]*?visibility:hidden/);
+  assert.match(app, /document\\.body\\.appendChild\\(splash\\);[\\s\\S]*?classList\\.remove\\("launch-pending"\\)/);
+  assert.match(app, /else \\{[\\s\\S]*?classList\\.remove\\("launch-pending"\\)/);
+});
