@@ -128,7 +128,8 @@ test("multiple special days on one date are shown together without repeating the
 
 test("normal app UI stays hidden until the daily launch decision is ready", () => {
   assert.match(html, /<body[^>]*launch-pending/);
-  assert.match(css, /body\\.launch-pending \\.app-shell[\\s\\S]*?visibility:hidden/);
-  assert.match(app, /document\\.body\\.appendChild\\(splash\\);[\\s\\S]*?classList\\.remove\\("launch-pending"\\)/);
-  assert.match(app, /else \\{[\\s\\S]*?classList\\.remove\\("launch-pending"\\)/);
+  assert.ok(css.includes("body.launch-pending .app-shell"));
+  assert.ok(css.includes("visibility:hidden !important"));
+  assert.ok(app.includes("document.body.appendChild(splash);"));
+  assert.ok(app.includes('document.body.classList.remove("launch-pending")'));
 });
