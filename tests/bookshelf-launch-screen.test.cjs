@@ -32,7 +32,9 @@ test("launch screen shows logo, app name, developer, version and a rotating onli
   assert.match(app, /assets\/icons\/app-icon\.svg/);
   assert.match(app, /launch-app-name/);
   assert.match(app, /Geliştirici: Mehmet Öztürk/);
-  assert.match(app, /author: "Anonim"/, "The fallback quote must not be attributed to the app name.");
+  assert.match(app, /author:""/, "An original offline fallback quote must not be falsely attributed.");
+  assert.doesNotMatch(app, /author:\s*"Anonim"/, "Never display ANONİM as an author.");
+  assert.match(app, /if \(quote\.author && String\(quote\.author\)\.trim\(\)\)/, "Show attribution only when a real author name is available.");
   assert.doesNotMatch(app, /author: "AI Book Reader"/);
   assert.match(app, /VERSION = "v0\.1\.0"/);
   assert.match(app, /tr\.wikiquote\.org\/w\/api\.php/);
