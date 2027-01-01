@@ -46,7 +46,7 @@ test("launch screen shows logo, app name, developer, version and a rotating onli
   assert.match(app, /gsrlimit=50/);
   assert.ok(app.includes("const fresh = candidates.filter"), "A different quote is selected when the previous quote is available.");
   assert.ok(app.includes("Math.random"), "Quote selection is randomized.");
-  assert.ok(app.includes(String.raw`filter(line => /^\s*\*/.test(line))`), "Only quotation list items should be considered for attribution.");
+  assert.ok(app.includes("filter(line => /^\\s*\\*/.test(line))"), "Only quotation list items should be considered for attribution.");
   assert.match(app, /return previous && previous\.text && previous\.author \? previous : fallbackQuote/, "A verified cached quote should remain available offline.");
   assert.match(app, /bookshelf-empty-add launch-add-button/);
   assert.ok(app.indexOf('logo.src = "assets/icons/app-icon.svg"') < app.indexOf('name.className = "launch-app-name"'));
