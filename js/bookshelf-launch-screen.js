@@ -175,6 +175,8 @@
       inner.className = "launch-content";
       splash.appendChild(inner);
       document.body.appendChild(splash);
+      // Reveal the app only after the splash is in place, avoiding a startup flash.
+      document.body.classList.remove("launch-pending");
       // Store only after the daily splash has actually been created.
       write(SPLASH_KEY,date.iso);
       const hideSplash = () => {
@@ -183,6 +185,9 @@
         setTimeout(() => splash.remove(),450);
       };
       setTimeout(hideSplash,3200);
+    } else {
+      // On later launches today, reveal the app directly without a splash.
+      document.body.classList.remove("launch-pending");
     }
     const cachedHolidays = read(HKEY);
     const state = {
