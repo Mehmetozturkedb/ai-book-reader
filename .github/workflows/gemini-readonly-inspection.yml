@@ -132,8 +132,8 @@ jobs:
             if (typeof result.summary !== "string" || !Array.isArray(result.files) || result.files.length !== 0) {
               throw new Error("Gemini response failed read-only validation; report rejected.");
             }
-            const report = "## Gemini — Read-only repository inspection\\n\\n" +
-              result.summary + "\\n\\n_Inspection only: no repository files were changed._";
+            const report = "## Gemini — Read-only repository inspection\n\n" +
+              result.summary + "\n\n_Inspection only: no repository files were changed._";
             cp.execFileSync("gh", ["issue", "comment", process.env.ISSUE_NUMBER, "--body", report], {
               stdio: "inherit", env: process.env
             });
