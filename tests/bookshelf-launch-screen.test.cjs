@@ -33,6 +33,7 @@ test("launch screen shows logo, app name, developer, version and a rotating onli
   assert.match(app, /VERSION = "v0\.1\.0"/);
   assert.match(app, /tr\.wikiquote\.org\/w\/api\.php/);
   assert.match(app, /fetchBookQuote/);
+  assert.match(app, /QKEY = "aiBookReaderLaunchQuoteV3"/, "Quotes cached before the attribution fix must not be reused.");
   assert.match(app, /launch-quote-text/);
   assert.match(app, /prop=extracts&explaintext=1&titles=/, "Quote lookup should fetch the full Wikiquote page, not only its introduction.");
   assert.match(app, /filter\(line => \/\^\\s\\\*\/\.test\(line\)\)/, "Only quotation list items should be considered for attribution.");
