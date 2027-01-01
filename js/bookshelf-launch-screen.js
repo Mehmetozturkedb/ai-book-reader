@@ -64,9 +64,11 @@
     const previous = read(QKEY);
     try {
       const search = await fetchJSON("https://tr.wikiquote.org/w/api.php?action=query&list=search&srsearch=kitap%20okumak&srnamespace=0&srlimit=30&format=json&origin=*");
+      const trustedAuthors = ["Nazım Hikmet","Yaşar Kemal","Sabahattin Ali","Sait Faik Abasıyanık","Cemil Meriç","Montaigne","Franz Kafka","Virginia Woolf","Jorge Luis Borges","Fyodor Dostoyevski","Maksim Gorki","Cicero"];
       const pages = search && search.query && Array.isArray(search.query.search) ? search.query.search : [];
-      if (!pages.length) throw new Error("Wikiquote arama sonucu yok");
-      const shuffled = pages.slice().sort(() => Math.random() - 0.5);
+      const trustedPages = pages.filter(page => trustedAuthors.some(author => String(page.title || "").trim().toLocaleLowerCase("tr") === author.toLocaleLowerCase("tr")));
+      if (!trustedPages.length) throw new Error("Güvenilir yazar sayfası bulunamadı");
+      const shuffled = trustedPages.slice().sort(() => Math.random() - 0.5);
       for (const page of shuffled) {
         if (previous && previous.title === page.title) continue;
         const detail = await fetchJSON("https://tr.wikiquote.org/w/api.php?action=query&prop=extracts&explaintext=1&exintro=1&titles="+encodeURIComponent(page.title)+"&format=json&origin=*");
