@@ -129,16 +129,14 @@ const styleEnd = styles.indexOf("</style>", launchIndex);
 if (styleStart < 0 || styleEnd < 0) throw new Error("Android launch theme style is malformed.");
 let launchStyle = styles.slice(styleStart, styleEnd);
 for (const itemName of ["windowSplashScreenAnimatedIcon", "windowSplashScreenIconBackgroundColor", "windowSplashScreenBackground"]) {
-  const itemStart = launchStyle.indexOf('<item name="' + itemName + '">');
-  if (itemStart >= 0) {
-    const itemEnd = launchStyle.indexOf("</item>", itemStart);
-    if (itemEnd >= 0) launchStyle = launchStyle.slice(0, itemStart) + launchStyle.slice(itemEnd + 7);
-  }
+  // Android 12+ theme attributes belong to the android namespace.
+  const itemPattern = new RegExp('<item\\s+name="(?:android:)?' + itemName + '"[^>]*>[\\s\\S]*?<\\/item>', "g");
+  launchStyle = launchStyle.replace(itemPattern, "");
 }
 launchStyle += [
-  '<item name="windowSplashScreenAnimatedIcon">@drawable/splash_transparent</item>',
-  '<item name="windowSplashScreenIconBackgroundColor">@android:color/transparent</item>',
-  '<item name="windowSplashScreenBackground">#FFFFFF</item>'
+  '<item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_transparent</item>',
+  '<item name="android:windowSplashScreenIconBackgroundColor">@android:color/transparent</item>',
+  '<item name="android:windowSplashScreenBackground">#FFFFFF</item>'
 ].join("\n");
 styles = styles.slice(0, styleStart) + launchStyle + styles.slice(styleEnd);
 await writeFile(stylesPath, styles);
