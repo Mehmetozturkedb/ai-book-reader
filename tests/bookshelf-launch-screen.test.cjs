@@ -139,6 +139,6 @@ test("normal app UI stays hidden until the daily launch decision is ready", () =
 test("the user's uploaded library photo is used only by the launch splash", () => {
   const asset = "assets/bookshelf-backgrounds/launch-library-user.jpg";
   assert.ok(fs.existsSync(asset), "The launch background image must be committed.");
-  assert.match(css, /\\.launch-splash\\{[^}]*launch-library-user\\.jpg/s);
-  assert.match(css, /#libraryList\\.bookshelf-layout\\{[^}]*classic-library-warm\\.jpg/s);
+  assert.match(css, /\.launch-splash\{[^}]*launch-library-user\.jpg/s);
+  assert.match(css, /#libraryList\.bookshelf-layout\s*\{[^}]*classic-library-warm\.jpg/s);
 });
