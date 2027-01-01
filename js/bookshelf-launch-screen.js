@@ -71,11 +71,16 @@
       const shuffled = trustedPages.slice().sort(() => Math.random() - 0.5);
       for (const page of shuffled) {
         if (previous && previous.title === page.title) continue;
-        const detail = await fetchJSON("https://tr.wikiquote.org/w/api.php?action=query&prop=extracts&explaintext=1&exintro=1&titles="+encodeURIComponent(page.title)+"&format=json&origin=*");
+        const detail = await fetchJSON("https://tr.wikiquote.org/w/api.php?action=query&prop=extracts&explaintext=1&titles="+encodeURIComponent(page.title)+"&format=json&origin=*");
         const records = detail && detail.query && detail.query.pages ? Object.values(detail.query.pages) : [];
         const extract = records[0] && records[0].extract ? records[0].extract : "";
-        const lines = extract.split(/\n+/).map(cleanQuoteLine).filter(line => line.length >= 30 && line.length <= 240 && !/^https?:/i.test(line));
-        const candidate = lines.find(line => /[“”‘’"']/u.test(line)) || lines.find(line => line.length >= 45);
+        // Wikiquote pages contain introductions as well as quotations. Only
+        // consider list items, which are the page's quote entries, not prose.
+        const lines = extract.split(/\n+/)
+          .filter(line => /^\s*\*/.test(line))
+          .map(cleanQuoteLine)
+          .filter(line => line.length >= 30 && line.length <= 240 && !/^https?:/i.test(line));
+        const candidate = lines.find(line => /[“”‘’"']/u.test(line));
         if (candidate) {
           const quote = {text:candidate.replace(/^["“‘]|["”’]$/g,"").trim(),author:page.title,source:"Türkçe Vikisöz"};
           if (quote.text && !(previous && previous.text === quote.text)) {
@@ -85,7 +90,7 @@
         }
       }
     } catch (_) {}
-    return fallbackQuote;
+    return previous && previous.text && previous.author ? previous : fallbackQuote;
   }
   function render(element,quote,specialMessages,showAdd) {
     const progress = element.querySelector(".first-screen-import-progress");
