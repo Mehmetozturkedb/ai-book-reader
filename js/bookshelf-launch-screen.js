@@ -1,8 +1,8 @@
 (function() {
   "use strict";
   const HKEY = "aiBookReaderHolidayCalendarV1";
-  const QKEY = "aiBookReaderLaunchQuoteV4";
-  const OLD_QKEY = "aiBookReaderLaunchQuoteV3";
+  const QKEY = "aiBookReaderLaunchQuoteV3";
+  const OLD_QKEY = "aiBookReaderLaunchQuoteV2";
   const VERSION = "v0.1.0";
   const REQUEST_TIMEOUT = 4500;
   const fallbackQuotes = [
@@ -23,7 +23,7 @@
     const oldText = previous && previous.text;
     const choices = fallbackQuotes.filter(text => text !== oldText);
     const text = choices[Math.floor(Math.random() * choices.length)] || fallbackQuotes[0];
-    return {text:text,author:"Anonim",source:"Uygulama için özgün söz"};
+    return {text:text,author: "Anonim",source:"Uygulama için özgün söz"};
   }
   const fixed = {
     "01-01":["Yılbaşı","Yeni yılınız kutlu olsun! Yeni yılın sağlık, huzur ve güzel başlangıçlar getirmesini dileriz."],
