@@ -22,7 +22,7 @@ KÖPRÜ FND is being designed as a modular, centrally coordinated, zero-cost mul
 - [Rules](config/rules.json): machine-readable zero-cost, authority, execution, and security policy.
 - [Handoff schema](schemas/handoff.schema.json): portable checkpoint format for agent-to-agent task transfer.
 
-## Rule for future extensions
+## Provider-free task engine prototype\n\n- [Engine documentation](engine/README.md)\n- [Core lifecycle and policy functions](engine/core.mjs)\n- [Built-in Node.js tests](engine/tests/core.test.mjs)\n\nThe prototype validates task creation and transitions, enforces strict 0 TL simulation defaults, filters agent eligibility, plans dispatch without contacting providers, validates handoff checkpoints, and creates immutable audit-event snapshots. It does not yet persist state or run an autonomous dispatcher.\n\n## Rule for future extensions
 
 New agents, rules, modules, and projects must follow `OPERATING_SYSTEM/04-CHANGE-CONTROL.md`. Update human-readable directives and machine-readable configuration together. Do not weaken global rules through project-specific configuration.
 
