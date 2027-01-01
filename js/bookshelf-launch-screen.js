@@ -23,7 +23,7 @@
     const oldText = previous && previous.text;
     const choices = fallbackQuotes.filter(text => text !== oldText);
     const text = choices[Math.floor(Math.random() * choices.length)] || fallbackQuotes[0];
-    return {text:text,author: "Anonim",source:"Uygulama için özgün söz"};
+    return {text:text,author:"",source:"Uygulama için özgün söz"};
   }
   const fixed = {
     "01-01":["Yılbaşı","Yeni yılınız kutlu olsun! Yeni yılın sağlık, huzur ve güzel başlangıçlar getirmesini dileriz."],
@@ -148,8 +148,11 @@
     quoteText.textContent = "“"+quote.text+"”";
     const quoteAuthor = document.createElement("p");
     quoteAuthor.className = "launch-quote-author";
-    quoteAuthor.textContent = "— "+(quote.author || "Kaynak belirtilmedi");
-    quoteBox.append(quoteText,quoteAuthor);
+    quoteBox.appendChild(quoteText);
+    if (quote.author && String(quote.author).trim()) {
+      quoteAuthor.textContent = "— "+String(quote.author).trim();
+      quoteBox.appendChild(quoteAuthor);
+    }
     element.appendChild(quoteBox);
     if (showAdd) {
       const button = document.createElement("button");
