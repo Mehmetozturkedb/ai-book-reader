@@ -26,7 +26,7 @@ test("launch screen includes approved branding, daily message and Dosya ekle act
   assert.match(app, /bookshelf-empty-add launch-add-button/);
   assert.match(app, /launch-logo|launch-app-name|launch-quote|launch-footer/);
   assert.match(app, /Geliştirici: Mehmet Öztürk/);
-  assert.match(app, /APP_VERSION="0\\.1\\.0"/);
+  assert.match(app, /APP_VERSION="0[.]1[.]0"/);
   assert.doesNotMatch(app, /api\.astra-dev\.com\.tr\/api\/atasozu/);
   assert.match(css, /\.launch-special/);
 });
