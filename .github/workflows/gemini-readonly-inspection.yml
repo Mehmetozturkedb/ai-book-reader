@@ -1,9 +1,9 @@
-name: Gemini Agent — Daily Read-only Repository Audit
+name: Gemini Agent — Nightly Read-only Repository Audit
 
 on:
   schedule:
-    # 07:00 UTC = 10:00 Türkiye time (TRT, UTC+3)
-    - cron: "0 7 * * *"
+    # 00:00 and 04:00 UTC = 03:00 and 07:00 Türkiye time (TRT, UTC+3)
+    - cron: "0 0,4 * * *"
   workflow_dispatch:
     inputs:
       report_issue_number:
@@ -159,7 +159,7 @@ jobs:
             }
 
             const report = [
-              "## Gemini — Daily read-only repository audit",
+              "## Gemini — Nightly read-only repository audit",
               "",
               "**Date (UTC):** " + new Date().toISOString(),
               "**Files inspected:** " + paths.map(path => "`" + path + "`").join(", "),
