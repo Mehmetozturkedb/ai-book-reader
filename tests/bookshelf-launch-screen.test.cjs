@@ -30,12 +30,15 @@ test("launch screen shows logo, app name, developer, version and a rotating onli
   assert.match(app, /assets\/icons\/app-icon\.svg/);
   assert.match(app, /launch-app-name/);
   assert.match(app, /Geliştirici: Mehmet Öztürk/);
+  assert.match(app, /author: "Anonim"/, "The fallback quote must not be attributed to the app name.");
+  assert.doesNotMatch(app, /author: "AI Book Reader"/);
   assert.match(app, /VERSION = "v0\.1\.0"/);
   assert.match(app, /tr\.wikiquote\.org\/w\/api\.php/);
   assert.match(app, /fetchBookQuote/);
   assert.match(app, /QKEY = "aiBookReaderLaunchQuoteV3"/, "Quotes cached before the attribution fix must not be reused.");
   assert.match(app, /launch-quote-text/);
   assert.doesNotMatch(app, /quoteLabel|Kitaplardan bir söz/, "The quote must have no heading above it.");
+  assert.match(css, /\.launch-footer p:first-child\{font-size:70%!important\}/, "Developer credit must be 30% smaller than the inherited footer size.");
   assert.match(css, /\.launch-logo\s*\{\s*transform:\s*scale\(\.8\)/, "The main launch logo must be 20% smaller.");
   assert.match(css, /\.launch-quote-text\s*\{\s*font-size:\s*clamp\(15px,3\.8vw,18px\)/, "The quote must match the calendar message font size.");
   assert.match(css, /\.launch-add-button\s*\{\s*margin-top:\s*clamp\(4px,\.8vh,8px\)/, "The add-file button must be moved upward.");
