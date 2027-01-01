@@ -106,4 +106,14 @@ if (!colors.includes('name="ai_book_reader_icon_background"')) {
 }
 await writeFile(colorsPath, colors);
 
-console.log("Installed Native TTS, Chrome image-share plugins, the new AI Book Reader launcher icon, and transparent status-bar layout.");
+
+const stylesPath = path.join(resRoot, "values", "styles.xml");
+let styles = "";
+try { styles = await readFile(stylesPath, "utf8"); } catch (_) {}
+if (styles) {
+  styles = styles.replace(/<item name="windowSplashScreenAnimatedIcon">[\\s\\S]*?<\\/item>/g, "");
+  styles = styles.replace(/<item name="windowSplashScreenIconBackgroundColor">[\\s\\S]*?<\\/item>/g, "");
+  styles = styles.replace(/(<style[^>]*name="[^"]*NoActionBarLaunch"[^>]*>[\\s\\S]*?)(<\\/style>)/, '$1    <item name="windowSplashScreenAnimatedIcon">@android:color/transparent</item>\\n    <item name="windowSplashScreenIconBackgroundColor">@android:color/transparent</item>\\n    <item name="windowSplashScreenBackground">#FFFFFF</item>\\n  $2');
+  await writeFile(stylesPath, styles);
+}
+console.log("Installed native plugins, configured the AI Book Reader launcher icon, and removed the Android system splash logo.");
