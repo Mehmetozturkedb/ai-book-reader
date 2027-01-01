@@ -27,9 +27,10 @@ KÖPRÜ FND is being designed as a modular, centrally coordinated, zero-cost mul
 - [Engine documentation](engine/README.md)
 - [Core lifecycle and policy functions](engine/core.mjs)
 - [Local persistence adapter](engine/file-store.mjs)
+- [GitHub Issues shared ledger adapter](engine/github-issue-store.mjs)
 - [Built-in Node.js tests](engine/tests/)
 
-The prototype validates task creation and transitions, enforces strict 0 TL simulation defaults, filters agent eligibility, plans dispatch without contacting providers, validates handoff checkpoints, and persists local snapshots with locking, revision checks, and integrity verification. It does not sync state to GitHub or run an autonomous dispatcher.
+The prototype validates task transitions and 0 TL policy, plans dispatch without contacting providers, validates checkpoints, and stores local snapshots. An injected GitHub client can optionally store task records in Issues and append immutable handoff/audit comments. No live client or automatic workflow is connected.
 
 ## Rule for future extensions
 
@@ -37,4 +38,4 @@ New agents, rules, modules, and projects must follow `OPERATING_SYSTEM/04-CHANGE
 
 ## Important implementation status
 
-These files define architecture, operating directives, and starter configuration only. No additional provider is connected or enabled. No automatic quota detection or continuous execution is active. Unknown cost means no dispatch. All provider calls remain disabled until separately reviewed and explicitly authorized by the project owner.
+These files define architecture, operating directives, and starter components. No additional provider is connected or enabled. No automatic quota detection or continuous execution is active. Unknown cost means no dispatch. All provider calls remain disabled until separately reviewed and explicitly authorized by the project owner.

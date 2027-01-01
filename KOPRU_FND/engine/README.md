@@ -1,11 +1,13 @@
 # KÖPRÜ FND Task Engine — prototype
 
-A deterministic, provider-free task engine with a local JSON persistence adapter.
+A deterministic, provider-free task engine with local persistence and an
+optional GitHub Issues ledger adapter.
 
 ## Requirements
 
 - Node.js 20 or newer (ES modules and built-in `node:test` only).
-- No npm packages, API keys, provider SDKs, network access, or paid services.
+- No npm packages, API keys, provider SDKs, network access, or paid services
+  are required by the core or local adapter.
 
 ## Run tests
 
@@ -17,45 +19,41 @@ node --test KOPRU_FND/engine/tests/*.test.mjs
 
 ## Local persistence
 
-`createFileStore({ directory })` in `file-store.mjs` stores a snapshot containing
-`tasks`, `checkpoints`, and `audit_events` in a local JSON file.
+`createFileStore({ directory })` stores tasks, checkpoints, and audit events
+in a local JSON file with atomic rename, exclusive locking, optimistic revision
+checks, and SHA-256 integrity verification. It is suitable for one local
+runtime, not a multi-machine queue.
 
-- Atomic temporary-file write followed by rename.
-- Exclusive lock directory prevents simultaneous writers.
-- Expected-revision check prevents stale updates overwriting newer state.
-- SHA-256 checksum detects accidental or unauthorized content changes.
-- File permissions are restricted to the current user where supported.
-- Corrupt data fails closed; the store does not silently reset it.
+## GitHub shared ledger adapter
 
-Example:
+`createGitHubIssueStore({ client, owner, repo })` uses an injected
+Octokit-compatible GitHub client. It stores each task in a GitHub Issue and
+appends checkpoints/audit events as immutable comments. It can find tasks by
+ID and reconstruct a task's handoff history.
 
-```js
-import { createFileStore } from "./file-store.mjs";
+The adapter:
+- does not create or store credentials;
+- does not instantiate a client or call the network by itself;
+- rejects fields whose names indicate secrets, tokens, passwords, credentials,
+  private keys, or API keys;
+- skips pull requests while scanning repository issues;
+- reads all pages of issues/comments;
+- never edits or deletes an existing checkpoint/audit comment.
 
-const store = createFileStore({ directory: "./.kopru-data" });
-const current = await store.load();
-const next = {
-  ...current.data,
-  tasks: [...current.data.tasks, { task_id: "KOPRU-001", status: "proposed" }]
-};
-await store.save(next, { expectedRevision: current.revision });
-```
-
-The caller must handle revision conflicts by reloading and reconciling. Do not
-blindly retry with an old snapshot.
+**Important limitations:** this is an append-only ledger adapter, not a
+transactional distributed database. GitHub permissions, token scopes, API
+limits, repository policy, and any applicable platform limits must be checked
+before connecting a live client. Duplicate-task checks are best-effort under
+concurrent creation. No live GitHub API client is wired into the application
+or a workflow by this PR.
 
 ## Safety boundary
 
-- The store performs local filesystem operations only. It does not sync to
-  GitHub, call AI providers, or access the network.
-- No secrets or provider credentials should be placed in task/checkpoint data.
-- Corruption, lock contention, or revision conflict stops the write.
-- This adapter is not a distributed database and is not suitable for multiple
-  machines sharing a task queue.
-- Provider dispatch remains simulation-only. All provider candidates remain
-  disabled/unverified.
-- This prototype does not merge PRs, modify `main`, change permissions, build
-  APKs, or activate providers.
+- No AI provider is called and no provider dispatch is enabled.
+- No secrets should be placed in task/checkpoint data.
+- No automatic quota detection or 24/7 execution is active.
+- The adapter cannot merge PRs, change permissions, modify `main`, build APKs,
+  or activate providers.
 
 The operating directives in `../OPERATING_SYSTEM/` and machine-readable rules
 remain authoritative.
