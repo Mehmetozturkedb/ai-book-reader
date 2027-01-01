@@ -19,8 +19,8 @@ function messages(d,items){const out=[],f=fixed[d.md];if(f)out.push(f);if(d.md>=
 function node(tag,className,text){const el=document.createElement(tag);if(className)el.className=className;if(text!==undefined)el.textContent=text;return el;}
 function render(el,msg,button,quote){const progress=el.querySelector(".first-screen-import-progress");el.replaceChildren();el.classList.add("launch-content");
 const logo=node("img","launch-logo");logo.src="assets/icons/app-icon.svg";logo.alt="AI Book Reader logosu";logo.width=96;logo.height=96;el.append(logo);
-el.append(node("h1","launch-app-name","AI Book Reader"));
-const quoteBox=node("section","launch-quote");quoteBox.setAttribute("aria-label","Kitap ve okuma üzerine söz");quoteBox.append(node("p","launch-quote-text","“"+quote.text+"”"),node("p","launch-quote-author",quote.author+" · "+quote.source));el.append(quoteBox);
+
+const quoteBox=node("section","launch-quote");quoteBox.setAttribute("aria-label","Kitap ve okuma üzerine söz");quoteBox.append(node("p","launch-quote-text","“"+quote.text+"”"),node("p","launch-quote-author",quote.author));el.append(quoteBox);
 if(msg.length){const box=node("section","launch-special");box.setAttribute("aria-label","Günün anlam ve önemi");msg.forEach(([h,t])=>{box.append(node("h2","launch-special-title",h),node("p","launch-special-message",t));});el.append(box);}
 if(button){const b=node("button","bookshelf-empty-add launch-add-button","Dosya ekle");b.type="button";b.addEventListener("click",()=>{const f=document.getElementById("folderImportBtn"),d=document.getElementById("folderImportInput"),i=document.getElementById("fileInput");if(window.NativeFolderImport&&window.NativeFolderImport.pickFolder&&f)f.click();else if(d)d.click();else if(i)i.click();});el.append(b);}
 if(progress){const addButton=el.querySelector(".launch-add-button");if(addButton)addButton.insertAdjacentElement("afterend",progress);else el.append(progress);}
