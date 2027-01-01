@@ -270,3 +270,7 @@ body.bookshelf-empty-launch-active #libraryList.bookshelf-layout{overflow-y:auto
 }
 .launch-add-button { margin-top: clamp(4px,.8vh,8px) !important; margin-bottom:0 !important; }
 @media (max-height:700px) { .launch-add-button { margin-top:4px !important; } }
+
+
+/* Developer credit: 30% smaller than the inherited footer text size. */
+.launch-footer p:first-child{font-size:70%!important}
