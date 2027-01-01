@@ -101,7 +101,7 @@ public class NativeFolderImportPlugin extends Plugin {
             // Encode while reading so we do not also retain a second full-size
             // raw byte array via ByteArrayOutputStream.toByteArray().
             android.util.Base64OutputStream base64 = new android.util.Base64OutputStream(encoded, Base64.NO_WRAP);
-            byte[] buffer = new byte[16384];
+            // A larger bounded read buffer reduces repeated stream calls for large imports.\n            byte[] buffer = new byte[65536];
             int n;
             long totalBytes = 0;
             try {
