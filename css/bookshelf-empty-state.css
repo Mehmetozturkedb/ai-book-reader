@@ -48,8 +48,7 @@ body.bookshelf-empty-launch-active #libraryList.bookshelf-layout {
   box-sizing:border-box !important;
   border:0 !important;
   border-radius:0 !important;
-  background-color:#e8c18c !important;
-  background-image:none !important;
+  /* Keep the original bookshelf background image from css/style.css. */
   background-size:cover !important;
   background-position:center !important;
   background-repeat:no-repeat !important;
