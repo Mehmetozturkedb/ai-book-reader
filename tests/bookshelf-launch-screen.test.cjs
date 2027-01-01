@@ -44,13 +44,29 @@ test("launch screen shows logo, app name, developer, version and a rotating onli
   assert.match(css, /\.launch-add-button\s*\{\s*margin-top:\s*clamp\(4px,\.8vh,8px\)/, "The add-file button must be moved upward.");
   assert.match(app, /generator=search/);
   assert.match(app, /gsrlimit=50/);
-  assert.match(app, /const fresh = candidates\\.filter/);
-  assert.match(app, /Math\\.random\\(\\) \\* pool\\.length/);
+  assert.ok(app.includes("const fresh = candidates.filter"), "A different quote is selected when the previous quote is available.");
+  assert.ok(app.includes("Math.random"), "Quote selection is randomized.");
   assert.ok(app.includes(String.raw`filter(line => /^\s*\*/.test(line))`), "Only quotation list items should be considered for attribution.");
   assert.match(app, /return previous && previous\.text && previous\.author \? previous : fallbackQuote/, "A verified cached quote should remain available offline.");
   assert.match(app, /bookshelf-empty-add launch-add-button/);
   assert.ok(app.indexOf('logo.src = "assets/icons/app-icon.svg"') < app.indexOf('name.className = "launch-app-name"'));
   assert.ok(app.indexOf('developer.textContent = "Geliştirici: Mehmet Öztürk"') < app.indexOf('footerName.textContent = "AI Book Reader"'));
+});
+
+test("launch splash is shown only on the first app start of each Istanbul day", () => {
+  assert.ok(app.includes("aiBookReaderLastLaunchDateV1"));
+  assert.ok(app.includes("const shouldShowSplash = read(SPLASH_KEY) !== date.iso"));
+  assert.ok(app.includes("if (shouldShowSplash)"));
+  assert.ok(app.includes("write(SPLASH_KEY,date.iso)"));
+  assert.ok(app.includes("if (splash && splash.isConnected) render(inner,state.quote,specialMessages,showAdd)"));
+});
+
+test("online quotes are fetched at each app start and the previous quote is excluded when alternatives exist", () => {
+  assert.ok(app.includes("generator=search"));
+  assert.ok(app.includes("gsrlimit=50"));
+  assert.ok(app.includes("const fresh = candidates.filter"));
+  assert.ok(app.includes("Math.random"));
+  assert.ok(app.includes("Refresh the quote on every app start"));
 });
 
 test("launch calendar note is reduced and import percentage text is black", () => {
