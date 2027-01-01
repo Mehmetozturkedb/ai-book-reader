@@ -221,3 +221,42 @@ body.bookshelf-empty-launch-active #libraryList.bookshelf-layout{overflow-y:auto
 /* App name directly beneath the launch logo. */
 .launch-app-name{flex:0 0 auto;margin:-4px 0 4px;color:#24170f;font:800 clamp(28px,7vw,36px)/1.15 system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:.01em;text-align:center}
 @media(max-height:700px){.launch-app-name{font-size:clamp(26px,6.5vw,32px);margin:-3px 0 2px}}
+
+
+/* Requested launch-screen refinements. The special-day note is half its previous size. */
+.launch-special-title {
+  font-size: clamp(18px, 4.5vw, 23px) !important;
+  line-height: 1.25;
+}
+.launch-special-message {
+  font-size: clamp(15px, 3.8vw, 18px) !important;
+  line-height: 1.4;
+}
+@media (max-height:700px) {
+  .launch-special-title { font-size: clamp(17px,4.2vw,21px) !important; }
+  .launch-special-message { font-size: clamp(14px,3.6vw,17px) !important; }
+}
+
+/* The import percentage/detail text must remain black on the light progress panel. */
+.first-screen-import-detail,
+.first-screen-import-label {
+  color: #000 !important;
+}
+
+/* Branding hierarchy: app name below the logo and again with the version at the bottom. */
+.launch-app-name {
+  margin: -4px 0 4px;
+  color: #24170f;
+  font: 800 clamp(28px,7vw,36px)/1.15 system-ui,-apple-system,"Segoe UI",sans-serif;
+  text-align: center;
+}
+.launch-footer strong {
+  font-size: 14px;
+  font-weight: 800;
+  color: #24170f;
+}
+.launch-footer small {
+  font-size: 12px;
+  font-weight: 600;
+  color: #24170f;
+}
