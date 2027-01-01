@@ -23,7 +23,7 @@
     const oldText = previous && previous.text;
     const choices = fallbackQuotes.filter(text => text !== oldText);
     const text = choices[Math.floor(Math.random() * choices.length)] || fallbackQuotes[0];
-    return {text:text,author:"AI Book Reader",source:"Uygulama için özgün söz"};
+    return {text:text,author:"Anonim",source:"Uygulama için özgün söz"};
   }
   const fixed = {
     "01-01":["Yılbaşı","Yeni yılınız kutlu olsun! Yeni yılın sağlık, huzur ve güzel başlangıçlar getirmesini dileriz."],
