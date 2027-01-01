@@ -9,60 +9,85 @@ const html = fs.readFileSync("index.html", "utf8");
 
 test("launch screen is loaded and appears independently of bookshelf contents", () => {
   assert.match(html, /js\/bookshelf-launch-screen\.js/);
-  assert.match(app, /document\.body\.append\(splash\)/);
+  assert.match(app, /document\.body\.appendChild\(splash\)/);
   assert.match(app, /setTimeout\(hideSplash,3200\)/);
 });
+
 test("daily messages use Istanbul date and free Turkish holiday calendar", () => {
   assert.match(app, /timeZone:"Europe\/Istanbul"/);
   assert.match(app, /api\.astra-dev\.com\.tr\/api\/resmi-tatiller\?yil=/);
   assert.match(app, /kurban\|adha\|sacrifice/i);
   assert.match(app, /ramazan\|fitr/i);
 });
+
 test("New Year and fixed national days have dedicated greetings", () => {
-  for (const date of ["01-01","01-02","01-03","01-04","01-05","04-23","05-19","08-30","10-29"]) assert.ok(app.includes('"'+date+'"'));
+  for (const date of ["01-01","01-02","01-03","01-04","01-05","04-23","05-19","08-30","10-29"]) {
+    assert.ok(app.includes('"' + date + '"'));
+  }
 });
-test("launch screen keeps only the daily significance message and Dosya ekle action", () => {
-  assert.match(app, /aria-label","Günün anlam ve önemi"/);
+
+test("launch screen shows logo, app name, developer, version and a rotating online quote", () => {
+  assert.match(app, /assets\/icons\/app-icon\.svg/);
+  assert.match(app, /launch-app-name/);
+  assert.match(app, /Geliştirici: Mehmet Öztürk/);
+  assert.match(app, /VERSION = "v0\.1\.0"/);
+  assert.match(app, /tr\.wikiquote\.org\/w\/api\.php/);
+  assert.match(app, /fetchBookQuote/);
+  assert.match(app, /QKEY = "aiBookReaderLaunchQuoteV3"/, "Quotes cached before the attribution fix must not be reused.");
+  assert.match(app, /launch-quote-text/);
+  assert.match(app, /prop=extracts&explaintext=1&titles=/, "Quote lookup should fetch the full Wikiquote page, not only its introduction.");
+  assert.ok(app.includes(String.raw`filter(line => /^\s*\*/.test(line))`), "Only quotation list items should be considered for attribution.");
+  assert.match(app, /return previous && previous\.text && previous\.author \? previous : fallbackQuote/, "A verified cached quote should remain available offline.");
   assert.match(app, /bookshelf-empty-add launch-add-button/);
-  assert.doesNotMatch(app, /launch-logo|launch-app-name|launch-quote|launch-footer|Geliştirici: Mehmet Öztürk|v0\.1\.0/);
-  assert.doesNotMatch(app, /api\.astra-dev\.com\.tr\/api\/atasozu/);
-  assert.match(css, /\.launch-special/);
+  assert.ok(app.indexOf('logo.src = "assets/icons/app-icon.svg"') < app.indexOf('name.className = "launch-app-name"'));
+  assert.ok(app.indexOf('developer.textContent = "Geliştirici: Mehmet Öztürk"') < app.indexOf('footerName.textContent = "AI Book Reader"'));
 });
+
+test("launch calendar note is reduced and import percentage text is black", () => {
+  assert.match(css, /\.launch-special-title\s*\{[^}]*23px/s);
+  assert.match(css, /\.launch-special-message\s*\{[^}]*18px/s);
+  assert.match(css, /\.first-screen-import-detail,[\s\S]*?color:\s*#000\s*!important/);
+});
+
 test("cached holiday messages are available before the first splash render", () => {
-  assert.match(app, /cachedHolidays=read\(HKEY\)/);
-  assert.match(app, /cachedHolidays&&cachedHolidays\.year===d\.year&&Array\.isArray\(cachedHolidays\.items\)\?cachedHolidays\.items:\[\]/);
+  assert.match(app, /cachedHolidays\s*=\s*read\(HKEY\)/);
+  assert.match(app, /cachedHolidays\s*&&\s*cachedHolidays\.year\s*===\s*date\.year/);
 });
-test("empty-library action appears on the splash and empty state only when the library is empty", () => {
-  assert.match(app, /showAdd=!!\(empty\|\|document\.body\.classList\.contains\("bookshelf-empty-launch-active"\)\)/);
-  assert.match(app, /render\(inner,msg,showAdd\)/);
-  assert.match(app, /render\(empty,msg,true\)/);
-  assert.match(app, /if\(node\)\{paint\(\);observer\.disconnect\(\);observer=null;\}/);
+
+test("empty-library action appears only when the library is empty", () => {
+  assert.match(app, /showAdd\s*=\s*!!\(empty\s*\|\|\s*document\.body\.classList\.contains\("bookshelf-empty-launch-active"\)\)/);
+  assert.match(app, /render\(inner,state\.quote,specialMessages,showAdd\)/);
+  assert.match(app, /render\(empty,state\.quote,specialMessages,true\)/);
   assert.match(app, /bookshelf-empty-add launch-add-button/);
   assert.match(css, /\.launch-add-button\{flex:0 0 auto/);
   assert.doesNotMatch(css, /\.launch-add-button\s*\{[^}]*position\s*:\s*absolute/s);
 });
+
 test("launch layout can scroll on short screens and respects safe areas", () => {
   assert.match(css, /overflow-y:auto/);
   assert.match(css, /safe-area-inset-bottom/);
   assert.match(css, /max-height:700px/);
 });
-test("holiday request has a bounded timeout and always clears its timer", () => {
-  assert.match(app, /REQUEST_TIMEOUT=4500/);
+
+test("holiday and quote requests have bounded timeouts", () => {
+  assert.match(app, /REQUEST_TIMEOUT = 4500/);
   assert.match(app, /new AbortController\(\)/);
   assert.match(app, /controller\.abort\(\)/);
   assert.match(app, /signal:controller\.signal/);
-  assert.match(app, /finally\{clearTimeout\(timer\);\}/);
+  assert.match(app, /finally\s*\{\s*clearTimeout\(timer\);\s*\}/);
 });
+
 test("holiday calendar loads without blocking the first screen and has an offline fallback", () => {
-  assert.match(app, /holidays\(d\.year\)\.then\(items=>\{/);
+  assert.match(app, /holidays\(date\.year\)\.then/);
   assert.match(app, /\.catch\(/);
-  assert.match(app, /const c=read\(HKEY\)/);
+  assert.match(app, /const cached = read\(HKEY\)/);
 });
+
 test("multiple special days on one date are shown together without repeating the same holiday", () => {
-  const fixedStart = app.indexOf("const fixed=");
+  const fixedStart = app.indexOf("const fixed =");
   const dateHelperEnd = app.indexOf("function dateTR", fixedStart);
   const messageStart = app.indexOf("function messages(", dateHelperEnd);
-  const messageEnd = app.indexOf("\nfunction render", messageStart);
+  const messageEnd = app.indexOf("function cleanQuoteLine", messageStart);
   assert.ok(fixedStart >= 0 && dateHelperEnd > fixedStart && messageStart > dateHelperEnd && messageEnd > messageStart);
   const logic = app.slice(fixedStart, dateHelperEnd) + app.slice(messageStart, messageEnd) + "\nthis.getMessages = messages;";
   const context = vm.createContext({});

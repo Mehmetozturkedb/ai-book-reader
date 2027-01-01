@@ -17,7 +17,8 @@ assert.match(app, /window\.NativeFolderImport && window\.NativeFolderImport\.pic
 assert.match(app, /folderInput\.click\(\)/, "Browsers must use the directory picker fallback.");
 assert.match(app, /addButton\.textContent = "Dosya ekle"/, "The empty bookshelf action must be labelled Dosya ekle.");
 assert.match(index, /css\/bookshelf-empty-state\.css/, "The empty bookshelf styles must be loaded.");
-assert.match(css, /assets\/shelf-row\.webp/, "The empty launch surface must reuse the existing wooden texture.");
+assert.match(css, /assets\/bookshelf-backgrounds\/classic-library-warm\.jpg/, "The empty launch surface must use the approved real bookshelf image.");
+assert.ok(fs.existsSync(path.join(root, "assets", "bookshelf-backgrounds", "classic-library-warm.jpg")), "The approved real bookshelf image must exist in the repository.");
 assert.match(css, /body\.bookshelf-empty-launch-active #libraryList\.bookshelf-layout/, "The actual library list must receive the full-screen background.");
 assert.match(css, /background-size:cover/, "The wooden texture must cover the full launch screen.");
 assert.match(css, /rgba\(255,239,215,.28\)/, "The wooden texture must use the brighter approved tone.");
@@ -49,7 +50,12 @@ assert.match(app, /clothespinWood/, "The pin illustration must have a wooden fin
 assert.match(style, /book-card-clothespin-icon[\s\S]*?transform: rotate\(90deg\)/, "The wooden clothespin must be horizontal.");
 assert.match(style, /book-card-pinned-marker[\s\S]*?left: 50%/, "The clothespin must be centered on the book cover edge.");
 
-assert.doesNotMatch(launch, /launch-logo|launch-app-name|launch-quote|launch-footer|Geliştirici: Mehmet Öztürk|v0\.1\.0/, "The launch screen must not contain unapproved branding, quotes or footer text.");
+assert.match(launch, /launch-logo/, "The launch screen must display the app logo.");
+assert.match(launch, /launch-app-name/, "The app name must appear below the logo.");
+assert.match(launch, /launch-quote/, "The launch screen must show a reading quote.");
+assert.match(launch, /launch-footer/, "The launch screen must show its footer.");
+assert.match(launch, /Geliştirici: Mehmet Öztürk/, "The developer credit must be visible.");
+assert.match(launch, /v0\.1\.0/, "The app version must be visible in the footer.");
 assert.match(launch, /Günün anlam ve önemi/, "The launch screen must retain the daily significance message.");
 assert.match(app, /addButton\.insertAdjacentElement\("afterend", panel\)/, "The import progress panel must sit directly below Dosya ekle.");
 assert.match(launch, /addButton\.insertAdjacentElement\("afterend",progress\)/, "The splash must preserve the progress panel below the add-file button.");

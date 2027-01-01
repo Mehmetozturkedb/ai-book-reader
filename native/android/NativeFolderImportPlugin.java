@@ -73,7 +73,7 @@ public class NativeFolderImportPlugin extends Plugin {
         // directories to avoid cycles without silently truncating deep folder trees.
         if (!visited.add(parentId)) return;
         Uri children = DocumentsContract.buildChildDocumentsUriUsingTree(tree, parentId);
-        String[] columns = { DocumentsContract.Document.COLUMN_DOCUMENT_ID, DocumentsContract.Document.COLUMN_DISPLAY_NAME, DocumentsContract.Document.COLUMN_MIME_TYPE, DocumentsContract.Document.COLUMN_LAST_MODIFIED };
+        String[] columns = { DocumentsContract.Document.COLUMN_DOCUMENT_ID, DocumentsContract.Document.COLUMN_DISPLAY_NAME, DocumentsContract.Document.COLUMN_MIME_TYPE, DocumentsContract.Document.COLUMN_LAST_MODIFIED, DocumentsContract.Document.COLUMN_SIZE };
         try (Cursor cursor = getContext().getContentResolver().query(children, columns, null, null, null)) {
             if (cursor == null) return;
             while (cursor.moveToNext()) {
@@ -85,7 +85,7 @@ public class NativeFolderImportPlugin extends Plugin {
                     item.put("uri", DocumentsContract.buildDocumentUriUsingTree(tree, id).toString());
                     item.put("name", name); item.put("relativePath", prefix + name);
                     item.put("mimeType", mime == null ? "application/octet-stream" : mime);
-                    item.put("lastModified", cursor.getLong(3)); out.add(item);
+                    item.put("lastModified", cursor.getLong(3)); item.put("size", cursor.isNull(4) ? 0L : cursor.getLong(4)); out.add(item);
                 }
             }
         }
@@ -101,7 +101,7 @@ public class NativeFolderImportPlugin extends Plugin {
             // Encode while reading so we do not also retain a second full-size
             // raw byte array via ByteArrayOutputStream.toByteArray().
             android.util.Base64OutputStream base64 = new android.util.Base64OutputStream(encoded, Base64.NO_WRAP);
-            byte[] buffer = new byte[16384];
+            byte[] buffer = new byte[65536];
             int n;
             long totalBytes = 0;
             try {
