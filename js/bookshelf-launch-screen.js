@@ -1,7 +1,7 @@
 (function() {
   "use strict";
   const HKEY = "aiBookReaderHolidayCalendarV1";
-  const QKEY = "aiBookReaderLaunchQuoteV2";
+  const QKEY = "aiBookReaderLaunchQuoteV3";
   const VERSION = "v0.1.0";
   const REQUEST_TIMEOUT = 4500;
   const fallbackQuote = {
