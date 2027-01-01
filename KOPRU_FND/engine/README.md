@@ -1,13 +1,13 @@
 # KÖPRÜ FND Task Engine — prototype
 
-A deterministic, provider-free task engine with an optional persistence
-adapter and GitHub Issues ledger adapter.
+A deterministic, provider-free task engine with local persistence and an
+optional GitHub Issues ledger adapter.
 
 ## Requirements and tests
 
 - Node.js 20 or newer; built-in modules only.
 - No npm packages, API keys, provider SDKs, network access, or paid services
-  are required by the core or task manager.
+  are required by the core, task manager, or local adapter.
 - Run from repository root:
 
 ```sh
@@ -20,7 +20,7 @@ node --test KOPRU_FND/engine/tests/*.test.mjs
 provides task creation, owner-gated approval, queueing, simulation-only
 dispatch previews, task listing, status counts, and audit history.
 
-The injected store must implement:
+The injected store contract is:
 
 ```js
 load() -> { revision, data: { tasks, checkpoints, audit_events } }
@@ -28,18 +28,24 @@ save(data, { expectedRevision }) -> { revision }
 ```
 
 Writes are serialized within one manager instance and use optimistic revision
-checks. The manager never creates workers or contacts an AI provider. Task
-creation starts in `proposed`; approval requires the configured owner actor.
-Dispatch preview only records a plan. With the current disabled/unverified
-agent registry, no agent is eligible and work remains unassigned.
+checks. Task creation starts in `proposed`; approval requires the configured
+owner actor. Dispatch preview only records a plan. With the current disabled/
+unverified agent registry, no agent is eligible and work remains unassigned.
 
-## Persistence adapters
+## Local persistence
 
-- Local adapter: `file-store.mjs` is intended for a single local runtime when
-  present and configured. It is not a distributed database.
-- GitHub adapter: `github-issue-store.mjs` stores tasks as Issues and appends
-  checkpoint/audit comments through an injected Octokit-compatible client.
-  No live client is wired into this project.
+`createFileStore({ directory, fileName })` implements the store contract with
+Node.js built-ins. It uses atomic temporary-file replacement, an exclusive
+lock directory, optimistic revision checks, and SHA-256 integrity validation.
+Corrupt state fails closed instead of silently resetting. This adapter is for
+one local runtime/filesystem; it is not shared across machines and is not a
+distributed database.
+
+## GitHub shared ledger adapter
+
+`createGitHubIssueStore({ client, owner, repo })` stores tasks as Issues and
+appends checkpoint/audit comments through an injected Octokit-compatible
+client. No live client is wired into this project.
 
 **Public-repository warning:** this repository is public. Any issue or comment
 created here is publicly visible. Do not store private task details, personal

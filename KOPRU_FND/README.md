@@ -15,27 +15,28 @@ KÖPRÜ FND is being designed as a modular, centrally coordinated, zero-cost mul
 - [Security and Approvals](OPERATING_SYSTEM/06-SECURITY-AND-APPROVALS.md)
 - [Directive Change Log](OPERATING_SYSTEM/CHANGELOG.md)
 
-## Architecture and machine-readable configuration
+## Architecture and configuration
 
-- [Architecture](ARCHITECTURE.md): components, hierarchy, lifecycle, safeguards, rollout gates.
-- [Agent registry](config/agents.json): candidate agent definitions. All entries are disabled and unverified by default.
+- [Architecture](ARCHITECTURE.md)
+- [Agent registry](config/agents.json): candidates remain disabled and unverified by default.
 - [Rules](config/rules.json): machine-readable zero-cost, authority, execution, and security policy.
-- [Handoff schema](schemas/handoff.schema.json): portable checkpoint format for agent-to-agent task transfer.
+- [Handoff schema](schemas/handoff.schema.json): portable checkpoint format.
 
-## Provider-free task engine prototype
+## Provider-free task engine
 
 - [Engine documentation](engine/README.md)
 - [Core lifecycle and policy functions](engine/core.mjs)
 - [Task manager](engine/task-manager.mjs)
-- [GitHub Issues shared ledger adapter](engine/github-issue-store.mjs)
+- [Local persistence adapter](engine/file-store.mjs)
+- [GitHub Issues ledger adapter](engine/github-issue-store.mjs)
 - [Built-in Node.js tests](engine/tests/)
 
-The prototype validates task transitions and 0 TL policy, plans dispatch without contacting providers, and supports an injected persistence interface. The GitHub adapter can optionally store task records in Issues and append immutable handoff/audit comments. No live client or automatic workflow is connected.
+The prototype validates task transitions and 0 TL policy, plans dispatch without contacting providers, and supports local persistence. The GitHub adapter can optionally store non-sensitive task records in Issues and append checkpoint/audit comments. No live client or automatic workflow is connected.
 
-## Rule for future extensions
+## Extension rule
 
 New agents, rules, modules, and projects must follow `OPERATING_SYSTEM/04-CHANGE-CONTROL.md`. Update human-readable directives and machine-readable configuration together. Do not weaken global rules through project-specific configuration.
 
-## Important implementation status
+## Implementation status
 
-No additional provider is connected or enabled. No automatic quota detection or continuous execution is active. Unknown cost means no dispatch. All provider calls remain disabled until separately reviewed and explicitly authorized by the project owner.
+No provider is connected or enabled. No automatic quota detection or continuous execution is active. Unknown cost means no dispatch. All provider calls remain disabled until separately reviewed and explicitly authorized by the project owner.

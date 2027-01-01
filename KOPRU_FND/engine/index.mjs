@@ -10,3 +10,4 @@ export {
 } from "./core.mjs";
 
 export { createTaskManager } from "./task-manager.mjs";
+export { createFileStore } from "./file-store.mjs";
