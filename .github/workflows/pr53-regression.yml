@@ -26,6 +26,14 @@ jobs:
         run: node -e "JSON.parse(require('fs').readFileSync('assets/reading-quotes.json','utf8'));"
       - name: Run launch screen and import regression tests
         run: node --test tests/launch-screen.test.cjs tests/native-folder-import.test.cjs
+      - name: Validate optional bookshelf background catalog
+        run: |
+          if [ -f assets/bookshelf-backgrounds/catalog.json ]; then
+            node -e "JSON.parse(require('fs').readFileSync('assets/bookshelf-backgrounds/catalog.json','utf8'));"
+            node --test tests/bookshelf-background-catalog.test.cjs
+          else
+            echo "Bookshelf background catalog is not part of this branch; skipping."
+          fi
       - name: Check JavaScript syntax
         run: |
           node --check js/bookshelf-launch-screen.js
