@@ -46,5 +46,12 @@
     "require_file_allowlist": true,
     "require_acceptance_criteria": true,
     "unverified_provider_dispatch_allowed": false
+  },
+  "operating_system": {
+    "directory": "KOPRU_FND/OPERATING_SYSTEM",
+    "version": "1.0.0",
+    "mandatory_entrypoint": "00-START-HERE.md",
+    "change_control": "04-CHANGE-CONTROL.md",
+    "directives_are_normative": true
   }
 }
