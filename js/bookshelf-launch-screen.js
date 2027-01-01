@@ -73,8 +73,8 @@
         const author = String(page.title || "").trim();
         const extract = String(page.extract || "");
         if (!author || !extract) continue;
-        const lines = extract.split(/\\n+/)
-          .filter(line => /^\\s*\\*/.test(line))
+        const lines = extract.split(/\n+/)
+          .filter(line => /^\s*\*/.test(line))
           .map(cleanQuoteLine)
           .filter(line => line.length >= 30 && line.length <= 240 && !/^https?:/i.test(line));
         for (const line of lines) {
