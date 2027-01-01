@@ -20,6 +20,7 @@ body:
       label: Task type
       options:
         - Implementation
+        - Read-only repository inspection
         - Independent code review
         - Logic and algorithm second opinion
         - Bug investigation
