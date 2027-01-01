@@ -42,7 +42,10 @@ test("launch screen shows logo, app name, developer, version and a rotating onli
   assert.match(css, /\.launch-logo\s*\{\s*transform:\s*scale\(\.8\)/, "The main launch logo must be 20% smaller.");
   assert.match(css, /\.launch-quote-text\s*\{\s*font-size:\s*clamp\(15px,3\.8vw,18px\)/, "The quote must match the calendar message font size.");
   assert.match(css, /\.launch-add-button\s*\{\s*margin-top:\s*clamp\(4px,\.8vh,8px\)/, "The add-file button must be moved upward.");
-  assert.match(app, /prop=extracts&explaintext=1&titles=/, "Quote lookup should fetch the full Wikiquote page, not only its introduction.");
+  assert.match(app, /generator=search/);
+  assert.match(app, /gsrlimit=50/);
+  assert.match(app, /const fresh = candidates\\.filter/);
+  assert.match(app, /Math\\.random\\(\\) \\* pool\\.length/);
   assert.ok(app.includes(String.raw`filter(line => /^\s*\*/.test(line))`), "Only quotation list items should be considered for attribution.");
   assert.match(app, /return previous && previous\.text && previous\.author \? previous : fallbackQuote/, "A verified cached quote should remain available offline.");
   assert.match(app, /bookshelf-empty-add launch-add-button/);
