@@ -88,8 +88,11 @@ test("folder navigation displays the selected folder name, not its parent", () =
 });
 
 test("Android folder import reads files in bounded parallel batches and retains progress", () => {
-  assert.match(app, /const batchSize = 2/);
-  assert.match(app, /for \(let offset = 0; offset < result\.files\.length; offset \+= batchSize\)/);
+  assert.match(app, /const candidates = result\.files\.slice\(offset, offset \+ 3\)/);
+  assert.match(app, /const hasUnknownSize = candidates\.some\(item => !\(Number\(item\.size\) > 0\)\)/);
+  assert.match(app, /const batchSize = hasUnknownSize \? 1 : largestKnownSize > 32 \* 1024 \* 1024 \? 1 : largestKnownSize > 12 \* 1024 \* 1024 \? 2 : 3/);
+  assert.match(app, /for \(let offset = 0; offset < result\.files\.length;\)/);
+  assert.match(app, /offset \+= batchItems\.length/);
   assert.match(app, /Promise\.all\(batchItems\.map\(async \(item\)/);
   assert.match(app, /await window\.NativeFolderImport\.readFile\(\{ uri: item\.uri \}\)/);
   assert.match(app, /if \(readyFiles\.length\) await importBookFolder\(readyFiles, counts, true\)/);
