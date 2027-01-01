@@ -49,7 +49,7 @@ body.bookshelf-empty-launch-active #libraryList.bookshelf-layout {
   border:0 !important;
   border-radius:0 !important;
   background-color:#e8c18c !important;
-  background-image:linear-gradient(rgba(255,239,215,.28),rgba(255,239,215,.28)),url("../assets/bookshelf-backgrounds/classic-library-warm.jpg") !important;
+  background-image:none !important;
   background-size:cover !important;
   background-position:center !important;
   background-repeat:no-repeat !important;
