@@ -4,10 +4,7 @@ on:
   issues:
     types: [opened]
 
-permissions:
-  contents: write
-  pull-requests: write
-  issues: write
+permissions: {}
 
 concurrency:
   group: gemini-issue-${{ github.event.issue.number }}
@@ -15,7 +12,11 @@ concurrency:
 
 jobs:
   implement:
-    if: github.actor == 'Mehmetozturkedb' && github.event.issue.pull_request == null
+    if: github.actor == 'Mehmetozturkedb' && github.event.issue.pull_request == null && !contains(github.event.issue.body, 'Read-only repository inspection')
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: read
     runs-on: ubuntu-latest
     timeout-minutes: 8
     steps:
