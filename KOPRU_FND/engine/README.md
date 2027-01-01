@@ -1,59 +1,57 @@
 # KÖPRÜ FND Task Engine — prototype
 
-A deterministic, provider-free task engine with local persistence and an
-optional GitHub Issues ledger adapter.
+A deterministic, provider-free task engine with an optional persistence
+adapter and GitHub Issues ledger adapter.
 
-## Requirements
+## Requirements and tests
 
-- Node.js 20 or newer (ES modules and built-in `node:test` only).
+- Node.js 20 or newer; built-in modules only.
 - No npm packages, API keys, provider SDKs, network access, or paid services
-  are required by the core or local adapter.
-
-## Run tests
-
-From the repository root:
+  are required by the core or task manager.
+- Run from repository root:
 
 ```sh
 node --test KOPRU_FND/engine/tests/*.test.mjs
 ```
 
-## Local persistence
+## Task manager
 
-`createFileStore({ directory })` stores tasks, checkpoints, and audit events
-in a local JSON file with atomic rename, exclusive locking, optimistic revision
-checks, and SHA-256 integrity verification. It is suitable for one local
-runtime, not a multi-machine queue.
+`createTaskManager({ store, agents, rules, operatingSystemVersion, policyVersion })`
+provides task creation, owner-gated approval, queueing, simulation-only
+dispatch previews, task listing, status counts, and audit history.
 
-## GitHub shared ledger adapter
+The injected store must implement:
 
-`createGitHubIssueStore({ client, owner, repo })` uses an injected
-Octokit-compatible GitHub client. It stores each task in a GitHub Issue and
-appends checkpoints/audit events as immutable comments. It can find tasks by
-ID and reconstruct a task's handoff history.
+```js
+load() -> { revision, data: { tasks, checkpoints, audit_events } }
+save(data, { expectedRevision }) -> { revision }
+```
 
-The adapter:
-- does not create or store credentials;
-- does not instantiate a client or call the network by itself;
-- rejects fields whose names indicate secrets, tokens, passwords, credentials,
-  private keys, or API keys;
-- skips pull requests while scanning repository issues;
-- reads all pages of issues/comments;
-- never edits or deletes an existing checkpoint/audit comment.
+Writes are serialized within one manager instance and use optimistic revision
+checks. The manager never creates workers or contacts an AI provider. Task
+creation starts in `proposed`; approval requires the configured owner actor.
+Dispatch preview only records a plan. With the current disabled/unverified
+agent registry, no agent is eligible and work remains unassigned.
 
-**Important limitations:** this is an append-only ledger adapter, not a
-transactional distributed database. GitHub permissions, token scopes, API
-limits, repository policy, and any applicable platform limits must be checked
-before connecting a live client. Duplicate-task checks are best-effort under
-concurrent creation. No live GitHub API client is wired into the application
-or a workflow by this PR.
+## Persistence adapters
+
+- Local adapter: `file-store.mjs` is intended for a single local runtime when
+  present and configured. It is not a distributed database.
+- GitHub adapter: `github-issue-store.mjs` stores tasks as Issues and appends
+  checkpoint/audit comments through an injected Octokit-compatible client.
+  No live client is wired into this project.
+
+**Public-repository warning:** this repository is public. Any issue or comment
+created here is publicly visible. Do not store private task details, personal
+data, credentials, unreleased sensitive plans, or confidential code.
 
 ## Safety boundary
 
-- No AI provider is called and no provider dispatch is enabled.
-- No secrets should be placed in task/checkpoint data.
+- Provider calls remain disabled; dispatch is simulation only.
 - No automatic quota detection or 24/7 execution is active.
-- The adapter cannot merge PRs, change permissions, modify `main`, build APKs,
-  or activate providers.
+- Unknown costs block dispatch.
+- No workflow, secret, permission, billing, or provider activation is performed.
+- The engine cannot merge PRs, modify `main`, build APKs, or change reader/TTS UI.
 
 The operating directives in `../OPERATING_SYSTEM/` and machine-readable rules
 remain authoritative.

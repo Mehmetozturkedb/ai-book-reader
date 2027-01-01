@@ -8,3 +8,5 @@ export {
   validateCheckpoint,
   appendAuditEvent
 } from "./core.mjs";
+
+export { createTaskManager } from "./task-manager.mjs";
