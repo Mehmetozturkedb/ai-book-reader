@@ -1,0 +1,66 @@
+{
+  "schema_version": "1.0",
+  "registry_status": "candidate_registry_only",
+  "agents": [
+    {
+      "agent_id": "chatgpt-coordinator",
+      "display_name": "ChatGPT",
+      "provider": "openai",
+      "role": "central_coordinator_reviewer",
+      "mode": "manual_consumer",
+      "capabilities": ["planning", "task_breakdown", "handoff_review", "independent_review", "reporting"],
+      "enabled": false,
+      "cost_status": "unverified",
+      "dispatch_eligible": false,
+      "notes": "Coordinator role only. A consumer ChatGPT session is not an API integration or always-on worker."
+    },
+    {
+      "agent_id": "gemini-implementation",
+      "display_name": "Gemini",
+      "provider": "google",
+      "role": "implementation_worker",
+      "mode": "unverified",
+      "capabilities": ["coding", "refactoring", "documentation"],
+      "enabled": false,
+      "cost_status": "unverified",
+      "dispatch_eligible": false,
+      "notes": "Existing repository workflow is provider-specific and not yet validated as a multi-agent adapter."
+    },
+    {
+      "agent_id": "qwen-candidate",
+      "display_name": "Qwen",
+      "provider": "alibaba",
+      "role": "specialist_worker",
+      "mode": "unverified",
+      "capabilities": ["coding", "analysis", "review"],
+      "enabled": false,
+      "cost_status": "unverified",
+      "dispatch_eligible": false,
+      "notes": "Candidate only; verify current free access, API terms, quota, and billing before activation."
+    },
+    {
+      "agent_id": "deepseek-candidate",
+      "display_name": "DeepSeek",
+      "provider": "deepseek",
+      "role": "specialist_reviewer",
+      "mode": "unverified",
+      "capabilities": ["coding", "analysis", "review"],
+      "enabled": false,
+      "cost_status": "unverified",
+      "dispatch_eligible": false,
+      "notes": "Candidate only; verify current free access, API terms, quota, and billing before activation."
+    },
+    {
+      "agent_id": "mistral-candidate",
+      "display_name": "Mistral",
+      "provider": "mistral",
+      "role": "specialist_worker",
+      "mode": "unverified",
+      "capabilities": ["coding", "testing", "analysis"],
+      "enabled": false,
+      "cost_status": "unverified",
+      "dispatch_eligible": false,
+      "notes": "Candidate only; verify current free access, API terms, quota, and billing before activation."
+    }
+  ]
+}
