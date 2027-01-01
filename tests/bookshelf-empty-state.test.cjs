@@ -51,7 +51,7 @@ assert.match(style, /book-card-pinned-marker[\s\S]*?left: 50%/, "The clothespin 
 
 assert.match(launch, /launch-logo|launch-app-name|launch-quote|launch-footer/, "The launch screen must include the approved logo, app name, quote and footer.");
 assert.match(launch, /Geliştirici: Mehmet Öztürk/);
-assert.match(launch, /APP_VERSION="0\\.1\\.0"/);
+assert.match(launch, /APP_VERSION="0[.]1[.]0"/);
 assert.match(launch, /Günün anlam ve önemi/, "The launch screen must retain the daily significance message.");
 assert.match(app, /addButton\.insertAdjacentElement\("afterend", panel\)/, "The import progress panel must sit directly below Dosya ekle.");
 assert.match(launch, /addButton\.insertAdjacentElement\("afterend",progress\)/, "The splash must preserve the progress panel below the add-file button.");
