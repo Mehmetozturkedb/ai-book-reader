@@ -7,7 +7,7 @@ on:
 permissions:
   contents: write
   pull-requests: write
-  issues: read
+  issues: write
 
 concurrency:
   group: gemini-issue-${{ github.event.issue.number }}
@@ -75,6 +75,11 @@ jobs:
           }
 
           const owner = section("Task owner");
+          const taskType = section("Task type");
+          const readOnly = taskType === "Read-only repository inspection";
+          if (!readOnly && taskType !== "Implementation") {
+            throw new Error("Gemini automation currently supports only Implementation or Read-only repository inspection tasks.");
+          }
           const goal = section("Goal");
           const scope = section("Allowed files and boundaries");
           const acceptance = section("Acceptance criteria");
@@ -106,6 +111,7 @@ jobs:
             "You may modify ONLY the exact paths in the allowed path list below. Do not add files, delete files, change workflows, change secrets, add dependencies, add paid services, or touch main.",
             "Do not claim tests passed unless you actually ran them; this workflow will run syntax checks separately.",
             "If the task cannot be safely completed within scope, return JSON with summary explaining why and an empty files array.",
+            "Task type: " + taskType,
             "Task title: " + process.env.ISSUE_TITLE,
             "Task goal:\n" + goal,
             "Allowed paths (exact): " + uniquePaths.join(", "),
@@ -163,6 +169,13 @@ jobs:
             const result = JSON.parse(raw);
             if (!Array.isArray(result.files) || typeof result.summary !== "string") {
               throw new Error("Gemini response did not match the required JSON shape.");
+            }
+            if (readOnly) {
+              if (result.files.length !== 0) throw new Error("Read-only audit returned file changes; rejecting the result.");
+              const report = "## Gemini — Read-only repository inspection\\n\\n" + result.summary + "\\n\\n_This task was inspection-only. No repository files were changed._";
+              cp.execFileSync("gh", ["issue", "comment", issueNumber, "--body", report], { stdio: "inherit", env: process.env });
+              console.log(report);
+              return;
             }
             if (result.files.length === 0) {
               throw new Error("Gemini did not produce a safe file change. Summary: " + result.summary);
