@@ -1,17 +1,15 @@
 name: AI Agent Task
-description: Create a traceable task for the four-role AI Book Reader team.
-title: "[AGENT TASK] "
+description: Create a traceable task for the KÖPRÜ FND two-agent workflow.
+title: "[KÖPRÜ FND TASK] "
 body:
   - type: dropdown
     id: owner
     attributes:
       label: Task owner
-      description: Select the agent responsible for the next action. Only Gemini currently has a GitHub Actions implementation workflow.
+      description: Gemini is the implementation agent; ChatGPT coordinates and independently reviews. Optional other agents are manual only.
       options:
         - Gemini — implementation (automated draft PR)
-        - Claude — independent code review (manual free web)
-        - DeepSeek — logic and algorithm second opinion (manual free web)
-        - ChatGPT — coordination and integration
+        - ChatGPT — coordination and independent review
     validations:
       required: true
   - type: dropdown
@@ -63,6 +61,8 @@ body:
       label: Safety requirements
       options:
         - label: Keep the project at 0 TL; do not add paid APIs, subscriptions, or services.
+          required: true
+        - label: I verified that the Google AI Studio project has billing disabled and the current Gemini free-tier pricing and quota before this task; no paid fallback is allowed.
           required: true
         - label: Do not push to or merge into main.
           required: true
