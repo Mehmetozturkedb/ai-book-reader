@@ -84,7 +84,7 @@ jobs:
 
           if (taskType !== "Implementation") {
             console.log("This is not an Implementation task; no Gemini API request will be made.");
-            return;
+            process.exit(0);
           }
           if (!owner.includes("Gemini") || !goal || !scope || !acceptance) {
             throw new Error("Issue form is incomplete or not assigned to Gemini. No Gemini API request was made.");
