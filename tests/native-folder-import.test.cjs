@@ -16,7 +16,7 @@ assert.match(source, /name\.matches\("\(\?i\).*\\\\\.\(pdf\|epub\|txt\)\$"\)/, "
 assert.match(source, /item\.put\("relativePath", prefix \+ name\)/, "The original folder hierarchy must be retained for each file.");
 assert.match(source, /if \(!visited\.add\(parentId\)\) return/, "Repeated directory IDs must not cause recursive loops.");
 assert.match(source, /100L \* 1024L \* 1024L/, "The existing 100 MB per-file safety limit must remain.");
-assert.match(source, /Base64OutputStream/, "Files must be streamed into Base64 without an extra raw full-size byte array.");
+assert.match(source, /Base64OutputStream/, "Files must be streamed into Base64 without an extra raw full-size byte array.");\nassert.match(source, /byte\\[\\] buffer = new byte\\[65536\\]/, "Large file reads should use a 64 KiB buffer to reduce repeated I/O calls.");
 
 // Preserve provider timestamps exactly: substituting Date.now() for a missing
 // Android timestamp makes the same file look new on every folder import.
