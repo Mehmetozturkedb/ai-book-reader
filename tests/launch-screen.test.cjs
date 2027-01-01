@@ -8,10 +8,13 @@ const css = fs.readFileSync("css/bookshelf-empty-state.css", "utf8");
 const quotes = JSON.parse(fs.readFileSync("assets/reading-quotes.json", "utf8"));
 const parser = fs.readFileSync("js/parser.js", "utf8");
 
-test("launch screen restores logo, app title, developer and version", () => {
+test("launch screen shows logo, developer and version without an app-name heading", () => {
   assert.match(launch, /assets\/icons\/app-icon\.svg/);
-  assert.match(launch, /AI Book Reader/);
+  assert.doesNotMatch(launch, /node\("h1","launch-app-name","AI Book Reader"\)/);
   assert.match(launch, /Geliştirici: Mehmet Öztürk/);
+  assert.match(launch, /quote\.author\)/);
+  assert.doesNotMatch(launch, /quote\.author\s*\+\s*" · "\s*\+\s*quote\.source/);
+  assert.match(css, /\.launch-footer \.launch-developer\{font-size:8\.4px!important\}/);
   assert.match(launch, /v"\+APP_VERSION/);
 });
 
