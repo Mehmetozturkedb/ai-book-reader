@@ -80,32 +80,37 @@
     const coverBlob = await createPDFCover(pdf);
     const chapters = [];
 
-    for (let p = 1; p <= pdf.numPages; p++) {
-      const page = await pdf.getPage(p);
-      const content = await page.getTextContent();
-      const lines = [];
-      let lastY = null;
-      let currentLine = "";
-
-      for (const item of content.items) {
-        const y = item.transform ? Math.round(item.transform[5]) : null;
-        if (lastY !== null && y !== null && Math.abs(y - lastY) > 6) {
-          if (currentLine.trim()) lines.push(currentLine.trim());
-          currentLine = item.str || "";
-        } else {
-          currentLine += (currentLine ? " " : "") + (item.str || "");
+    // PDF.js already uses its own worker. Fetch text for a small, bounded
+    // group of pages concurrently; Promise.all preserves page order.
+    const pageBatchSize = 3;
+    for (let start = 1; start <= pdf.numPages; start += pageBatchSize) {
+      const pageNumbers = Array.from(
+        { length: Math.min(pageBatchSize, pdf.numPages - start + 1) },
+        (_, index) => start + index
+      );
+      const pageResults = await Promise.all(pageNumbers.map(async (p) => {
+        const page = await pdf.getPage(p);
+        const content = await page.getTextContent();
+        const lines = [];
+        let lastY = null;
+        let currentLine = "";
+        for (const item of content.items) {
+          const y = item.transform ? Math.round(item.transform[5]) : null;
+          if (lastY !== null && y !== null && Math.abs(y - lastY) > 6) {
+            if (currentLine.trim()) lines.push(currentLine.trim());
+            currentLine = item.str || "";
+          } else {
+            currentLine += (currentLine ? " " : "") + (item.str || "");
+          }
+          lastY = y;
         }
-        lastY = y;
-      }
-      if (currentLine.trim()) lines.push(currentLine.trim());
-
-      const pageText = lines.join("\n\n");
-      const paragraphs = splitParagraphs(pageText);
-      if (paragraphs.length > 0) {
-        chapters.push({
-          title: `Sayfa ${p}`,
-          paragraphs
-        });
+        if (currentLine.trim()) lines.push(currentLine.trim());
+        return { page: p, paragraphs: splitParagraphs(lines.join("\n\n")) };
+      }));
+      for (const result of pageResults) {
+        if (result.paragraphs.length) {
+          chapters.push({ title: `Sayfa ${result.page}`, paragraphs: result.paragraphs });
+        }
       }
     }
 
@@ -183,33 +188,35 @@
 
     const chapters = [];
     let chapterIndex = 1;
-
-    for (const id of spineIds) {
-      const href = manifest[id];
-      if (!href) continue;
-      const fullPath = opfDir + href.split("#")[0];
-      const chapterFile = zip.file(decodeURIComponent(fullPath)) || zip.file(fullPath);
-      if (!chapterFile) continue;
-
-      const html = await chapterFile.async("text");
-      const doc = parser.parseFromString(html, "text/html");
-      doc.querySelectorAll("script, style").forEach((el) => el.remove());
-
-      const heading = doc.querySelector("h1, h2, h3");
-      const chapterTitle =
-        (heading && heading.textContent.trim()) || `Bölüm ${chapterIndex}`;
-
-      const paragraphs = Array.from(doc.querySelectorAll("p, li, blockquote"))
-        .map((el) => cleanText(el.textContent))
-        .filter((t) => t.length > 0);
-
-      if (paragraphs.length === 0) {
-        const fallback = splitParagraphs(doc.body ? doc.body.textContent : "");
-        if (fallback.length) chapters.push({ title: chapterTitle, paragraphs: fallback });
-      } else {
-        chapters.push({ title: chapterTitle, paragraphs });
+    // EPUB spine order is retained while a small number of chapter files are
+    // decompressed and prepared concurrently to reduce import wait time.
+    const epubBatchSize = 3;
+    for (let start = 0; start < spineIds.length; start += epubBatchSize) {
+      const batchIds = spineIds.slice(start, start + epubBatchSize);
+      const batchResults = await Promise.all(batchIds.map(async (id) => {
+        const href = manifest[id];
+        if (!href) return null;
+        const fullPath = opfDir + href.split("#")[0];
+        const chapterFile = zip.file(decodeURIComponent(fullPath)) || zip.file(fullPath);
+        if (!chapterFile) return null;
+        const html = await chapterFile.async("text");
+        const doc = parser.parseFromString(html, "text/html");
+        doc.querySelectorAll("script, style").forEach((el) => el.remove());
+        const heading = doc.querySelector("h1, h2, h3");
+        const title = heading && heading.textContent.trim();
+        let paragraphs = Array.from(doc.querySelectorAll("p, li, blockquote"))
+          .map((el) => cleanText(el.textContent))
+          .filter((t) => t.length > 0);
+        if (paragraphs.length === 0) {
+          paragraphs = splitParagraphs(doc.body ? doc.body.textContent : "");
+        }
+        return paragraphs.length ? { title, paragraphs } : null;
+      }));
+      for (const result of batchResults) {
+        if (!result) continue;
+        chapters.push({ title: result.title || `Bölüm ${chapterIndex}`, paragraphs: result.paragraphs });
+        chapterIndex++;
       }
-      chapterIndex++;
     }
 
     return {

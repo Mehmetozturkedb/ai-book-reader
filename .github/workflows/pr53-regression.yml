@@ -1,0 +1,41 @@
+name: PR 53 regression checks
+
+on:
+  push:
+    branches:
+      - feature/launch-screen-refresh
+  pull_request:
+    branches:
+      - feature/wooden-empty-bookshelf
+      - feature/launch-screen-refresh
+
+permissions:
+  contents: read
+
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Validate launch quote JSON
+        run: node -e "JSON.parse(require('fs').readFileSync('assets/reading-quotes.json','utf8'));"
+      - name: Run launch screen and import regression tests
+        run: node --test tests/launch-screen.test.cjs tests/native-folder-import.test.cjs
+      - name: Validate optional bookshelf background catalog
+        run: |
+          if [ -f assets/bookshelf-backgrounds/catalog.json ]; then
+            node -e "JSON.parse(require('fs').readFileSync('assets/bookshelf-backgrounds/catalog.json','utf8'));"
+            node --test tests/bookshelf-background-catalog.test.cjs
+          else
+            echo "Bookshelf background catalog is not part of this branch; skipping."
+          fi
+      - name: Check JavaScript syntax
+        run: |
+          node --check js/bookshelf-launch-screen.js
+          node --check js/parser.js
+          node --check js/app.js
