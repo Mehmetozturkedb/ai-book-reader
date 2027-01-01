@@ -2281,3 +2281,8 @@ body.immersive-reader #readerContent.reader-content {
   transform: rotate(90deg);
   filter: drop-shadow(0 1px 1px rgba(44,25,12,.42));
 }
+
+
+/* Keep the normal app UI hidden until the daily launch overlay is ready. */
+body.launch-pending .app-shell,
+body.launch-pending > #ambientBg { visibility:hidden !important; }
