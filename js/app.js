@@ -1283,13 +1283,16 @@
         if (progress) { progress.max = Math.max(1, counts.total); progress.value = 0; }
         if (detail) detail.textContent = "Klasördeki dosyalar sırayla hazırlanıyor…";
         updateFirstScreenImportProgress(counts);
-        // Read at most two files concurrently, then parse/save that small batch.
-        // The old one-by-one bridge round-trip left the phone idle between every
-        // file read and parser start; a bounded batch overlaps I/O without loading
-        // the entire folder into memory.
-        const batchSize = 2;
-        for (let offset = 0; offset < result.files.length; offset += batchSize) {
+        // Adapt native read concurrency to the largest known file in the next batch.
+        // Small files use three parallel bridge reads; medium files use two; large
+        // or unknown-size files stay conservative to avoid Android memory spikes.
+        for (let offset = 0; offset < result.files.length;) {
+          const candidates = result.files.slice(offset, offset + 3);
+          const knownSizes = candidates.map(item => Number(item.size) || 0).filter(size => size > 0);
+          const largestKnownSize = knownSizes.length ? Math.max(...knownSizes) : 0;
+          const batchSize = !largestKnownSize ? 2 : largestKnownSize > 32 * 1024 * 1024 ? 1 : largestKnownSize > 12 * 1024 * 1024 ? 2 : 3;
           const batchItems = result.files.slice(offset, offset + batchSize);
+          offset += batchItems.length;
           const readResults = await Promise.all(batchItems.map(async (item) => {
             try {
               const data = await window.NativeFolderImport.readFile({ uri: item.uri });
