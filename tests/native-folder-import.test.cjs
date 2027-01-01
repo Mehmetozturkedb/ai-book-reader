@@ -17,6 +17,8 @@ assert.match(source, /item\.put\("relativePath", prefix \+ name\)/, "The origina
 assert.match(source, /if \(!visited\.add\(parentId\)\) return/, "Repeated directory IDs must not cause recursive loops.");
 assert.match(source, /100L \* 1024L \* 1024L/, "The existing 100 MB per-file safety limit must remain.");
 assert.match(source, /Base64OutputStream/, "Files must be streamed into Base64 without an extra raw full-size byte array.");
+assert.match(source, /COLUMN_SIZE/, "Native folder metadata must include file sizes for safe adaptive batching.");
+assert.match(source, /new byte\[65536\]/, "Native file reads should use a larger 64 KiB buffer.");
 
 // Preserve provider timestamps exactly: substituting Date.now() for a missing
 // Android timestamp makes the same file look new on every folder import.
@@ -24,7 +26,7 @@ const appSource = fs.readFileSync(path.join(__dirname, "..", "js", "app.js"), "u
 assert.match(appSource, /lastModified: Number\.isFinite\(Number\(item\.lastModified\)\) \? Number\(item\.lastModified\) : 0/);
 assert.doesNotMatch(appSource, /lastModified: item\.lastModified \|\| Date\.now\(\)/);
 
-assert.match(appSource, /const batchSize = 2/, "Native Android import should read files in bounded parallel batches.");
+assert.match(appSource, /largestKnownSize > 32 \* 1024 \* 1024 \? 1 : largestKnownSize > 12 \* 1024 \* 1024 \? 2 : 3/, "Native import concurrency should adapt to file size to improve throughput without risking large memory spikes.");
 assert.match(appSource, /Promise\.all\(batchItems\.map\(async \(item\)/, "Each batch should overlap native file reads instead of reading every file sequentially.");
 assert.match(appSource, /if \(readyFiles\.length\) await importBookFolder\(readyFiles, counts, true\)/, "Parsed imports should be handed to the existing bounded parser workers as a batch.");
 
