@@ -184,7 +184,8 @@
         splash.classList.add("launch-splash-hidden");
         setTimeout(() => splash.remove(),450);
       };
-      setTimeout(hideSplash,3200);
+      // Keep the splash visible slightly longer than the bounded quote request so the online result can paint before it closes.
+      setTimeout(hideSplash,5200);
     } else {
       // On later launches today, reveal the app directly without a splash.
       document.body.classList.remove("launch-pending");
