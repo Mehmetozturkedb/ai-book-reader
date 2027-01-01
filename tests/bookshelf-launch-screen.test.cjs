@@ -10,7 +10,8 @@ const html = fs.readFileSync("index.html", "utf8");
 test("launch screen is loaded and appears independently of bookshelf contents", () => {
   assert.match(html, /js\/bookshelf-launch-screen\.js/);
   assert.match(app, /document\.body\.appendChild\(splash\)/);
-  assert.match(app, /setTimeout\(hideSplash,3200\)/);
+  assert.match(app, /setTimeout\(hideSplash,5200\)/);
+  assert.ok(5200 > 4500, "The splash must outlast the bounded online quote request.");
 });
 
 test("daily messages use Istanbul date and free Turkish holiday calendar", () => {
