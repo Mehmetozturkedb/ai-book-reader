@@ -2281,3 +2281,9 @@ body.immersive-reader #readerContent.reader-content {
   transform: rotate(90deg);
   filter: drop-shadow(0 1px 1px rgba(44,25,12,.42));
 }
+
+
+/* Optional Pro bookshelf background image only; no layout or geometry changes. */
+.library-panel.moon-fullscreen-library .library-list.bookshelf-layout[data-pro-background-active="true"] {
+  background-image: var(--bookshelf-gallery-image) !important;
+}
