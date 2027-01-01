@@ -21,12 +21,17 @@ test("daily messages use Istanbul date and free Turkish holiday calendar", () =>
 test("New Year and fixed national days have dedicated greetings", () => {
   for (const date of ["01-01","01-02","01-03","01-04","01-05","04-23","05-19","08-30","10-29"]) assert.ok(app.includes('"'+date+'"'));
 });
-test("launch screen keeps only the daily significance message and Dosya ekle action", () => {
-  assert.match(app, /aria-label","Günün anlam ve önemi"/);
+test("launch screen shows logo, app name, developer, version and online book quote", () => {
+  assert.match(app, /assets\/icons\/app-icon\.svg/);
+  assert.match(app, /launch-app-name/);
+  assert.match(app, /Geliştirici: Mehmet Öztürk/);
+  assert.match(app, /AI Book Reader/);
+  assert.match(app, /VERSION = "v0\.1\.0"/);
+  assert.match(app, /tr\.wikiquote\.org\/w\/api\.php/);
+  assert.match(app, /launch-quote-text/);
   assert.match(app, /bookshelf-empty-add launch-add-button/);
-  assert.doesNotMatch(app, /launch-logo|launch-app-name|launch-quote|launch-footer|Geliştirici: Mehmet Öztürk|v0\.1\.0/);
-  assert.doesNotMatch(app, /api\.astra-dev\.com\.tr\/api\/atasozu/);
   assert.match(css, /\.launch-special/);
+  assert.match(css, /first-screen-import-detail[\s\S]*color: #000 !important/);
 });
 test("cached holiday messages are available before the first splash render", () => {
   assert.match(app, /cachedHolidays=read\(HKEY\)/);
