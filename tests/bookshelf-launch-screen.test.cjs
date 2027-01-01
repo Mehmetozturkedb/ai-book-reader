@@ -46,8 +46,8 @@ test("launch screen shows logo, app name, developer, version and a rotating onli
   assert.match(css, /\.launch-logo\s*\{\s*transform:\s*scale\(\.8\)/, "The main launch logo must be 20% smaller.");
   assert.match(css, /\.launch-quote-text\s*\{\s*font-size:\s*clamp\(15px,3\.8vw,18px\)/, "The quote must match the calendar message font size.");
   assert.match(css, /\.launch-add-button\s*\{\s*margin-top:\s*clamp\(4px,\.8vh,8px\)/, "The add-file button must be moved upward.");
-  assert.match(app, /generator=search/);
-  assert.match(app, /gsrlimit=50/);
+  assert.match(app, /generator=categorymembers/);
+  assert.match(app, /gcmlimit=500/);
   assert.ok(app.includes("const fresh = candidates.filter"), "A different quote is selected when the previous quote is available.");
   assert.ok(app.includes("Math.random"), "Quote selection is randomized.");
   assert.ok(app.includes("filter(line => /^\\s*\\*/.test(line))"), "Only quotation list items should be considered for attribution.");
@@ -66,8 +66,8 @@ test("launch splash is shown only on the first app start of each Istanbul day", 
 });
 
 test("online quotes are fetched at each app start and the previous quote is excluded when alternatives exist", () => {
-  assert.ok(app.includes("generator=search"));
-  assert.ok(app.includes("gsrlimit=50"));
+  assert.ok(app.includes("generator=categorymembers"));
+  assert.ok(app.includes("gcmlimit=500"));
   assert.ok(app.includes("const fresh = candidates.filter"));
   assert.ok(app.includes("Math.random"));
   assert.ok(app.includes("Refresh the quote on every app start"));
