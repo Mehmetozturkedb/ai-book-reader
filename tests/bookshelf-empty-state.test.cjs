@@ -17,7 +17,8 @@ assert.match(app, /window\.NativeFolderImport && window\.NativeFolderImport\.pic
 assert.match(app, /folderInput\.click\(\)/, "Browsers must use the directory picker fallback.");
 assert.match(app, /addButton\.textContent = "Dosya ekle"/, "The empty bookshelf action must be labelled Dosya ekle.");
 assert.match(index, /css\/bookshelf-empty-state\.css/, "The empty bookshelf styles must be loaded.");
-assert.match(css, /assets\/shelf-row\.webp/, "The empty launch surface must reuse the existing wooden texture.");
+assert.match(css, /assets\/bookshelf-backgrounds\/classic-library-warm\.jpg/, "The empty launch surface must use the approved real bookshelf image.");
+assert.ok(fs.existsSync(path.join(root, "assets", "bookshelf-backgrounds", "classic-library-warm.jpg")), "The approved real bookshelf image must exist in the repository.");
 assert.match(css, /body\.bookshelf-empty-launch-active #libraryList\.bookshelf-layout/, "The actual library list must receive the full-screen background.");
 assert.match(css, /background-size:cover/, "The wooden texture must cover the full launch screen.");
 assert.match(css, /rgba\(255,239,215,.28\)/, "The wooden texture must use the brighter approved tone.");
