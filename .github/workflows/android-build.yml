@@ -1,8 +1,11 @@
 name: Android APK build
 
-# APK builds are manual so routine code/test commits do not create
-# intermediate APKs. Run this workflow only after project checks are complete.
+# Build an APK automatically whenever the requested PR branch receives a push.
+# Manual dispatch remains available for an on-demand build.
 on:
+  push:
+    branches:
+      - fix/launch-screen-requested-updates
   workflow_dispatch:
 
 permissions:
