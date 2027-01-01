@@ -29,7 +29,9 @@ test("calendar note is reduced and import percentage text is black", () => {
   assert.match(css, /\.first-screen-import-detail\{color:#000!important\}/);
 });
 
-test("PDF text extraction uses a bounded concurrent page batch", () => {
+test("PDF and EPUB text extraction use bounded concurrent batches", () => {
   assert.match(parser, /const pageBatchSize = 3/);
   assert.match(parser, /await Promise\.all\(pageNumbers\.map\(async \(p\)/);
+  assert.match(parser, /const epubBatchSize = 3/);
+  assert.match(parser, /await Promise\.all\(batchIds\.map\(async \(id\)/);
 });
