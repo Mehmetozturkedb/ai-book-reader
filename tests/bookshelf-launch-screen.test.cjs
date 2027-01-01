@@ -6,6 +6,7 @@ const vm = require("node:vm");
 const app = fs.readFileSync("js/bookshelf-launch-screen.js", "utf8");
 const css = fs.readFileSync("css/bookshelf-empty-state.css", "utf8") + fs.readFileSync("css/style.css", "utf8");
 const html = fs.readFileSync("index.html", "utf8");
+const fsPath = require("node:path");
 
 test("launch screen is loaded and appears independently of bookshelf contents", () => {
   assert.match(html, /js\/bookshelf-launch-screen\.js/);
@@ -133,4 +134,11 @@ test("normal app UI stays hidden until the daily launch decision is ready", () =
   assert.ok(css.includes("visibility:hidden !important"));
   assert.ok(app.includes("document.body.appendChild(splash);"));
   assert.ok(app.includes('document.body.classList.remove("launch-pending")'));
+});
+
+test("the user's uploaded library photo is used only by the launch splash", () => {
+  const asset = "assets/bookshelf-backgrounds/launch-library-user.jpg";
+  assert.ok(fs.existsSync(asset), "The launch background image must be committed.");
+  assert.match(css, /\\.launch-splash\\{[^}]*launch-library-user\\.jpg/s);
+  assert.match(css, /#libraryList\\.bookshelf-layout\\{[^}]*classic-library-warm\\.jpg/s);
 });
