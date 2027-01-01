@@ -1,8 +1,6 @@
 # KÖPRÜ FND Task Engine — prototype
 
-This is a deterministic, provider-free core for task lifecycle validation,
-zero-cost policy checks, eligibility filtering, simulation dispatch planning,
-checkpoint validation, and append-only audit-event snapshots.
+A deterministic, provider-free task engine with a local JSON persistence adapter.
 
 ## Requirements
 
@@ -17,24 +15,47 @@ From the repository root:
 node --test KOPRU_FND/engine/tests/*.test.mjs
 ```
 
+## Local persistence
+
+`createFileStore({ directory })` in `file-store.mjs` stores a snapshot containing
+`tasks`, `checkpoints`, and `audit_events` in a local JSON file.
+
+- Atomic temporary-file write followed by rename.
+- Exclusive lock directory prevents simultaneous writers.
+- Expected-revision check prevents stale updates overwriting newer state.
+- SHA-256 checksum detects accidental or unauthorized content changes.
+- File permissions are restricted to the current user where supported.
+- Corrupt data fails closed; the store does not silently reset it.
+
+Example:
+
+```js
+import { createFileStore } from "./file-store.mjs";
+
+const store = createFileStore({ directory: "./.kopru-data" });
+const current = await store.load();
+const next = {
+  ...current.data,
+  tasks: [...current.data.tasks, { task_id: "KOPRU-001", status: "proposed" }]
+};
+await store.save(next, { expectedRevision: current.revision });
+```
+
+The caller must handle revision conflicts by reloading and reconciling. Do not
+blindly retry with an old snapshot.
+
 ## Safety boundary
 
-- This engine never calls an AI provider, GitHub, or the network.
-- Dispatch is simulation-only. The checked-in rules intentionally require
-  `simulation_mode=true` and `provider_calls_enabled=false`.
-- Manual consumer chat interfaces are never considered programmatically
-  dispatchable.
-- An agent must be enabled, explicitly dispatch-eligible, capability-matched,
-  and have `cost_status=verified_free` before it can appear in an eligibility
-  result. Unknown cost is always rejected.
-- Current registry candidates remain disabled/unverified, so a normal task
-  correctly pauses with `NO_VERIFIED_FREE_ELIGIBLE_AGENT`.
-- The module returns state snapshots; it does not persist them to disk or GitHub.
-  Durable storage, workflow integration, quota sensing, and live adapters are
-  intentionally out of scope for this prototype.
-- It does not merge PRs, modify `main`, change permissions, build APKs, or
-  activate providers.
+- The store performs local filesystem operations only. It does not sync to
+  GitHub, call AI providers, or access the network.
+- No secrets or provider credentials should be placed in task/checkpoint data.
+- Corruption, lock contention, or revision conflict stops the write.
+- This adapter is not a distributed database and is not suitable for multiple
+  machines sharing a task queue.
+- Provider dispatch remains simulation-only. All provider candidates remain
+  disabled/unverified.
+- This prototype does not merge PRs, modify `main`, change permissions, build
+  APKs, or activate providers.
 
 The operating directives in `../OPERATING_SYSTEM/` and machine-readable rules
-remain authoritative. This code is a first enforcement layer, not a replacement
-for owner approval or repository protections.
+remain authoritative.

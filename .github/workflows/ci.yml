@@ -43,7 +43,10 @@ jobs:
             node --check "$file"
           done
 
-      - name: Run KÖPRÜ FND engine tests\n        run: node --test KOPRU_FND/engine/tests/*.test.mjs\n\n      - name: Validate web app manifest JSON
+      - name: Run KÖPRÜ FND engine tests
+        run: node --test KOPRU_FND/engine/tests/*.test.mjs
+
+      - name: Validate web app manifest JSON
         run: node -e "JSON.parse(require('fs').readFileSync('manifest.json', 'utf8')); console.log('manifest.json is valid JSON')"
 
       - name: Verify required project files
