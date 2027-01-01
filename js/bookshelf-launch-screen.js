@@ -1,13 +1,30 @@
 (function() {
   "use strict";
   const HKEY = "aiBookReaderHolidayCalendarV1";
-  const QKEY = "aiBookReaderLaunchQuoteV3";
+  const QKEY = "aiBookReaderLaunchQuoteV4";
+  const OLD_QKEY = "aiBookReaderLaunchQuoteV3";
   const VERSION = "v0.1.0";
   const REQUEST_TIMEOUT = 4500;
-  const fallbackQuote = {
-    text: "Bir kitap, insanın kendi içine açtığı en sessiz penceredir.",
-    author: "Anonim"
-  };
+  const fallbackQuotes = [
+    "Her kitap, insanın kendine doğru çıktığı başka bir yolculuktur.",
+    "Sayfalar çevrildikçe bazen dünya değil, insanın içi değişir.",
+    "Bir cümle, yıllardır susan bir düşünceye ses olabilir.",
+    "Kitapların kapısı sessiz açılır; ardında bambaşka dünyalar vardır.",
+    "Okumak, başkasının kelimeleriyle kendi düşüncelerini keşfetmektir.",
+    "Bir kitap bitince hikâye susar; insanda bıraktığı iz konuşmayı sürdürür.",
+    "Kimi yolculuklar bir adımla, kimileri tek bir sayfayla başlar.",
+    "İnsan bazen aradığı cevabı uzaklarda değil, bir kitabın satırlarında bulur.",
+    "Her yeni sayfa, zihne açılan küçük bir penceredir.",
+    "Kitaplar zamanı durdurmaz; ona başka anlamlar kazandırır.",
+    "Bir kitabın en güzel yanı, kapandıktan sonra bile düşüncede açık kalmasıdır.",
+    "Okumak, insanın kendi dünyasının sınırlarını sessizce genişletmesidir."
+  ];
+  function nextFallbackQuote(previous) {
+    const oldText = previous && previous.text;
+    const choices = fallbackQuotes.filter(text => text !== oldText);
+    const text = choices[Math.floor(Math.random() * choices.length)] || fallbackQuotes[0];
+    return {text:text,author:"AI Book Reader",source:"Uygulama için özgün söz"};
+  }
   const fixed = {
     "01-01":["Yılbaşı","Yeni yılınız kutlu olsun! Yeni yılın sağlık, huzur ve güzel başlangıçlar getirmesini dileriz."],
     "01-02":["Yeni yıl","Yeni yılın ilk günlerinde umutlarınızın tazelenmesi dileğiyle… Mutlu yıllar!"],
@@ -61,7 +78,7 @@
     return String(value || "").replace(/^[*#\s]+/,"").replace(/\[[^\]]+\]/g,"").replace(/\s+/g," ").trim();
   }
   async function fetchBookQuote() {
-    const previous = read(QKEY);
+    const previous = read(QKEY) || read(OLD_QKEY);
     try {
       // Search Wikiquote directly for book/reading-related author pages and
       // retrieve their quotation lists in one request.
@@ -91,7 +108,9 @@
         return quote;
       }
     } catch (_) {}
-    return previous && previous.text && previous.author ? previous : fallbackQuote;
+    const quote = nextFallbackQuote(previous);
+    write(QKEY,quote);
+    return quote;
   }
   function render(element,quote,specialMessages,showAdd) {
     const progress = element.querySelector(".first-screen-import-progress");
@@ -192,7 +211,7 @@
     }
     const cachedHolidays = read(HKEY);
     const state = {
-      quote:fallbackQuote,
+      quote:nextFallbackQuote(read(QKEY) || read(OLD_QKEY)),
       holidays:cachedHolidays && cachedHolidays.year === date.year && Array.isArray(cachedHolidays.items) ? cachedHolidays.items : []
     };
     const list = document.getElementById("libraryList");
