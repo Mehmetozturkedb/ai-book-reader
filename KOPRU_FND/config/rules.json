@@ -1,0 +1,50 @@
+{
+  "schema_version": "1.0",
+  "system_name": "KÖPRÜ FND",
+  "management_model": "centralized",
+  "budget": {
+    "currency": "TRY",
+    "max_total_cost": 0,
+    "paid_api_allowed": false,
+    "paid_subscription_allowed": false,
+    "paid_fallback_allowed": false,
+    "credit_card_required_services_allowed": false,
+    "unknown_cost_blocks_dispatch": true,
+    "quota_exhaustion_action": "pause_and_handoff",
+    "no_eligible_agent_action": "wait"
+  },
+  "authority": {
+    "highest_authority": "project_owner",
+    "coordinator_agent_id": "chatgpt-coordinator",
+    "coordinator_can_merge": false,
+    "agent_can_self_promote": false,
+    "implementer_can_self_approve": false,
+    "owner_approval_required_for": [
+      "merge_to_main",
+      "release",
+      "apk_build_or_distribution",
+      "provider_activation",
+      "permission_expansion",
+      "policy_change"
+    ]
+  },
+  "execution": {
+    "max_active_writers_per_task": 1,
+    "separate_branch_per_task": true,
+    "direct_push_to_main": false,
+    "scheduled_provider_calls": false,
+    "provider_calls_enabled": false,
+    "simulation_mode": true,
+    "require_checkpoint_before_handoff": true,
+    "require_exact_commit_sha": true,
+    "require_independent_review": true
+  },
+  "security": {
+    "secrets_in_repository": false,
+    "secrets_in_issue_or_pr_text": false,
+    "default_deny_unknown_agent": true,
+    "require_file_allowlist": true,
+    "require_acceptance_criteria": true,
+    "unverified_provider_dispatch_allowed": false
+  }
+}
