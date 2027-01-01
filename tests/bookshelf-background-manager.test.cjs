@@ -39,8 +39,8 @@ test("Bozuk görselde tercih temizlenir ve mevcut tasarıma geri dönülür", as
 });
 test("Entegrasyon yalnızca arka plan görselini değiştirir; raf geometrisi korunur", () => {
   const style = fs.readFileSync(path.join(root, "css", "style.css"), "utf8");
-  assert.match(style, /data-pro-background-active[\\s\\S]*?background-image:\\s*var\\(--bookshelf-gallery-image\\)/);
+  assert.match(style, /data-pro-background-active[\s\S]*?background-image:\s*var\(--bookshelf-gallery-image\)/);
   const renderer = fs.readFileSync(path.join(root, "js", "bookshelf-moon-redesign.js"), "utf8");
-  assert.match(renderer, /Math\\.ceil\\(sorted.length\\/4\\)/);
-  assert.match(renderer, /AIBookShelfBackgrounds\\.initialize\\(panel, list\\)/);
+  assert.match(renderer, /Math\.ceil\(sorted.length\/4\)/);
+  assert.match(renderer, /AIBookShelfBackgrounds\.initialize\(panel, list\)/);
 });

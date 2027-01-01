@@ -29,7 +29,7 @@
   }
   function findItem(catalog, id) {
     return catalog.items.find((item) => item && item.id === id && item.pro === true &&
-      typeof item.file === "string" && /^[a-z0-9][a-z0-9-]*\\.webp$/i.test(item.file));
+      typeof item.file === "string" && /^[a-z0-9][a-z0-9-]*\.webp$/i.test(item.file));
   }
   function preloadImage(url) {
     return new Promise((resolve) => {
