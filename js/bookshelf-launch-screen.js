@@ -6,7 +6,7 @@
   const REQUEST_TIMEOUT = 4500;
   const fallbackQuote = {
     text: "Bir kitap, insanın kendi içine açtığı en sessiz penceredir.",
-    author: "AI Book Reader"
+    author: "Anonim"
   };
   const fixed = {
     "01-01":["Yılbaşı","Yeni yılınız kutlu olsun! Yeni yılın sağlık, huzur ve güzel başlangıçlar getirmesini dileriz."],
