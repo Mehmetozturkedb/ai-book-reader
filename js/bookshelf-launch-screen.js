@@ -91,9 +91,9 @@
         const author = String(page.title || "").trim();
         const extract = String(page.extract || "");
         // Avoid category/topic labels and require a recognizable full name.
-        if (!author || author.includes(":") || author.split(/\\s+/).length < 2 || !extract) continue;
-        const lines = extract.split(/\\n+/)
-          .filter(line => /^\\s*\\*/.test(line))
+        if (!author || author.includes(":") || author.split(/\s+/).length < 2 || !extract) continue;
+        const lines = extract.split(/\n+/)
+          .filter(line => /^\s*\*/.test(line))
           .map(cleanQuoteLine)
           .filter(line => line.length >= 30 && line.length <= 240 && !/^https?:/i.test(line));
         for (const line of lines) {
