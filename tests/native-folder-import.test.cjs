@@ -26,7 +26,8 @@ const appSource = fs.readFileSync(path.join(__dirname, "..", "js", "app.js"), "u
 assert.match(appSource, /lastModified: Number\.isFinite\(Number\(item\.lastModified\)\) \? Number\(item\.lastModified\) : 0/);
 assert.doesNotMatch(appSource, /lastModified: item\.lastModified \|\| Date\.now\(\)/);
 
-assert.match(appSource, /largestKnownSize > 32 \* 1024 \* 1024 \? 1 : largestKnownSize > 12 \* 1024 \* 1024 \? 2 : 3/, "Native import concurrency should adapt to file size to improve throughput without risking large memory spikes.");
+assert.match(appSource, /const hasUnknownSize = candidates\.some\(item => !\(Number\(item\.size\) > 0\)\)/, "Unknown-size files must force conservative single-file reads even when neighboring files have known sizes.");
+assert.match(appSource, /const batchSize = hasUnknownSize \? 1 : largestKnownSize > 32 \* 1024 \* 1024 \? 1 : largestKnownSize > 12 \* 1024 \* 1024 \? 2 : 3/, "Native import concurrency should adapt to known file sizes without risking large memory spikes.");
 assert.match(appSource, /Promise\.all\(batchItems\.map\(async \(item\)/, "Each batch should overlap native file reads instead of reading every file sequentially.");
 assert.match(appSource, /if \(readyFiles\.length\) await importBookFolder\(readyFiles, counts, true\)/, "Parsed imports should be handed to the existing bounded parser workers as a batch.");
 
