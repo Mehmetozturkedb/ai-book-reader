@@ -260,3 +260,13 @@ body.bookshelf-empty-launch-active #libraryList.bookshelf-layout{overflow-y:auto
   font-weight: 600;
   color: #24170f;
 }
+
+
+/* Final launch-screen adjustments requested by the project owner. */
+.launch-logo { transform: scale(.8); }
+.launch-quote-text { font-size: clamp(15px,3.8vw,18px) !important; line-height:1.4 !important; }
+@media (max-height:700px) {
+  .launch-quote-text { font-size: clamp(14px,3.6vw,17px) !important; line-height:1.4 !important; }
+}
+.launch-add-button { margin-top: clamp(4px,.8vh,8px) !important; margin-bottom:0 !important; }
+@media (max-height:700px) { .launch-add-button { margin-top:4px !important; } }

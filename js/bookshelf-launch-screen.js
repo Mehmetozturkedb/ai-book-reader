@@ -64,7 +64,7 @@
     const previous = read(QKEY);
     try {
       const search = await fetchJSON("https://tr.wikiquote.org/w/api.php?action=query&list=search&srsearch=kitap%20okumak&srnamespace=0&srlimit=30&format=json&origin=*");
-      const trustedAuthors = ["Nazım Hikmet","Yaşar Kemal","Sabahattin Ali","Sait Faik Abasıyanık","Cemil Meriç","Montaigne","Franz Kafka","Virginia Woolf","Jorge Luis Borges","Fyodor Dostoyevski","Maksim Gorki","Cicero"];
+      const trustedAuthors = ["Nazım Hikmet","Yaşar Kemal","Sabahattin Ali","Sait Faik Abasıyanık","Cemil Meriç","Franz Kafka","Virginia Woolf","Jorge Luis Borges","Fyodor Dostoyevski","Maksim Gorki"];
       const pages = search && search.query && Array.isArray(search.query.search) ? search.query.search : [];
       const trustedPages = pages.filter(page => trustedAuthors.some(author => String(page.title || "").trim().toLocaleLowerCase("tr") === author.toLocaleLowerCase("tr")));
       if (!trustedPages.length) throw new Error("Güvenilir yazar sayfası bulunamadı");
@@ -123,16 +123,13 @@
     const quoteBox = document.createElement("section");
     quoteBox.className = "launch-quote";
     quoteBox.setAttribute("aria-label","Kitap ve okuma üzerine söz");
-    const quoteLabel = document.createElement("span");
-    quoteLabel.className = "launch-section-label";
-    quoteLabel.textContent = "Kitaplardan bir söz";
     const quoteText = document.createElement("blockquote");
     quoteText.className = "launch-quote-text";
     quoteText.textContent = "“"+quote.text+"”";
     const quoteAuthor = document.createElement("p");
     quoteAuthor.className = "launch-quote-author";
     quoteAuthor.textContent = "— "+(quote.author || "Kaynak belirtilmedi");
-    quoteBox.append(quoteLabel,quoteText,quoteAuthor);
+    quoteBox.append(quoteText,quoteAuthor);
     element.appendChild(quoteBox);
     if (showAdd) {
       const button = document.createElement("button");
