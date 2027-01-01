@@ -1,12 +1,15 @@
 name: Gemini API Connection Test
 
 on:
-  push:
-    branches:
-      - "automation/ci-and-review-guardrails"
-    paths:
-      - ".github/workflows/gemini-agent-smoke-test.yml"
   workflow_dispatch:
+    inputs:
+      zero_cost_confirmation:
+        description: "Confirm billing is disabled and current Gemini free-tier pricing/quota were checked"
+        required: true
+        type: choice
+        options:
+          - "NO — keep the test blocked"
+          - "YES — I verified zero-cost conditions"
 
 permissions:
   contents: read
@@ -17,10 +20,26 @@ concurrency:
 
 jobs:
   gemini-key-check:
+    if: >-
+      github.actor == 'Mehmetozturkedb' &&
+      github.event_name == 'workflow_dispatch' &&
+      inputs.zero_cost_confirmation == 'YES — I verified zero-cost conditions'
     name: Verify Gemini API key authentication
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
+      - name: Enforce the zero-cost safety switch
+        env:
+          ZERO_COST_CONFIRMATION: ${{ vars.GEMINI_ZERO_COST_CONFIRMED }}
+          RUN_CONFIRMATION: ${{ inputs.zero_cost_confirmation }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ "${ZERO_COST_CONFIRMATION:-}" != "YES_FREE_TIER_ONLY" ] || [ "${RUN_CONFIRMATION:-}" != "YES — I verified zero-cost conditions" ]; then
+            echo "::error::Gemini smoke test blocked. Verify billing is disabled and current free-tier pricing/quota before manually confirming."
+            exit 1
+          fi
+
       - name: Check required secret
         shell: bash
         env:
@@ -63,7 +82,7 @@ jobs:
             exit 1
           fi
 
-      - name: Select an available text-generation model
+      - name: Select the single approved model
         id: choose-model
         shell: bash
         run: |
@@ -78,11 +97,11 @@ jobs:
             m.supportedGenerationMethods.includes("generateContent")
           );
           if (!usable.some(m => m.name === chosen)) {
-            console.error("The verified model gemini-3.5-flash-lite is unavailable. No alternative model will be used, to avoid unexpected costs.");
+            console.error("The approved model gemini-3.5-flash-lite is unavailable. No alternative model will be used.");
             process.exit(1);
           }
           fs.appendFileSync(process.env.GITHUB_OUTPUT, "model=" + chosen.replace(/^models\//, "") + "\n");
-          console.log("Selected available model:", chosen);
+          console.log("Selected approved model:", chosen);
           NODE
 
       - name: Test one minimal text-generation request
@@ -113,7 +132,6 @@ jobs:
             console.error("Gemini text-generation request failed.");
             console.error("Provider error code:", e.code ?? "not provided");
             console.error("Provider error status:", e.status ?? "not provided");
-            console.error("Provider message:", e.message ?? "not provided");
             process.exit(1);
           }
           const output = (data.candidates || [])
@@ -125,6 +143,6 @@ jobs:
             console.error("HTTP 200 received, but no text candidate was returned.");
             process.exit(1);
           }
-          console.log("Gemini text generation succeeded.");
+          console.log("Gemini text-generation succeeded.");
           console.log("Model response:", output);
           NODE
