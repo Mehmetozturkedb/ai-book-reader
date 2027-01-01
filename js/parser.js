@@ -80,32 +80,37 @@
     const coverBlob = await createPDFCover(pdf);
     const chapters = [];
 
-    for (let p = 1; p <= pdf.numPages; p++) {
-      const page = await pdf.getPage(p);
-      const content = await page.getTextContent();
-      const lines = [];
-      let lastY = null;
-      let currentLine = "";
-
-      for (const item of content.items) {
-        const y = item.transform ? Math.round(item.transform[5]) : null;
-        if (lastY !== null && y !== null && Math.abs(y - lastY) > 6) {
-          if (currentLine.trim()) lines.push(currentLine.trim());
-          currentLine = item.str || "";
-        } else {
-          currentLine += (currentLine ? " " : "") + (item.str || "");
+    // PDF.js already uses its own worker. Fetch text for a small, bounded
+    // group of pages concurrently; Promise.all preserves page order.
+    const pageBatchSize = 3;
+    for (let start = 1; start <= pdf.numPages; start += pageBatchSize) {
+      const pageNumbers = Array.from(
+        { length: Math.min(pageBatchSize, pdf.numPages - start + 1) },
+        (_, index) => start + index
+      );
+      const pageResults = await Promise.all(pageNumbers.map(async (p) => {
+        const page = await pdf.getPage(p);
+        const content = await page.getTextContent();
+        const lines = [];
+        let lastY = null;
+        let currentLine = "";
+        for (const item of content.items) {
+          const y = item.transform ? Math.round(item.transform[5]) : null;
+          if (lastY !== null && y !== null && Math.abs(y - lastY) > 6) {
+            if (currentLine.trim()) lines.push(currentLine.trim());
+            currentLine = item.str || "";
+          } else {
+            currentLine += (currentLine ? " " : "") + (item.str || "");
+          }
+          lastY = y;
         }
-        lastY = y;
-      }
-      if (currentLine.trim()) lines.push(currentLine.trim());
-
-      const pageText = lines.join("\n\n");
-      const paragraphs = splitParagraphs(pageText);
-      if (paragraphs.length > 0) {
-        chapters.push({
-          title: `Sayfa ${p}`,
-          paragraphs
-        });
+        if (currentLine.trim()) lines.push(currentLine.trim());
+        return { page: p, paragraphs: splitParagraphs(lines.join("\n\n")) };
+      }));
+      for (const result of pageResults) {
+        if (result.paragraphs.length) {
+          chapters.push({ title: `Sayfa ${result.page}`, paragraphs: result.paragraphs });
+        }
       }
     }
 
