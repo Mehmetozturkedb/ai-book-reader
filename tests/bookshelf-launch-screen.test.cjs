@@ -4,7 +4,7 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const vm = require("node:vm");
 const app = fs.readFileSync("js/bookshelf-launch-screen.js", "utf8");
-const css = fs.readFileSync("css/bookshelf-empty-state.css", "utf8");
+const css = fs.readFileSync("css/bookshelf-empty-state.css", "utf8") + fs.readFileSync("css/style.css", "utf8");
 const html = fs.readFileSync("index.html", "utf8");
 
 test("launch screen is loaded and appears independently of bookshelf contents", () => {
