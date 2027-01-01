@@ -80,22 +80,24 @@
   async function fetchBookQuote() {
     const previous = read(QKEY) || read(OLD_QKEY);
     try {
-      // Search Wikiquote directly for book/reading-related author pages and
-      // retrieve their quotation lists in one request.
-      const url = "https://tr.wikiquote.org/w/api.php?action=query&generator=search&gsrsearch=kitap%20OR%20okumak%20OR%20kitaplar%20OR%20okuma&gsrnamespace=0&gsrlimit=50&prop=extracts&explaintext=1&format=json&origin=*";
+      // Read a broad pool of actual author pages from Turkish Wikiquote.
+      // Category membership makes the displayed page title a person/author,
+      // rather than attributing a topic page's quotations to the topic itself.
+      const url = "https://tr.wikiquote.org/w/api.php?action=query&generator=categorymembers&gcmtitle=Kategori:Yazarlar&gcmtype=page&gcmlimit=500&prop=extracts&explaintext=1&format=json&origin=*";
       const data = await fetchJSON(url);
       const pages = data && data.query && data.query.pages ? Object.values(data.query.pages) : [];
       const candidates = [];
       for (const page of pages) {
         const author = String(page.title || "").trim();
         const extract = String(page.extract || "");
-        if (!author || !extract) continue;
-        const lines = extract.split(/\n+/)
-          .filter(line => /^\s*\*/.test(line))
+        // Avoid category/topic labels and require a recognizable full name.
+        if (!author || author.includes(":") || author.split(/\\s+/).length < 2 || !extract) continue;
+        const lines = extract.split(/\\n+/)
+          .filter(line => /^\\s*\\*/.test(line))
           .map(cleanQuoteLine)
           .filter(line => line.length >= 30 && line.length <= 240 && !/^https?:/i.test(line));
         for (const line of lines) {
-          const quoteText = line.replace(/^[\"“‘]|[\"”’]$/g,"").trim();
+          const quoteText = line.replace(/^[\\\"“‘]|[\\\"”’]$/g,"").trim();
           if (!quoteText || candidates.some(item => item.text === quoteText)) continue;
           candidates.push({text:quoteText,author,source:"Türkçe Vikisöz"});
         }
@@ -108,6 +110,7 @@
         return quote;
       }
     } catch (_) {}
+    // Never invent an author when the source is offline or has no verified quote.
     const quote = nextFallbackQuote(previous);
     write(QKEY,quote);
     return quote;
