@@ -63,31 +63,32 @@
   async function fetchBookQuote() {
     const previous = read(QKEY);
     try {
-      const search = await fetchJSON("https://tr.wikiquote.org/w/api.php?action=query&list=search&srsearch=kitap%20okumak&srnamespace=0&srlimit=30&format=json&origin=*");
-      const trustedAuthors = ["Nazım Hikmet","Yaşar Kemal","Sabahattin Ali","Sait Faik Abasıyanık","Cemil Meriç","Franz Kafka","Virginia Woolf","Jorge Luis Borges","Fyodor Dostoyevski","Maksim Gorki"];
-      const pages = search && search.query && Array.isArray(search.query.search) ? search.query.search : [];
-      const trustedPages = pages.filter(page => trustedAuthors.some(author => String(page.title || "").trim().toLocaleLowerCase("tr") === author.toLocaleLowerCase("tr")));
-      if (!trustedPages.length) throw new Error("Güvenilir yazar sayfası bulunamadı");
-      const shuffled = trustedPages.slice().sort(() => Math.random() - 0.5);
-      for (const page of shuffled) {
-        if (previous && previous.title === page.title) continue;
-        const detail = await fetchJSON("https://tr.wikiquote.org/w/api.php?action=query&prop=extracts&explaintext=1&titles="+encodeURIComponent(page.title)+"&format=json&origin=*");
-        const records = detail && detail.query && detail.query.pages ? Object.values(detail.query.pages) : [];
-        const extract = records[0] && records[0].extract ? records[0].extract : "";
-        // Wikiquote pages contain introductions as well as quotations. Only
-        // consider list items, which are the page's quote entries, not prose.
+      // Search Wikiquote directly for book/reading-related author pages and
+      // retrieve their quotation lists in one request.
+      const url = "https://tr.wikiquote.org/w/api.php?action=query&generator=search&gsrsearch=kitap%20OR%20okumak%20OR%20kitaplar%20OR%20okuma&gsrnamespace=0&gsrlimit=50&prop=extracts&explaintext=1&format=json&origin=*";
+      const data = await fetchJSON(url);
+      const pages = data && data.query && data.query.pages ? Object.values(data.query.pages) : [];
+      const candidates = [];
+      for (const page of pages) {
+        const author = String(page.title || "").trim();
+        const extract = String(page.extract || "");
+        if (!author || !extract) continue;
         const lines = extract.split(/\n+/)
           .filter(line => /^\s*\*/.test(line))
           .map(cleanQuoteLine)
           .filter(line => line.length >= 30 && line.length <= 240 && !/^https?:/i.test(line));
-        const candidate = lines.find(line => /[“”‘’"']/u.test(line));
-        if (candidate) {
-          const quote = {text:candidate.replace(/^["“‘]|["”’]$/g,"").trim(),author:page.title,source:"Türkçe Vikisöz"};
-          if (quote.text && !(previous && previous.text === quote.text)) {
-            write(QKEY,quote);
-            return quote;
-          }
+        for (const line of lines) {
+          const quoteText = line.replace(/^[\"“‘]|[\"”’]$/g,"").trim();
+          if (!quoteText || candidates.some(item => item.text === quoteText)) continue;
+          candidates.push({text:quoteText,author,source:"Türkçe Vikisöz"});
         }
+      }
+      const fresh = candidates.filter(item => !(previous && previous.text === item.text));
+      const pool = fresh.length ? fresh : candidates;
+      if (pool.length) {
+        const quote = pool[Math.floor(Math.random() * pool.length)];
+        write(QKEY,quote);
+        return quote;
       }
     } catch (_) {}
     return previous && previous.text && previous.author ? previous : fallbackQuote;
@@ -163,17 +164,32 @@
     }
   }
   function start() {
-    const splash = document.createElement("div"), inner = document.createElement("div");
-    splash.className = "launch-splash";
-    inner.className = "launch-content";
-    splash.appendChild(inner);
-    document.body.appendChild(splash);
-    const hideSplash = () => {
-      splash.classList.add("launch-splash-hidden");
-      setTimeout(() => splash.remove(),450);
-    };
-    setTimeout(hideSplash,3200);
-    const date = dateTR(), cachedHolidays = read(HKEY);
+    const date = dateTR();
+    const SPLASH_KEY = "aiBookReaderLastLaunchDateV1";
+    const shouldShowSplash = read(SPLASH_KEY) !== date.iso;
+    let splash = null, inner = null;
+    if (shouldShowSplash) {
+      splash = document.createElement("div");
+      inner = document.createElement("div");
+      splash.className = "launch-splash";
+      inner.className = "launch-content";
+      splash.appendChild(inner);
+      document.body.appendChild(splash);
+      // Reveal the app only after the splash is in place, avoiding a startup flash.
+      document.body.classList.remove("launch-pending");
+      // Store only after the daily splash has actually been created.
+      write(SPLASH_KEY,date.iso);
+      const hideSplash = () => {
+        if (!splash || !splash.isConnected) return;
+        splash.classList.add("launch-splash-hidden");
+        setTimeout(() => splash.remove(),450);
+      };
+      setTimeout(hideSplash,3200);
+    } else {
+      // On later launches today, reveal the app directly without a splash.
+      document.body.classList.remove("launch-pending");
+    }
+    const cachedHolidays = read(HKEY);
     const state = {
       quote:fallbackQuote,
       holidays:cachedHolidays && cachedHolidays.year === date.year && Array.isArray(cachedHolidays.items) ? cachedHolidays.items : []
@@ -184,7 +200,7 @@
       const specialMessages = messages(date,state.holidays);
       const empty = list && list.querySelector(".bookshelf-empty-state");
       const showAdd = !!(empty || document.body.classList.contains("bookshelf-empty-launch-active"));
-      if (splash.isConnected) render(inner,state.quote,specialMessages,showAdd);
+      if (splash && splash.isConnected) render(inner,state.quote,specialMessages,showAdd);
       if (empty) render(empty,state.quote,specialMessages,true);
     }
     paint();
@@ -203,6 +219,7 @@
         if (observer) { observer.disconnect(); observer = null; }
       },12000);
     }
+    // Refresh the quote on every app start; the splash itself remains daily.
     fetchBookQuote().then(quote => { state.quote = quote; paint(); });
     holidays(date.year).then(items => { state.holidays = items; paint(); }).catch(() => {
       const cached = read(HKEY);

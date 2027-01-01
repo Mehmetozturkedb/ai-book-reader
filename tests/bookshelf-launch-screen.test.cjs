@@ -4,7 +4,7 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const vm = require("node:vm");
 const app = fs.readFileSync("js/bookshelf-launch-screen.js", "utf8");
-const css = fs.readFileSync("css/bookshelf-empty-state.css", "utf8");
+const css = fs.readFileSync("css/bookshelf-empty-state.css", "utf8") + fs.readFileSync("css/style.css", "utf8");
 const html = fs.readFileSync("index.html", "utf8");
 
 test("launch screen is loaded and appears independently of bookshelf contents", () => {
@@ -42,12 +42,31 @@ test("launch screen shows logo, app name, developer, version and a rotating onli
   assert.match(css, /\.launch-logo\s*\{\s*transform:\s*scale\(\.8\)/, "The main launch logo must be 20% smaller.");
   assert.match(css, /\.launch-quote-text\s*\{\s*font-size:\s*clamp\(15px,3\.8vw,18px\)/, "The quote must match the calendar message font size.");
   assert.match(css, /\.launch-add-button\s*\{\s*margin-top:\s*clamp\(4px,\.8vh,8px\)/, "The add-file button must be moved upward.");
-  assert.match(app, /prop=extracts&explaintext=1&titles=/, "Quote lookup should fetch the full Wikiquote page, not only its introduction.");
-  assert.ok(app.includes(String.raw`filter(line => /^\s*\*/.test(line))`), "Only quotation list items should be considered for attribution.");
+  assert.match(app, /generator=search/);
+  assert.match(app, /gsrlimit=50/);
+  assert.ok(app.includes("const fresh = candidates.filter"), "A different quote is selected when the previous quote is available.");
+  assert.ok(app.includes("Math.random"), "Quote selection is randomized.");
+  assert.ok(app.includes("filter(line => /^\\s*\\*/.test(line))"), "Only quotation list items should be considered for attribution.");
   assert.match(app, /return previous && previous\.text && previous\.author \? previous : fallbackQuote/, "A verified cached quote should remain available offline.");
   assert.match(app, /bookshelf-empty-add launch-add-button/);
   assert.ok(app.indexOf('logo.src = "assets/icons/app-icon.svg"') < app.indexOf('name.className = "launch-app-name"'));
   assert.ok(app.indexOf('developer.textContent = "Geliştirici: Mehmet Öztürk"') < app.indexOf('footerName.textContent = "AI Book Reader"'));
+});
+
+test("launch splash is shown only on the first app start of each Istanbul day", () => {
+  assert.ok(app.includes("aiBookReaderLastLaunchDateV1"));
+  assert.ok(app.includes("const shouldShowSplash = read(SPLASH_KEY) !== date.iso"));
+  assert.ok(app.includes("if (shouldShowSplash)"));
+  assert.ok(app.includes("write(SPLASH_KEY,date.iso)"));
+  assert.ok(app.includes("if (splash && splash.isConnected) render(inner,state.quote,specialMessages,showAdd)"));
+});
+
+test("online quotes are fetched at each app start and the previous quote is excluded when alternatives exist", () => {
+  assert.ok(app.includes("generator=search"));
+  assert.ok(app.includes("gsrlimit=50"));
+  assert.ok(app.includes("const fresh = candidates.filter"));
+  assert.ok(app.includes("Math.random"));
+  assert.ok(app.includes("Refresh the quote on every app start"));
 });
 
 test("launch calendar note is reduced and import percentage text is black", () => {
@@ -105,4 +124,12 @@ test("multiple special days on one date are shown together without repeating the
     { tarih: "2026-04-23", isim: "Kurban Bayramı" }
   ]);
   assert.deepEqual(Array.from(result, item => item[0]), ["23 Nisan Ulusal Egemenlik ve Çocuk Bayramı", "Kurban Bayramı", "Ramazan Bayramı"]);
+});
+
+test("normal app UI stays hidden until the daily launch decision is ready", () => {
+  assert.match(html, /<body[^>]*launch-pending/);
+  assert.ok(css.includes("body.launch-pending .app-shell"));
+  assert.ok(css.includes("visibility:hidden !important"));
+  assert.ok(app.includes("document.body.appendChild(splash);"));
+  assert.ok(app.includes('document.body.classList.remove("launch-pending")'));
 });
