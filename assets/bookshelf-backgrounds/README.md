@@ -28,3 +28,22 @@ WebP tercih edilir. Mobil cihazlar için yaklaşık 640–1080 px genişlik, opt
 3. Geçersiz/kayıp görselde güvenli varsayılan arka plana dönülmelidir.
 4. Galeri açma ve seçim işlemleri gerçek Pro yetkilendirmesiyle korunmalıdır.
 5. Mevcut kitaplık yerleşimi ve okuma/TTS ekranları değişmeden kalmalıdır.
+
+
+## Pro sürümü için yetkilendirme kararı
+
+Mevcut proje Capacitor tabanlı tek Android uygulama kimliğiyle hazırlanıyor (`com.mehmetozturk.aibookreader`). Depoda doğrulanmış bir satın alma, lisans doğrulama veya sunucu tarafı entitlement akışı bulunmadığından şu aşamada gerçek Pro lisansı varmış gibi davranılmayacak.
+
+### Seçeneklerin dürüst değerlendirmesi
+
+- **Ayrı Pro APK / ayrı uygulama kimliği:** Ücretsiz araçlarla ayrı bir derleme kanalı oluşturulabilir. Ancak APK içindeki istemci kodu incelenebilir ve yeniden paketlenebilir; bu yöntem tek başına ücretli lisans veya korsan kullanıma karşı güvenli koruma sağlamaz.
+- **Yalnızca yerel `isPro` ayarı / gizli buton:** Yetkilendirme değildir; kullanıcı tarafından değiştirilebilir. Kullanılmayacak.
+- **Sunucu tarafı lisans/entitlement:** Güçlü doğrulama için güvenilir sunucu ve işletim maliyeti/işletimi gerekir. Şu anki 0 TL ve tamamen ücretsiz-açık kaynak şartıyla hazır bir hizmet varsayılmayacak.
+- **Uygulama mağazası satın alma doğrulaması:** Mağazanın faturalandırma altyapısına ve yayın koşullarına bağlıdır; mevcut depoda entegre değildir. Mağaza ve dağıtım kararı verilmeden eklenmeyecek.
+
+### Güvenli uygulama sırası
+
+1. Önce kullanıcı Pro sürümünü nasıl dağıtacağını kararlaştırmalı: ayrı APK mı, mağaza içi satın alma mı?
+2. Bu karar verilene kadar arka plan koleksiyonu ve katalog altyapısı hazırlanabilir; ancak Pro kilidi/ödeme kontrolü tamamlandı diye sunulamaz.
+3. Galeri, yetkilendirme adaptöründen gelen açık bir `proAccess` sonucu olmadan açılmamalı. Adaptör henüz gerçek bir doğrulayıcıya bağlanmadıysa özellik geliştirme/test modunda kalmalı ve son kullanıcıya Pro koruması varmış gibi gösterilmemeli.
+4. Kitaplık arka planı seçimi ve kalıcılığı ayrı bir modül olmalı; kitap kartları ve raf düzeniyle aynı DOM/ayar verisini değiştirmemeli.
