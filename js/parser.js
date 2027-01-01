@@ -188,33 +188,35 @@
 
     const chapters = [];
     let chapterIndex = 1;
-
-    for (const id of spineIds) {
-      const href = manifest[id];
-      if (!href) continue;
-      const fullPath = opfDir + href.split("#")[0];
-      const chapterFile = zip.file(decodeURIComponent(fullPath)) || zip.file(fullPath);
-      if (!chapterFile) continue;
-
-      const html = await chapterFile.async("text");
-      const doc = parser.parseFromString(html, "text/html");
-      doc.querySelectorAll("script, style").forEach((el) => el.remove());
-
-      const heading = doc.querySelector("h1, h2, h3");
-      const chapterTitle =
-        (heading && heading.textContent.trim()) || `Bölüm ${chapterIndex}`;
-
-      const paragraphs = Array.from(doc.querySelectorAll("p, li, blockquote"))
-        .map((el) => cleanText(el.textContent))
-        .filter((t) => t.length > 0);
-
-      if (paragraphs.length === 0) {
-        const fallback = splitParagraphs(doc.body ? doc.body.textContent : "");
-        if (fallback.length) chapters.push({ title: chapterTitle, paragraphs: fallback });
-      } else {
-        chapters.push({ title: chapterTitle, paragraphs });
+    // EPUB spine order is retained while a small number of chapter files are
+    // decompressed and prepared concurrently to reduce import wait time.
+    const epubBatchSize = 3;
+    for (let start = 0; start < spineIds.length; start += epubBatchSize) {
+      const batchIds = spineIds.slice(start, start + epubBatchSize);
+      const batchResults = await Promise.all(batchIds.map(async (id) => {
+        const href = manifest[id];
+        if (!href) return null;
+        const fullPath = opfDir + href.split("#")[0];
+        const chapterFile = zip.file(decodeURIComponent(fullPath)) || zip.file(fullPath);
+        if (!chapterFile) return null;
+        const html = await chapterFile.async("text");
+        const doc = parser.parseFromString(html, "text/html");
+        doc.querySelectorAll("script, style").forEach((el) => el.remove());
+        const heading = doc.querySelector("h1, h2, h3");
+        const title = heading && heading.textContent.trim();
+        let paragraphs = Array.from(doc.querySelectorAll("p, li, blockquote"))
+          .map((el) => cleanText(el.textContent))
+          .filter((t) => t.length > 0);
+        if (paragraphs.length === 0) {
+          paragraphs = splitParagraphs(doc.body ? doc.body.textContent : "");
+        }
+        return paragraphs.length ? { title, paragraphs } : null;
+      }));
+      for (const result of batchResults) {
+        if (!result) continue;
+        chapters.push({ title: result.title || `Bölüm ${chapterIndex}`, paragraphs: result.paragraphs });
+        chapterIndex++;
       }
-      chapterIndex++;
     }
 
     return {
