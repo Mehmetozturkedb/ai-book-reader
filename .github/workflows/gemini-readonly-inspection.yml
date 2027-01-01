@@ -93,7 +93,7 @@ jobs:
             "Identify contradictions, stale claims, impossible promises, security or budget gaps, trigger/permission mismatches, and missing safeguards.",
             "Distinguish verified findings from points that cannot be established from these five files.",
             "Give no more than three prioritized recommendations.",
-            "Return only valid JSON in this exact shape: {\\"summary\\":\\"...\\",\\"files\\":[]}.",
+            "Return only valid JSON in this exact shape: {\"summary\":\"...\",\"files\":[]}.",
             "The files array must be empty. The summary must explicitly state that no files were changed.",
             "Repository source (JSON): " + JSON.stringify(source)
           ].join("\n\n");
