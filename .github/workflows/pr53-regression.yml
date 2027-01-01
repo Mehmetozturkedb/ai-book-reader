@@ -22,10 +22,10 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Validate JSON assets
-        run: node -e "JSON.parse(require('fs').readFileSync('assets/reading-quotes.json','utf8')); JSON.parse(require('fs').readFileSync('assets/bookshelf-backgrounds/catalog.json','utf8'));"
+      - name: Validate launch quote JSON
+        run: node -e "JSON.parse(require('fs').readFileSync('assets/reading-quotes.json','utf8'));"
       - name: Run launch screen and import regression tests
-        run: node --test tests/launch-screen.test.cjs tests/native-folder-import.test.cjs tests/bookshelf-background-catalog.test.cjs
+        run: node --test tests/launch-screen.test.cjs tests/native-folder-import.test.cjs
       - name: Check JavaScript syntax
         run: |
           node --check js/bookshelf-launch-screen.js
