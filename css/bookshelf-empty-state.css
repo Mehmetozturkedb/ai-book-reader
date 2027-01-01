@@ -274,12 +274,8 @@ body.bookshelf-empty-launch-active #libraryList.bookshelf-layout{overflow-y:auto
 /* Developer credit: 30% smaller than the inherited footer text size. */
 .launch-footer p:first-child{font-size:70%!important}
 
-/* Empty-library launch fallback: never expose the flat walnut-brown panel
-   after the daily photo splash fades. Keep the established classic wood art. */
+/* Keep the empty list transparent so the existing bookshelf panel artwork
+   remains visible underneath instead of exposing a flat brown fill. */
 body.bookshelf-empty-launch-active .library-panel.moon-fullscreen-library #libraryList.bookshelf-layout {
-  background-color: transparent !important;
-  background-image: url("../assets/bookshelf-backgrounds/classic-library-warm.jpg") !important;
-  background-size: cover !important;
-  background-position: center !important;
-  background-repeat: no-repeat !important;
+  background: transparent !important;
 }
