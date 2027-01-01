@@ -107,7 +107,7 @@ if (!colors.includes('name="ai_book_reader_icon_background"')) {
 await writeFile(colorsPath, colors);
 
 
-// Android 12+ system splash: use an actual transparent drawable, not the app icon.
+// Android 12+ system splash: use a real transparent drawable instead of the app icon.
 const transparentSplashPath = path.join(drawableDir, "splash_transparent.xml");
 await writeFile(transparentSplashPath, [
   '<?xml version="1.0" encoding="utf-8"?>',
@@ -115,21 +115,31 @@ await writeFile(transparentSplashPath, [
   '  <path android:fillColor="#00000000" android:pathData="M0,0h1v1h-1z" />',
   '</vector>',
   ""
-].join("\\n"));
+].join("\n"));
 
 const stylesPath = path.join(valuesDir, "styles.xml");
 let styles = "";
 try { styles = await readFile(stylesPath, "utf8"); } catch (_) {}
 if (!styles) throw new Error("Android launch theme styles.xml was not generated.");
-styles = styles.replace(/<style([^>]*name="[^"]*(?:Launch|launch)[^"]*"[^>]*)>([\\s\\S]*?)<\\/style>/g, (whole, opening, body) => {
-  body = body.replace(/<item name="windowSplashScreenAnimatedIcon">[\\s\\S]*?<\\/item>/g, "");
-  body = body.replace(/<item name="windowSplashScreenIconBackgroundColor">[\\s\\S]*?<\\/item>/g, "");
-  body = body.replace(/<item name="windowSplashScreenBackground">[\\s\\S]*?<\\/item>/g, "");
-  return "<style" + opening + ">" + body +
-    '<item name="windowSplashScreenAnimatedIcon">@drawable/splash_transparent</item>' +
-    '<item name="windowSplashScreenIconBackgroundColor">@android:color/transparent</item>' +
-    '<item name="windowSplashScreenBackground">#FFFFFF</item></style>';
-});
-if (!/windowSplashScreenAnimatedIcon/.test(styles)) throw new Error("Could not locate Capacitor launch theme.");
+let launchIndex = styles.indexOf("NoActionBarLaunch");
+if (launchIndex < 0) launchIndex = styles.indexOf("LaunchTheme");
+if (launchIndex < 0) throw new Error("Could not locate the Android launch theme.");
+const styleStart = styles.lastIndexOf("<style", launchIndex);
+const styleEnd = styles.indexOf("</style>", launchIndex);
+if (styleStart < 0 || styleEnd < 0) throw new Error("Android launch theme style is malformed.");
+let launchStyle = styles.slice(styleStart, styleEnd);
+for (const itemName of ["windowSplashScreenAnimatedIcon", "windowSplashScreenIconBackgroundColor", "windowSplashScreenBackground"]) {
+  const itemStart = launchStyle.indexOf('<item name="' + itemName + '">');
+  if (itemStart >= 0) {
+    const itemEnd = launchStyle.indexOf("</item>", itemStart);
+    if (itemEnd >= 0) launchStyle = launchStyle.slice(0, itemStart) + launchStyle.slice(itemEnd + 7);
+  }
+}
+launchStyle += [
+  '<item name="windowSplashScreenAnimatedIcon">@drawable/splash_transparent</item>',
+  '<item name="windowSplashScreenIconBackgroundColor">@android:color/transparent</item>',
+  '<item name="windowSplashScreenBackground">#FFFFFF</item>'
+].join("\n");
+styles = styles.slice(0, styleStart) + launchStyle + styles.slice(styleEnd);
 await writeFile(stylesPath, styles);
 console.log("Installed native plugins, configured the AI Book Reader launcher icon, and removed the Android system splash logo.");
