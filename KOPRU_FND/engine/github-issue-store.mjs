@@ -41,7 +41,7 @@ function decodeRecord(body, expectedKind) {
  * listComments/listForRepo methods. This module contains no credentials and
  * does not instantiate a client or make implicit network calls.
  */
-export function createGitHubIssueStore({ client, owner, repo, label = "kopru-fnd-task" } = {}) {
+export function createGitHubIssueStore({ client, owner, repo, label = null } = {}) {
   if (!client?.issues || !["create", "get", "createComment", "listComments", "listForRepo"]
       .every(method => typeof client.issues[method] === "function")) {
     throw new Error("GITHUB_CLIENT_INTERFACE_REQUIRED");
