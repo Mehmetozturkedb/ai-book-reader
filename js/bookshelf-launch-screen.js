@@ -136,7 +136,7 @@
       const button = document.createElement("button");
       button.type = "button";
       button.className = "bookshelf-empty-add launch-add-button";
-      button.textContent = "Dosya ekle";
+      button.textContent = "Kitap ekle";
       button.addEventListener("click",() => {
         const nativeButton = document.getElementById("folderImportBtn");
         const directoryInput = document.getElementById("folderImportInput");
