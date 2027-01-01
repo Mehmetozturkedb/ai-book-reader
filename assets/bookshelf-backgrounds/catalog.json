@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "defaultId": "classic-library-warm",
+  "items": [
+    {
+      "id": "classic-library-warm",
+      "name": "Sıcak Klasik Kütüphane",
+      "description": "Sıcak ahşap raflar, kitaplar ve yumuşak amber aydınlatma.",
+      "file": "classic-library-warm.webp",
+      "default": true,
+      "pro": true
+    }
+  ]
+}
