@@ -1290,7 +1290,7 @@
           const candidates = result.files.slice(offset, offset + 3);
           const knownSizes = candidates.map(item => Number(item.size) || 0).filter(size => size > 0);
           const largestKnownSize = knownSizes.length ? Math.max(...knownSizes) : 0;
-          const batchSize = !largestKnownSize ? 2 : largestKnownSize > 32 * 1024 * 1024 ? 1 : largestKnownSize > 12 * 1024 * 1024 ? 2 : 3;
+          const batchSize = !largestKnownSize ? 1 : largestKnownSize > 32 * 1024 * 1024 ? 1 : largestKnownSize > 12 * 1024 * 1024 ? 2 : 3;
           const batchItems = result.files.slice(offset, offset + batchSize);
           offset += batchItems.length;
           const readResults = await Promise.all(batchItems.map(async (item) => {
