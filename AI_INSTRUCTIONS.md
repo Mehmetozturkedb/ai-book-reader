@@ -1,3 +1,12 @@
+## 0. MUTLAK ÖNCELİK: 0 TL (SIFIR MALİYET)
+
+Bu kural diğer tüm teknik, ürün ve tasarım hedeflerinden önce gelir:
+- Ücretli API, ücretli yapay zekâ, abonelik, ücretli sunucu/hosting, ücretli lisans veya ücretli eklenti kullanmayın.
+- Kredi kartı, ödeme yöntemi ya da sonradan ücret doğurabilecek kayıt/deneme gerektiren servis eklemeyin.
+- Ücretsiz kota veya limit dolarsa ücretli plana geçmeyin; bekleyin veya doğrulanmış ücretsiz/açık kaynak alternatif kullanın.
+- Her bağımlılığın lisansını, kullanım koşullarını ve gerçek maliyetini önceden kontrol edin. Ücretsiz deneme 0 TL çözüm değildir.
+- Bir özellik bu kurala uygun biçimde tamamlanamıyorsa ücretli çözüm eklemek yerine işi durdurun ve kullanıcıya bildirin.
+
 # AI Book Reader — Ortak Yapay Zekâ Çalışma Talimatları
 
 Bu dosya, projede görev alan ChatGPT, Gemini ve Claude için ortak çalışma sözleşmesidir.

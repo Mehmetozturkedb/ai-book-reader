@@ -10,7 +10,7 @@ const html = fs.readFileSync("index.html", "utf8");
 test("launch screen is loaded and appears independently of bookshelf contents", () => {
   assert.match(html, /js\/bookshelf-launch-screen\.js/);
   assert.match(app, /document\.body\.append\(splash\)/);
-  assert.match(app, /setTimeout\(hideSplash,3200\)/);
+  assert.match(app, /setTimeout\(hideSplash,4200\)/);
 });
 test("daily messages use Istanbul date and free Turkish holiday calendar", () => {
   assert.match(app, /timeZone:"Europe\/Istanbul"/);
@@ -21,10 +21,12 @@ test("daily messages use Istanbul date and free Turkish holiday calendar", () =>
 test("New Year and fixed national days have dedicated greetings", () => {
   for (const date of ["01-01","01-02","01-03","01-04","01-05","04-23","05-19","08-30","10-29"]) assert.ok(app.includes('"'+date+'"'));
 });
-test("launch screen keeps only the daily significance message and Dosya ekle action", () => {
+test("launch screen includes approved branding, daily message and Dosya ekle action", () => {
   assert.match(app, /aria-label","Günün anlam ve önemi"/);
   assert.match(app, /bookshelf-empty-add launch-add-button/);
-  assert.doesNotMatch(app, /launch-logo|launch-app-name|launch-quote|launch-footer|Geliştirici: Mehmet Öztürk|v0\.1\.0/);
+  assert.match(app, /launch-logo|launch-app-name|launch-quote|launch-footer/);
+  assert.match(app, /Geliştirici: Mehmet Öztürk/);
+  assert.match(app, /APP_VERSION="0[.]1[.]0"/);
   assert.doesNotMatch(app, /api\.astra-dev\.com\.tr\/api\/atasozu/);
   assert.match(css, /\.launch-special/);
 });
@@ -34,8 +36,8 @@ test("cached holiday messages are available before the first splash render", () 
 });
 test("empty-library action appears on the splash and empty state only when the library is empty", () => {
   assert.match(app, /showAdd=!!\(empty\|\|document\.body\.classList\.contains\("bookshelf-empty-launch-active"\)\)/);
-  assert.match(app, /render\(inner,msg,showAdd\)/);
-  assert.match(app, /render\(empty,msg,true\)/);
+  assert.match(app, /render\(inner,msg,showAdd,state\.quote\)/);
+  assert.match(app, /render\(empty,msg,true,state\.quote\)/);
   assert.match(app, /if\(node\)\{paint\(\);observer\.disconnect\(\);observer=null;\}/);
   assert.match(app, /bookshelf-empty-add launch-add-button/);
   assert.match(css, /\.launch-add-button\{flex:0 0 auto/);

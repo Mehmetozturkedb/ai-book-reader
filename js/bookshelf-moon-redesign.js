@@ -360,4 +360,5 @@
   const observer=new MutationObserver(()=>{decorate();});
   observer.observe(list,{childList:true,subtree:true});
   decorate();
+  if (window.AIBookShelfBackgrounds) window.AIBookShelfBackgrounds.initialize(panel, list);
 })();
