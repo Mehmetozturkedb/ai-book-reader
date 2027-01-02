@@ -17,10 +17,11 @@ assert.match(app, /window\.NativeFolderImport && window\.NativeFolderImport\.pic
 assert.match(app, /folderInput\.click\(\)/, "Browsers must use the directory picker fallback.");
 assert.match(app, /addButton\.textContent = "Dosya ekle"/, "The empty bookshelf action must be labelled Dosya ekle.");
 assert.match(index, /css\/bookshelf-empty-state\.css/, "The empty bookshelf styles must be loaded.");
-assert.doesNotMatch(css, /assets\/bookshelf-backgrounds\/classic-library-warm\.jpg/, "The old bookshelf image must not appear after the new launch splash.");
+assert.match(css, /\.launch-splash\{[^}]*assets\/bookshelf-backgrounds\/classic-library-warm\.jpg/s, "The selected warm library image must be used by the launch splash.");
+assert.doesNotMatch(css, /#libraryList\.bookshelf-layout\s*\{[^}]*classic-library-warm\.jpg/s, "The launch image must not replace the normal bookshelf background.");
 assert.doesNotMatch(css, /background-image:none !important/, "The post-splash empty screen must reveal the existing bookshelf background.");
-assert.match(style, /classic-library-warm\.jpg/, "The original bookshelf background must remain unchanged after the launch splash.");
-assert.match(css, /launch-library-user\.jpg/, "The new user-provided image must remain on the launch splash.");
+assert.match(css, /body\.bookshelf-empty-launch-active \.library-panel\.moon-fullscreen-library #libraryList\.bookshelf-layout[\s\S]*?background:\s*transparent/, "The empty bookshelf must leave its existing panel artwork visible.");
+assert.doesNotMatch(css, /launch-library-user\.jpg/, "The removed user-provided image must not be referenced.");
 assert.match(css, /body\.bookshelf-empty-launch-active #libraryList\.bookshelf-layout/, "The actual library list must receive the full-screen background.");
 assert.match(css, /background-size:cover/, "The wooden texture must cover the full launch screen.");
 assert.match(css, /rgba\(255,239,215,.28\)/, "The wooden texture must use the brighter approved tone.");
