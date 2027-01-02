@@ -119,11 +119,6 @@
     const progress = element.querySelector(".first-screen-import-progress");
     element.replaceChildren();
     element.classList.add("launch-content");
-    const logo = document.createElement("img");
-    logo.className = "launch-logo";
-    logo.src = "assets/icons/app-icon.svg";
-    logo.alt = "AI Book Reader logosu";
-    element.appendChild(logo);
     const name = document.createElement("h1");
     name.className = "launch-app-name";
     name.textContent = "AI Book Reader";
