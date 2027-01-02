@@ -121,7 +121,7 @@
     write(QKEY,quote);
     return quote;
   }
-  function render(element,quote,specialMessages,showAdd) {
+  function render(element,quote,specialMessages,showAdd,developerName) {
     const progress = element.querySelector(".first-screen-import-progress");
     element.replaceChildren();
     element.classList.add("launch-content");
@@ -182,7 +182,7 @@
     const footer = document.createElement("footer");
     footer.className = "launch-footer";
     const developer = document.createElement("p");
-    developer.textContent = "Geliştirici: Mehmet Öztürk";
+    developer.textContent = "Geliştirici: "+(developerName || "Mehmet Öztürk");
     const footerName = document.createElement("strong");
     footerName.textContent = "AI Book Reader";
     const version = document.createElement("small");
@@ -225,6 +225,7 @@
     const cachedHolidays = read(HKEY);
     const state = {
       quote:nextFallbackQuote(read(QKEY) || read(OLD_QKEY)),
+      developerName:"Mehmet Öztürk",
       holidays:cachedHolidays && cachedHolidays.year === date.year && Array.isArray(cachedHolidays.items) ? cachedHolidays.items : []
     };
     const list = document.getElementById("libraryList");
@@ -233,10 +234,15 @@
       const specialMessages = messages(date,state.holidays);
       const empty = list && list.querySelector(".bookshelf-empty-state");
       const showAdd = !!(empty || document.body.classList.contains("bookshelf-empty-launch-active"));
-      if (splash && splash.isConnected) render(inner,state.quote,specialMessages,showAdd);
-      if (empty) render(empty,state.quote,specialMessages,true);
+      if (splash && splash.isConnected) render(inner,state.quote,specialMessages,showAdd,state.developerName);
+      if (empty) render(empty,state.quote,specialMessages,true,state.developerName);
     }
     paint();
+    // Developer credit is maintained in one small JSON file for easy future edits.
+    fetchJSON("assets/config/launch-config.json").then(config => {
+      const name = config && typeof config.developerName === "string" ? config.developerName.trim() : "";
+      if (name) { state.developerName = name; paint(); }
+    }).catch(() => {});
     const currentEmpty = list && list.querySelector(".bookshelf-empty-state");
     if (!currentEmpty && list) {
       observer = new MutationObserver(() => {
