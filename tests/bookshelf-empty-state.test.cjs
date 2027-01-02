@@ -52,7 +52,7 @@ assert.match(app, /clothespinWood/, "The pin illustration must have a wooden fin
 assert.match(style, /book-card-clothespin-icon[\s\S]*?transform: rotate\(90deg\)/, "The wooden clothespin must be horizontal.");
 assert.match(style, /book-card-pinned-marker[\s\S]*?left: 50%/, "The clothespin must be centered on the book cover edge.");
 
-assert.match(launch, /launch-logo/, "The launch screen must display the app logo.");
+assert.doesNotMatch(launch, /launch-logo/, "The launch screen must not display an app logo.");
 assert.match(launch, /launch-app-name/, "The app name must appear below the logo.");
 assert.match(launch, /launch-quote/, "The launch screen must show a reading quote.");
 assert.match(launch, /launch-footer/, "The launch screen must show its footer.");
