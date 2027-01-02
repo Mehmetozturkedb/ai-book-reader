@@ -53,13 +53,14 @@ if (base) {
     const ext = path.extname(file).toLowerCase();
     const isImage = [".png", ".jpg", ".jpeg", ".webp", ".gif", ".svg", ".avif"].includes(ext)
       || (file.startsWith("native/android/icon-assets/") && ext === ".base64");
-    const isProductionCode = ["js/", "scripts/", "native/"].some((prefix) => file.startsWith(prefix))
-      && [".js", ".mjs", ".cjs", ".java", ".kt", ".gradle", ".kts"].includes(ext);
+    const isProductionCode = ["js/", "css/", "scripts/", "native/"].some((prefix) => file.startsWith(prefix))
+      && [".js", ".mjs", ".cjs", ".css", ".html", ".java", ".kt", ".gradle", ".kts", ".xml"].includes(ext)
+      || ["index.html", "manifest.json", "package.json", "service-worker.js", "capacitor.config.json"].includes(file);
     if (isImage && !approvedAssets.has(file)) {
       fail(`Unregistered image asset changed/added: ${file}. Verify the original, obtain owner approval, then register its SHA-256.`);
     }
     if (isProductionCode && !approvedCode.has(file)) {
-      fail(`Unregistered JavaScript source changed/added: ${file}. Review its provenance and callers before approval.`);
+      fail(`Unregistered production source/config changed/added: ${file}. Review its provenance and callers before approval.`);
     }
   }
 }
