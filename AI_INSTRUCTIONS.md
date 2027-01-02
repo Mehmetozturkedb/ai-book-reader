@@ -52,13 +52,15 @@ GitHub Pages statik barındırmadır; kendi başına sunucu tarafı kod veya ağ
 
 1. İşe başlamadan önce ilgili dosyaları ve mevcut Git durumunu inceleyin.
 2. Kullanıcının mevcut çalışmasını koruyun; dosyayı okumadan üzerine yazmayın.
-3. Büyük veya riskli değişiklikleri mümkünse ayrı bir branch ve Pull Request ile hazırlayın.
+3. Olağan görevlerde yeni PR açmayı varsayılan yöntem yapmayın; yeni işleri tek aktif geliştirme dalında yürütün. Yalnızca çakışmayı önlemek için gerçekten gerekliyse ayrı dal açın ve gerekçesini açıklayın.
 4. Aynı dosyada eşzamanlı düzenleme yapmayın. Bir ajan değişiklik yaparken diğerleri aynı dosyayı değiştirmesin.
-5. Küçük ve mantıklı değişiklikler yapın; her değişiklik için açıklayıcı commit mesajı kullanın.
+5. Açık PR'ların dosya ve commit farklarını işe başlamadan inceleyin; çelişen değişiklikleri ayırın. Bitmemiş işleri kaybetmeden tek aktif geliştirme dalında birleştirin. Aynı dosyada paralel değişiklik yapmayın. Küçük ve mantıklı değişiklikler yapın; her değişiklik için açıklayıcı commit mesajı kullanın.
 6. Dosya silmeden önce nedenini açıklayın ve kullanıcı onayı alın.
 7. Gizli anahtar, parola, erişim belirteci veya kişisel veri commit etmeyin.
-8. Mevcut lisansları ve telif haklarını ihlal etmeyin.
-9. Çalıştığı doğrulanmayan özellik için “tamamlandı” demeyin.
+8. Eski PR'ları ancak içerikleri güvenceye alındıktan ve kullanıcı açıkça onayladıktan sonra kapatın. Kullanıcı onayı olmadan PR kapatmayın, birleştirmeyin veya dal silmeyin.
+9. Mevcut lisansları ve telif haklarını ihlal etmeyin.
+10. Çalıştığı doğrulanmayan özellik için “tamamlandı” demeyin.
+11. APK öncesinde ekran önizlemesini kullanıcıya gösterin; bunun tarayıcı önizlemesi mi gerçek Android görüntüsü mü olduğunu açıkça belirtin. Testler geçse bile APK yalnızca kullanıcının onayladığı kesin commit'ten ve ayrıca verdiği açık derleme onayıyla üretilir.
 
 ## 6. Test ve raporlama
 
