@@ -6,12 +6,14 @@ GitHub is the shared source of truth for tasks, code, test results, and handoffs
 ## Non-negotiable rules
 - Budget is 0 TL: no paid API, subscription, hosted AI service, or paid trial.
 - Never add provider API keys or personal access tokens to repository files.
-- Work only on a task-specific branch. Never push directly to `main`.
+- Never push directly to `main`. Use one shared active development branch for ordinary work; do not create a new PR by default. Before work, inspect the current branch, all open PRs, their file/commit differences, and stacked dependencies. Create an isolated branch only when needed to prevent conflicts, with a documented reason.
 - A task must name its owner agent, allowed files, acceptance criteria, and required tests.
 - An agent must read the latest task and handoff before working.
 - The implementer reports the exact commit SHA and tests. Reviewers inspect that exact SHA.
 - A failed review returns the task to the implementer with actionable findings.
-- Only the repository owner may authorize merging into `main`.
+- Preserve unfinished work when consolidating changes into the active branch. Close an old PR only after its contents are secured and the owner explicitly approves.
+- Run tests and show a screen preview before APK delivery. APK generation requires a separate explicit owner approval for the exact tested commit.
+- Only the repository owner may authorize merging into `main`, closing PRs, deleting branches, or triggering APK builds.
 
 ## Roles
 | Agent | Responsibility | Must not |
@@ -25,8 +27,8 @@ GitHub is the shared source of truth for tasks, code, test results, and handoffs
 ## Task lifecycle
 1. `queued`: task is written in a GitHub Issue using the Agent Task form.
 2. `assigned`: one agent is named as owner; allowed files and acceptance criteria are fixed.
-3. `implementing`: implementer works on a task branch and opens/updates a PR.
-4. `review`: reviewer receives the PR URL and exact head commit SHA.
+3. `implementing`: the implementer works on the single active development branch. Update an existing approved PR if applicable; do not open a new PR by default.
+4. `review`: reviewer receives the exact branch and commit SHA (and existing PR URL, if applicable).
 5. `changes-requested`: implementer fixes findings; reviewer checks the new SHA.
 6. `verified`: CI passes and review reports have no unresolved critical/high findings.
 7. `awaiting-owner-approval`: owner reviews the result.
