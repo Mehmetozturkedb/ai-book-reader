@@ -28,7 +28,7 @@ test("New Year and fixed national days have dedicated greetings", () => {
   }
 });
 
-test("launch screen shows logo, app name, developer, version and a rotating online quote", () => {
+test("launch screen has no logo and shows app name, developer, version and a rotating online quote", () => {
   assert.match(app, /assets\/icons\/app-icon\.svg/);
   assert.match(app, /launch-app-name/);
   assert.match(app, /Geliştirici: Mehmet Öztürk/);
@@ -53,7 +53,7 @@ test("launch screen shows logo, app name, developer, version and a rotating onli
   assert.ok(app.includes(".filter(line =>"), "The online source must filter candidate quotation lines.");
   assert.match(app, /const quote = nextFallbackQuote\(previous\)/, "Offline fallback must rotate instead of repeating the cached quote.");
   assert.match(app, /bookshelf-empty-add launch-add-button/);
-  assert.ok(app.indexOf('logo.src = "assets/icons/app-icon.svg"') < app.indexOf('name.className = "launch-app-name"'));
+  assert.doesNotMatch(app, /launch-logo|app-icon\.svg/, "The daily launch screen must not render any logo or icon.");
   assert.ok(app.indexOf('developer.textContent = "Geliştirici: Mehmet Öztürk"') < app.indexOf('footerName.textContent = "AI Book Reader"'));
 });
 
@@ -146,7 +146,7 @@ test("the user's uploaded library photo is used only by the launch splash", () =
 });
 
 
-test("the in-app daily launch logo remains, while the initial Android system splash is plain white", () => {
+test("the daily launch screen has no logo, while the initial Android system splash is plain white", () => {
   const nativeInstaller = fs.readFileSync("scripts/install-native-android.mjs", "utf8");
   assert.match(app, /logo\.src = "assets\/icons\/app-icon\.svg"/, "Keep the existing logo above the calendar note on the in-app launch screen.");
   assert.match(nativeInstaller, /android:windowBackground/);
