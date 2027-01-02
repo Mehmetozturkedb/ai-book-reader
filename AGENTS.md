@@ -32,7 +32,7 @@ This file applies equally to ChatGPT, Gemini, Claude, and any other assistant wo
 4. Never commit secrets, credentials, tokens, or private user data.
 5. Never push directly to `main`.
 6. Never merge a PR, close/reorder stacked PRs, publish a release, or trigger a release build without the owner's explicit approval.
-7. Use a task-specific branch and PR. Preserve unrelated work and inspect the diff before committing.
+7. Use the single active development branch; do not open a new PR by default. Preserve unrelated work and inspect the diff before committing.
 8. Do not claim success without evidence. Report exact commit SHA, actual tests, build result, and limitations.
 
 ## Product-specific constraints
@@ -67,3 +67,13 @@ This file applies equally to ChatGPT, Gemini, Claude, and any other assistant wo
 
 ## Communication
 Communicate with the owner in Turkish. Be concise, direct, and transparent. Ask only for essential missing information. Never make the owner repeatedly copy code between agents when a shared GitHub issue/PR can carry the handoff.
+
+
+## Project source-of-truth gate (mandatory)
+- Before adding, replacing, restoring, or modifying an image or JavaScript source file, read `PROJECT_SOURCE_OF_TRUTH.md` and `assets/source-registry.json`.
+- An image is not approved because it appears in an old PR, branch, generated preview, or similarly named file. Verify the exact user-supplied original, intended role, and SHA-256; only the owner may approve its registry entry.
+- Never substitute launcher icon, splash artwork, bookshelf background, shelf-row artwork, book-cover artwork, or reader background for one another.
+- A JavaScript file absent from `approved_code` is unapproved historical source. Inspect provenance, callers, tests, and duplicates before requesting approval; do not copy it from an old PR as a shortcut.
+- CI source-registry validation is a required gate. Do not weaken or bypass it to make an old PR pass.
+- Do not delete or overwrite quarantined/unverified material as part of source cleanup without separate owner approval.
+- These source-of-truth rules supersede any older conflicting workflow wording in this file, including the legacy default to create a task-specific PR. Continue on the single active development branch unless the owner explicitly approves an exception.
