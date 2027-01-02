@@ -106,7 +106,7 @@ await writeFile(path.join(adaptiveDir, "ic_launcher_round.xml"), adaptiveIcon);
 const colorsPath = path.join(valuesDir, "colors.xml");
 let colors = "";
 try { colors = await readFile(colorsPath, "utf8"); } catch (_) { colors = '<?xml version="1.0" encoding="utf-8"?>\n<resources>\n</resources>\n'; }
-colors = colors.replace(/<color name="ai_book_reader_icon_background">[^<]*<\\/color>/, '<color name="ai_book_reader_icon_background">#D8C9B5</color>');
+colors = colors.replace('<color name="ai_book_reader_icon_background">#EAF4FF</color>', '<color name="ai_book_reader_icon_background">#D8C9B5</color>');
 if (!colors.includes('name="ai_book_reader_icon_background"')) {
   colors = colors.replace("</resources>", '    <color name="ai_book_reader_icon_background">#D8C9B5</color>\n</resources>');
 }
