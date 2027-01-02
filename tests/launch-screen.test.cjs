@@ -41,7 +41,7 @@ test("quote attribution is displayed from the local quote catalogue", () => {
   assert.match(css,/\.launch-quote-author/);
 });
 test("splash styles are isolated from the existing bookshelf and reader styles", () => {
-  assert.doesNotMatch(css,/^\\s*\\.app-shell\\s*\\{/m);
+  assert.doesNotMatch(css,/^\s*\.app-shell\s*\{/m);
   assert.doesNotMatch(css,/\.library-panel|#libraryList|\.bookshelf-layout/);
   assert.match(css,/\.launch-splash/);
 });
