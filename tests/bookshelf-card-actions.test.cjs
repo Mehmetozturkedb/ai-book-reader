@@ -1,0 +1,18 @@
+"use strict";
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const vm = require("node:vm");
+const source = fs.readFileSync(require("node:path").join(__dirname, "..", "js", "bookshelf-card-actions.js"), "utf8");
+const context = { window: {} };
+vm.runInNewContext(source, context);
+const calls = [];
+const handlers = Object.fromEntries(["togglePinned", "showInfo", "addCover", "sendBook", "downloadCover", "deleteBook"].map(key => [key, () => calls.push(key)]));
+const actions = context.window.BookShelfCardActions.createActions({ pinned: true }, handlers);
+assert.deepEqual(Array.from(actions, action => action.label), ["Üstten kaldır", "Kitap bilgisi", "Kapak ekle", "Kitabı gönder", "Kitap kapağı indir", "Kitabı sil"]);
+assert.equal(actions[5].danger, true);
+assert.equal(actions[0].run, handlers.togglePinned);
+actions.forEach(action => action.run());
+assert.deepEqual(calls, ["togglePinned", "showInfo", "addCover", "sendBook", "downloadCover", "deleteBook"]);
+const unpinned = context.window.BookShelfCardActions.createActions({ pinned: false }, handlers);
+assert.equal(unpinned[0].label, "Başa tuttur");
+console.log("Bookshelf card action checks passed.");

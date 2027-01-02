@@ -1,0 +1,9 @@
+{
+  "appId": "com.mehmetozturk.aibookreader",
+  "appName": "AI Book Reader",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "android": {
+    "allowMixedContent": false
+  }
+}

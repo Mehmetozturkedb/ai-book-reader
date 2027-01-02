@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title">
+  <title id="title">AI Book Reader</title>
+  <rect width="512" height="512" fill="#ffffff"/>
+  <g fill="none" stroke="#111111" stroke-width="17" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M256 153c-57-39-117-43-176-23v224c59-20 119-16 176 23"/>
+    <path d="M256 153c57-39 117-43 176-23v224c-59-20-119-16-176 23"/>
+    <path d="M256 153v224"/>
+    <path d="M104 184c44-11 88-8 128 10M104 226c44-11 88-8 128 10M408 184c-44-11-88-8-128 10M408 226c-44-11-88-8-128 10"/>
+  </g>
+</svg>

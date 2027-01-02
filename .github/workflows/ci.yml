@@ -2,10 +2,20 @@ name: AI Book Reader CI
 
 on:
   pull_request:
-    branches: [main]
+    branches: [main, feature/core-app-js, feature/reading-sentence-progress, feature/reader-paper-textures, feature/in-book-search, feature/expanded-app-themes, feature/button-display-options, feature/colored-bookmarks, feature/chapter-list-panel, feature/bookshelf-reader-integration, feature/moon-reader-full-interface, perf/faster-folder-import, fix/add-shelf-row-background, feature/immersive-reader-entry, feature/bookshelf-author-tag-series-filters, feature/wooden-empty-bookshelf]
   push:
     branches:
       - "automation/**"
+      - "perf/faster-folder-import"
+      - "feature/bookshelf-four-book-pagination"
+      - fix/remove-bookshelf-row-height-conflict
+      - fix/add-shelf-row-background
+      - feature/immersive-reader-entry
+      - feature/bookshelf-rating-filter
+      - feature/bookshelf-drawer-banner
+      - feature/bookshelf-author-tag-series-filters
+      - fix/launch-screen-requested-updates
+      - fix/launch-quote-logo-button-polish
   workflow_dispatch:
 
 permissions:
@@ -43,6 +53,9 @@ jobs:
             node --check "$file"
           done
 
+      - name: Run dependency-free unit tests
+        run: node --test tests/*.test.cjs
+
       - name: Validate web app manifest JSON
         run: node -e "JSON.parse(require('fs').readFileSync('manifest.json', 'utf8')); console.log('manifest.json is valid JSON')"
 
@@ -53,5 +66,31 @@ jobs:
           test -f index.html
           test -f js/parser.js
           test -f js/tts.js
+          test -f js/app.js
+          test -f js/library.js
+          test -f js/bookmarks.js
           test -f css/style.css
           echo "Required project files are present."
+
+      - name: Verify local assets referenced by index.html
+        run: |
+          node <<'NODE'
+          const fs = require("node:fs");
+          const path = require("node:path");
+          const html = fs.readFileSync("index.html", "utf8");
+          const tags = html.match(/<(?:script|link)\b[^>]*>/gi) || [];
+          const missing = [];
+          for (const tag of tags) {
+            const match = tag.match(/\b(?:src|href)\s*=\s*["']([^"']+)["']/i);
+            if (!match) continue;
+            const asset = match[1];
+            if (/^(?:[a-z]+:)?\/\//i.test(asset) || asset.startsWith("data:")) continue;
+            const localPath = asset.split(/[?#]/)[0].replace(/^\//, "");
+            if (localPath && !fs.existsSync(path.resolve(localPath))) missing.push(asset);
+          }
+          if (missing.length) {
+            console.error("Missing local assets referenced by index.html:", missing.join(", "));
+            process.exit(1);
+          }
+          console.log("All local script, stylesheet, and manifest references exist.");
+          NODE

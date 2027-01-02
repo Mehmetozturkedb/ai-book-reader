@@ -2,33 +2,78 @@
 <html lang="tr">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>AI Book Reader</title>
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#0b0d10" />
   <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/bookshelf-rating-filter.css" />
+  <link rel="stylesheet" href="css/bookshelf-drawer-banner.css" />
+  <link rel="stylesheet" href="css/bookshelf-empty-state.css" />
+  <link rel="icon" type="image/svg+xml" href="assets/icons/app-icon.svg" />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 </head>
-<body class="theme-amoled blur-on">
+<body class="theme-amoled blur-on launch-pending">
   <div id="ambientBg" class="ambient-bg" aria-hidden="true"></div>
 
   <div class="app-shell">
     <header class="topbar">
       <div class="brand">
-        <span class="brand-title">AI Book Reader</span>
-        <span id="statusText" class="brand-status">Hazır</span>
+        <img class="brand-logo" src="assets/icons/app-icon.svg" alt="" aria-hidden="true" />
+        <div class="brand-copy">
+          <span class="brand-title">AI Book Reader</span>
+          <span id="statusText" class="brand-status">Hazır</span>
+        </div>
       </div>
       <div class="top-actions">
-        <label class="btn btn-ghost" for="fileInput">Dosya Aç</label>
+        <label id="fileOpenBtn" class="btn btn-ghost" for="fileInput">Dosya Aç</label>
         <input id="fileInput" type="file" accept=".pdf,.epub,.txt" hidden />
+        <label id="folderImportBtn" class="btn btn-ghost" for="folderImportInput">Klasör İçe Aktar</label>
+        <input id="folderImportInput" type="file" accept=".pdf,.epub,.txt" webkitdirectory directory multiple hidden />
+        <div id="folderImportStatus" class="folder-import-status" hidden role="status" aria-live="polite">
+          <span id="folderImportRatio">0 / 0</span>
+          <progress id="folderImportProgress" max="1" value="0"></progress>
+          <span id="folderImportDetail"></span>
+        </div>
         <button id="toggleViewBtn" class="btn btn-ghost" type="button">Metin Modu</button>
         <button id="toggleSettingsBtn" class="btn btn-ghost" type="button">Ayarlar</button>
+        <button id="toggleLibraryBtn" class="btn btn-ghost" type="button">Kitaplığım</button>
       </div>
     </header>
 
+    <section id="libraryPanel" class="library-panel" aria-label="Cihazımdaki kitaplar">
+      <div class="library-heading"><h2>Kitaplığım</h2><button id="closeLibraryBtn" class="btn btn-ghost" type="button">Kapat</button></div>
+      <p class="library-note">Kitaplar yalnızca bu cihazın tarayıcısında saklanır.</p>
+      <div class="bookshelf-toolbar" aria-label="Kitaplık görünüm ayarları">
+        <label>Tür
+          <select id="bookshelfGenreFilter"><option value="all">Tüm kitaplar</option></select>
+        </label>
+        <label>Raf sayısı <input id="bookshelfCount" type="number" min="1" max="20" value="5" /></label>
+        <label>Raf başına kitap <input id="booksPerShelf" type="number" min="1" max="12" value="4" /></label>
+        <label>Raf tasarımı
+          <select id="bookshelfTemplateSelect">
+            <option value="wood">Klasik ahşap</option>
+            <option value="walnut">Koyu ceviz</option>
+            <option value="minimal">Minimal</option>
+          </select>
+        </label>
+        <div class="bookshelf-custom-art">
+          <label class="btn btn-ghost" for="bookshelfBackgroundInput">Raf görseli yükle</label>
+          <input id="bookshelfBackgroundInput" type="file" accept="image/png,image/jpeg,image/webp" hidden />
+          <button id="clearBookshelfBackgroundBtn" class="btn btn-ghost" type="button">Görseli kaldır</button>
+        </div>
+        <div class="bookshelf-add-genre">
+          <input id="newGenreInput" type="text" maxlength="24" placeholder="Yeni tür ekle" aria-label="Yeni kitap türü" />
+          <button id="addGenreBtn" class="btn" type="button">Tür ekle</button>
+        </div>
+      </div>
+      <p class="bookshelf-hint">Kitapları türlerine ayırabilir, okuma sırasını oklarla düzenleyebilirsiniz. Varsayılan görünüm 5 raf × 4 kitaptır.</p>
+      <div id="libraryList" class="library-list"><p class="placeholder">Kayıtlı kitaplar yükleniyor…</p></div>
+    </section>
+
     <main class="main-stage">
-      <section id="playerView" class="player-view active">
+      <section id="playerView" class="player-view">
         <div class="cover-card">
           <div id="coverArt" class="cover-art">
             <span id="coverInitials">AI</span>
@@ -44,6 +89,7 @@
             <span id="currentPosLabel">0 / 0</span>
             <span id="percentLabel">%0</span>
           </div>
+          <div id="readingTimeLabel" class="reading-time" aria-live="off">Geçen 00:00 · Kalan ~00:00</div>
         </div>
 
         <div class="transport-controls">
@@ -88,8 +134,31 @@
 
       <section id="readerView" class="reader-view">
         <div class="reader-header">
-          <select id="chapterSelect"></select>
+          <div class="chapter-navigation">
+            <select id="chapterSelect" aria-label="Bölüm seç"></select>
+            <button id="chapterListBtn" class="btn btn-ghost" type="button" aria-expanded="false" aria-controls="chapterListPanel">☷ Bölüm listesi</button>
+          </div>
+          <div class="bookmark-tools" aria-label="Yer imleri">
+            <select id="bookmarkColor" aria-label="Yer imi rengi">
+              <option value="red">Kırmızı</option><option value="blue">Mavi</option><option value="green">Yeşil</option><option value="yellow">Sarı</option><option value="purple">Mor</option>
+            </select>
+            <button id="addBookmarkBtn" class="btn btn-ghost bookmark-add-btn" type="button" aria-label="Bulunduğum yeri ayraçla kaydet" title="Bulunduğum yeri ayraçla kaydet"><svg class="bookmark-ribbon-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3.75h10a1 1 0 0 1 1 1V21l-6-4-6 4V4.75a1 1 0 0 1 1-1Z" fill="#3185e8" stroke="#2168c4" stroke-width="1.1" stroke-linejoin="round"/></svg><span>Yer imi ekle</span></button>
+          </div>
+          <div id="bookmarkList" class="bookmark-list" aria-label="Kayıtlı yer imleri"></div>
+          <div class="reader-search" role="search" aria-label="Kitap içinde ara">
+            <input id="bookSearchInput" type="search" placeholder="Kitapta kelime ara…" autocomplete="off" aria-label="Kitapta kelime ara" />
+            <button id="bookSearchPrev" class="btn btn-ghost" type="button" aria-label="Önceki sonuç" disabled>↑</button>
+            <button id="bookSearchNext" class="btn btn-ghost" type="button" aria-label="Sonraki sonuç" disabled>↓</button>
+            <span id="bookSearchStatus" role="status" aria-live="polite">Kitapta ara</span>
+          </div>
         </div>
+        <section id="chapterListPanel" class="chapter-list-panel" hidden aria-label="Kitaptaki bölümler">
+          <div class="chapter-list-heading">
+            <h3>Bölümler</h3>
+            <button id="closeChapterListBtn" class="btn btn-ghost" type="button">Kapat</button>
+          </div>
+          <div id="chapterList" class="chapter-list"></div>
+        </section>
         <article id="readerContent" class="reader-content">
           <p class="placeholder">Okumak için yukarıdan bir PDF, EPUB veya TXT dosyası seç.</p>
         </article>
@@ -109,6 +178,19 @@
           <option value="theme-slate">Koyu Gri</option>
           <option value="theme-sepia">Sepya</option>
           <option value="theme-light">Açık Minimal</option>
+          <option value="theme-ocean">Okyanus Mavisi</option>
+          <option value="theme-forest">Orman Yeşili</option>
+          <option value="theme-rose">Gül Kurusu</option>
+          <option value="theme-paper">Kâğıt</option>
+        </select>
+      </div>
+
+      <div class="setting-row">
+        <label for="buttonDisplaySelect">Düğme görünümü</label>
+        <select id="buttonDisplaySelect">
+          <option value="both">Simge + yazı</option>
+          <option value="icon">Yalnızca simge</option>
+          <option value="text">Yalnızca yazı</option>
         </select>
       </div>
 
@@ -116,6 +198,14 @@
         <label for="accentInput">Vurgu Rengi</label>
         <input id="accentInput" type="color" value="#e11d48" />
       </div>
+
+      <section class="theme-folder-section" aria-labelledby="themeFolderTitle">
+        <div class="theme-folder-heading">
+          <span class="theme-folder-icon" aria-hidden="true">▣</span>
+          <h3 id="themeFolderTitle">Tema Klasörü</h3>
+        </div>
+        <p>Kendi temalarını burada bir araya getirebileceğin alan. Tema dosyalarını ekleme ve yönetme seçenekleri daha sonra eklenecek.</p>
+      </section>
 
       <div class="setting-row">
         <label for="blurToggle">Arka Plan Bulanıklığı</label>
@@ -145,11 +235,38 @@
         <label for="pauseRange">Paragraf Arası Bekleme (ms)</label>
         <input id="pauseRange" type="range" min="0" max="1500" step="100" value="300" />
       </div>
+      <div class="setting-row setting-row-stack">
+        <label for="readerPaperStyle">Okuma sayfası görünümü</label>
+        <select id="readerPaperStyle">
+          <option value="default">Temanın varsayılanı</option>
+          <option value="cream">Krem kâğıt</option>
+          <option value="classic">Eski kitap</option>
+          <option value="gray">Açık gri</option>
+          <option value="sage">Adaçayı</option>
+          <option value="night">Gece siyahı</option>
+        </select>
+        <label class="btn btn-ghost" for="readerPaperImageInput">Kendi kâğıt görselini yükle</label>
+        <input id="readerPaperImageInput" type="file" accept="image/png,image/jpeg,image/webp" hidden />
+        <button id="clearReaderPaperImage" class="btn btn-ghost" type="button">Görseli kaldır</button>
+        <span id="readerPaperStatus" class="setting-help" role="status">Seçimin bu cihazda saklanır.</span>
+      </div>
     </aside>
   </div>
 
+  <script type="module" src="js/native-folder-import.js"></script>
+  <script type="module" src="js/native-tts.js"></script>
   <script src="js/parser.js"></script>
   <script src="js/tts.js"></script>
+  <script src="js/library.js"></script>
+  <script src="js/bookshelf-data.js"></script>
+  <script src="js/bookshelf-card-actions.js"></script>
+  <script src="js/bookmarks.js"></script>
+  <script src="js/book-search.js"></script>
   <script src="js/app.js"></script>
+  <script src="js/bookshelf-ui.js"></script>
+  <script src="js/reader-paper.js"></script>
+  <script src="js/bookshelf-moon-redesign.js"></script>
+  <script src="js/bookshelf-rating-filter.js"></script>
+  <script src="js/bookshelf-launch-screen.js"></script>
 </body>
 </html>
