@@ -54,6 +54,7 @@ A first Gemini implementation workflow has been added at `.github/workflows/gemi
 - It accepts only explicitly backticked, existing file paths from a small allowlist.
 - It asks Gemini for complete replacement contents, validates every returned path, runs project JavaScript syntax checks, validates the manifest, and creates a draft PR on a task branch.
 - It cannot edit workflow files, add dependencies, push to main, or merge.
+- This legacy automation creates a draft PR; do not invoke it for ordinary work under the single-active-branch policy. Use it only when the owner explicitly requests a new PR and confirms that workflow path.
 - Before sending a generation request, the repository variable `GEMINI_ZERO_COST_CONFIRMED` must equal `YES_FREE_TIER_ONLY`. On 2026-12-30, the owner checked that the selected Google Cloud project had no linked billing account and that its API keys were labelled Free tier, then set this variable. This is a point-in-time check, not a permanent guarantee of free usage; re-check provider pricing, project billing, and quotas before changing keys or configuration.
 - GitHub Actions workflows triggered by issue events must exist on the repository's default branch. This workflow was merged into `main` in PR #1 on 2026-12-30 and is available on the default branch. It runs only when a newly opened issue is created by the repository owner and assigned to Gemini, and only when the required zero-cost confirmation variable is set.
 - Because the workflow token does not automatically trigger other workflows when it pushes code, this first version runs its project checks itself before opening the draft PR.
@@ -62,5 +63,5 @@ Claude and DeepSeek are not connected to GitHub automation. Use their free consu
 
 ## Current rollout
 Phase 1: GitHub task records, handoff format, and repository CI — established.
-Phase 2: guarded Gemini issue-to-draft-PR workflow — merged into `main` via PR #1 on 2026-12-30; available subject to its owner/issue, allowlist, and zero-cost confirmation gates.
+Phase 2: guarded Gemini issue-to-draft-PR workflow — merged into `main` via PR #1 on 2026-12-30; retained for owner-authorized exceptional use only because it creates a new draft PR, which is not the default workflow.
 Phase 3: investigate genuinely free Claude review and DeepSeek handoff options; no paid API or subscription.
