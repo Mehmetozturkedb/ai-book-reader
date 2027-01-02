@@ -1,6 +1,6 @@
 # AI Book Reader — Ortak Yapay Zekâ Çalışma Talimatları
 
-Bu dosya, projede görev alan ChatGPT, Gemini ve Claude için ortak çalışma sözleşmesidir.
+Bu dosya, projede görev alan ChatGPT, Gemini, Claude ve DeepSeek için ortak çalışma sözleşmesidir.
 
 ## 1. Projenin amacı
 
@@ -24,7 +24,7 @@ Bilinen dosyalar:
 - `css/style.css`
 - `js/parser.js`
 - `js/tts.js`
-- `js/app.js` (eksik olduğu tespit edilmişti; yeniden kontrol edin)
+- `index.html` içindeki `js/app.js` başvurusu; bu dosyanın varlığı çalışılan tam dalda ayrıca doğrulanmalıdır
 
 GitHub Pages statik barındırmadır; kendi başına sunucu tarafı kod veya ağır yapay zekâ modeli çalıştırmaz. Yeni bir backend, ücretli servis veya harici API eklemeden önce bu sınırlamayı açıklayın.
 
@@ -41,12 +41,17 @@ GitHub Pages statik barındırmadır; kendi başına sunucu tarafı kod veya ağ
 - Değiştirdiği dosyaları, gerekçeyi, testleri ve bilinen sorunları raporlar.
 - Görev kapsamı dışındaki dosyalara dokunmaz.
 
-### Claude — Bağımsız denetçi
+### Claude — Bağımsız kod denetçisi
 - Kod değişikliklerini hata, güvenlik, erişilebilirlik, performans ve bakım kolaylığı açısından inceler.
 - Bulduğu sorunları dosya ve mümkünse satır numarasıyla açıklar.
 - İstenen inceleme dışında dosya değiştirmez.
 
-Ücretsiz planların kullanım limitleri her sağlayıcıda ayrıdır. Ajanlar birbirleriyle otomatik olarak konuşuyor varsayılmamalıdır; görev ve raporlar GitHub dosyaları, commit'ler veya kullanıcı aracılığıyla paylaşılır.
+### DeepSeek — İkinci görüş ve mantık denetçisi
+- Ücretsiz web sürümünde algoritma, mantık, kenar durumlar ve alternatif çözümler hakkında bağımsız ikinci görüş verir.
+- İncelediği tam commit kimliğini, bulgularını ve doğrulayamadığı noktaları açıkça raporlar.
+- Ücretli API veya abonelik kullanmaz; otomatik GitHub ajanı gibi tanıtılmaz.
+
+Ücretsiz planların kullanım limitleri her sağlayıcıda ayrıdır. Ajanlar birbirleriyle otomatik olarak konuşuyor varsayılmamalıdır. Gemini'nin sınırlı GitHub Actions iş akışı dışında Claude ve DeepSeek ücretsiz web oturumları manuel çalışır; görev ve raporlar GitHub dosyaları, commit'ler veya gerektiğinde kullanıcı aracılığıyla paylaşılır.
 
 ## 5. Güvenli çalışma ve Git kuralları
 

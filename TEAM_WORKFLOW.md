@@ -1,6 +1,6 @@
-# AI Book Reader — Üçlü Ekip İş Akışı
+# AI Book Reader — Dört Ajanlı Ekip İş Akışı
 
-Bu dosya ChatGPT, Gemini ve Claude arasındaki görev devrini GitHub üzerinden düzenler. GitHub ortak çalışma alanıdır; ajanlar birbirlerinin sohbetlerine doğrudan mesaj göndermez. Her ajan kendi sohbetinde bu depodaki güncel dosyaları okuyarak çalışır.
+Bu dosya ChatGPT, Gemini, Claude ve DeepSeek arasındaki görev devrini GitHub üzerinden düzenler. GitHub ortak çalışma alanıdır; ajanlar birbirlerinin sohbetlerine doğrudan mesaj göndermez. Her ajan kendi sohbetinde bu depodaki güncel dosyaları okuyarak çalışır.
 
 ## Değişmez kurallar
 - Bütçe: 0 TL. Ücretli API, abonelik, sunucu veya servis eklenmez.
@@ -11,17 +11,20 @@ Bu dosya ChatGPT, Gemini ve Claude arasındaki görev devrini GitHub üzerinden 
 - Gizli anahtarlar, parolalar ve erişim belirteçleri depoya eklenmez.
 
 ## Roller
-- ChatGPT: proje yöneticisi; görevleri tanımlar, entegrasyonu ve son kontrolü yapar.
-- Gemini: kendisine verilen kapsamda uygulama/kodlama yapar ve rapor sunar.
-- Claude: bağımsız kod denetimi yapar; görev verilmedikçe dosya değiştirmez.
+- ChatGPT: koordinatör; mimariyi, görevleri, kapsamı ve entegrasyon kontrolünü yönetir.
+- Gemini: uygulama geliştiricisi; kendisine verilen kapsamda kod yazar, test eder ve PR açar.
+- Claude: bağımsız kod denetçisi; hata, güvenlik, performans ve bakım risklerini inceler.
+- DeepSeek: ikinci görüş denetçisi; mantık, algoritma, kenar durumlar ve alternatifleri kontrol eder. Ücretsiz web sürümü manuel kullanılır; otomatik GitHub ajanı değildir.
+- Depo sahibi: `main` dalına birleştirme için son kararı verir.
 
 ## Görev akışı
-1. ChatGPT, görevi kapsamı, izin verilen dosyaları ve kabul ölçütleriyle yazar.
-2. Gemini yalnızca izin verilen kapsamda çalışır; değişiklik yapmadan önce talimattaki onay koşullarını kontrol eder.
-3. Gemini değişiklikleri ve test sonuçlarını raporlar.
-4. Claude aynı commit/branch veya dosyaları bağımsız inceler; bulgularını raporlar.
-5. ChatGPT raporları değerlendirir ve bir sonraki adımı belirler.
-6. Ajanlar birbirleriyle otomatik konuşuyor varsayılmaz. Gerekli görev/rapor metni kullanıcı tarafından ilgili sohbete taşınır veya GitHub'da okunabilir bir dosyada paylaşılır.
+1. ChatGPT, görevi kapsamı, izin verilen dosyaları ve kabul ölçütleriyle GitHub Issue olarak yazar.
+2. Gemini yalnızca izin verilen kapsamda çalışır; değişiklikleri ayrı bir dalda yapar, test eder ve PR açar.
+3. Claude, PR içindeki tam commit kimliğini bağımsız inceler ve bulgularını raporlar.
+4. DeepSeek aynı commit kimliğini ikinci kez değerlendirir; özellikle mantık, algoritma ve kenar durumlara odaklanır.
+5. ChatGPT iki incelemeyi CI sonuçlarıyla birleştirir; gerekiyorsa düzeltmeleri Gemini'ye geri yönlendirir.
+6. Depo sahibi sonucu değerlendirir ve `main` dalına birleştirme kararını verir.
+7. Ücretsiz tüketici sohbetleri otomatik olarak birbirine mesaj göndermez. Claude ve DeepSeek görev/rapor aktarımı gerektiğinde manuel yapılır; GitHub ortak kayıt merkezidir.
 
 ## Rapor şablonu
 - Değiştirilen/eklenen dosyalar
