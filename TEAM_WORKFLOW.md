@@ -15,6 +15,18 @@ Bu dosya ChatGPT, Gemini ve Claude arasındaki görev devrini GitHub üzerinden 
 - Gemini: kendisine verilen kapsamda uygulama/kodlama yapar ve rapor sunar.
 - Claude: bağımsız kod denetimi yapar; görev verilmedikçe dosya değiştirmez.
 
+## Dal ve PR yönetimi
+- Yeni PR açmak varsayılan yöntem değildir; olağan görevler tek aktif geliştirme dalında yürütülür.
+- Her ajan işe başlamadan önce aktif dalı, açık PR'ları, dosya/commit farklarını ve bağımlılıkları kontrol eder.
+- Aynı dosyada paralel değişiklik yapılmaz; dosya sahipliği ve görev sırası koordine edilir.
+- Bitmemiş işler kaybolmadan aktif dalda birleştirilir ve son tasarım kararları korunur.
+- Eski PR içerikleri güvenceye alınmadan kapatılmaz; kapatma, merge, dal silme ve yeni PR açma gibi yapısal işlemler için kullanıcı onayı alınır.
+
+## Test, önizleme ve APK
+- Testler entegrasyon dalında çalıştırılır ve gerçek sonuçları raporlanır.
+- APK öncesinde ekran önizlemesi kullanıcıya gösterilir; tarayıcı önizlemesi ile gerçek Android testi birbirinden açıkça ayrılır.
+- APK yalnızca testleri geçen, kullanıcıya SHA'sı bildirilen ve kullanıcının açıkça onayladığı commit'ten üretilir. Her APK derlemesi için ayrıca açık onay gerekir.
+
 ## Görev akışı
 1. ChatGPT, görevi kapsamı, izin verilen dosyaları ve kabul ölçütleriyle yazar.
 2. Gemini yalnızca izin verilen kapsamda çalışır; değişiklik yapmadan önce talimattaki onay koşullarını kontrol eder.
