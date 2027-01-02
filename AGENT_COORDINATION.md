@@ -65,3 +65,7 @@ Claude and DeepSeek are not connected to GitHub automation. Use their free consu
 Phase 1: GitHub task records, handoff format, and repository CI — established.
 Phase 2: guarded Gemini issue-to-draft-PR workflow — merged into `main` via PR #1 on 2026-12-30; retained for owner-authorized exceptional use only because it creates a new draft PR, which is not the default workflow.
 Phase 3: investigate genuinely free Claude review and DeepSeek handoff options; no paid API or subscription.
+
+
+## Source integrity gate
+Every agent must read `PROJECT_SOURCE_OF_TRUTH.md` and `assets/source-registry.json` before changing images or JavaScript. The CI validator rejects unregistered changed/new image and JS paths. Registry additions require the repository owner's explicit approval; an old PR, branch, or generated approximation is not proof of approval. Do not delete quarantined files without separate approval. This rule applies to every agent and overrides legacy workflows that might otherwise restore old assets or code.
