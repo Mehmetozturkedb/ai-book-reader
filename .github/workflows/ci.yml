@@ -86,3 +86,46 @@ jobs:
           }
           console.log("All local script, stylesheet, and manifest references exist.");
           NODE
+
+  launch-preview:
+    name: Capture Android-sized launch screen previews
+    needs: validate
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install Chromium for screenshot capture
+        run: npx --yes playwright@1.52.0 install --with-deps chromium
+
+      - name: Capture launch screen at phone viewport sizes
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p artifacts
+          python3 -m http.server 4173 --bind 127.0.0.1 > /tmp/ai-book-reader-preview-server.log 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          for attempt in {1..20}; do
+            if curl --silent --fail http://127.0.0.1:4173/ > /dev/null; then
+              break
+            fi
+            sleep 1
+          done
+          curl --silent --fail http://127.0.0.1:4173/ > /dev/null
+          npx --yes playwright@1.52.0 screenshot --browser chromium --viewport-size="390,844" --wait-for-timeout=1800 --full-page "http://127.0.0.1:4173/?previewLaunch=1" artifacts/launch-preview-390x844.png
+          npx --yes playwright@1.52.0 screenshot --browser chromium --viewport-size="430,932" --wait-for-timeout=1800 --full-page "http://127.0.0.1:4173/?previewLaunch=1" artifacts/launch-preview-430x932.png
+
+      - name: Upload launch screen previews
+        uses: actions/upload-artifact@v4
+        with:
+          name: ai-book-reader-launch-preview
+          path: artifacts/launch-preview-*.png
+          if-no-files-found: error
+          retention-days: 7
