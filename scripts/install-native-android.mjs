@@ -128,16 +128,19 @@ const styleStart = styles.lastIndexOf("<style", launchIndex);
 const styleEnd = styles.indexOf("</style>", launchIndex);
 if (styleStart < 0 || styleEnd < 0) throw new Error("Android launch theme style is malformed.");
 let launchStyle = styles.slice(styleStart, styleEnd);
-for (const itemName of ["windowSplashScreenAnimatedIcon", "windowSplashScreenIconBackgroundColor", "windowSplashScreenBackground"]) {
+for (const itemName of ["windowBackground", "windowSplashScreenAnimatedIcon", "windowSplashScreenIconBackgroundColor", "windowSplashScreenBackground"]) {
   // Android 12+ theme attributes belong to the android namespace.
   const itemPattern = new RegExp('<item\\s+name="(?:android:)?' + itemName + '"[^>]*>[\\s\\S]*?<\\/item>', "g");
   launchStyle = launchStyle.replace(itemPattern, "");
 }
 launchStyle += [
+  // Android 10 and earlier use the launch theme window background; keep it plain white with no app icon.
+  '<item name="android:windowBackground">@android:color/white</item>',
+  // Android 12+ draws this transparent vector instead of the app launcher icon.
   '<item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_transparent</item>',
   '<item name="android:windowSplashScreenIconBackgroundColor">@android:color/transparent</item>',
   '<item name="android:windowSplashScreenBackground">#FFFFFF</item>'
 ].join("\n");
 styles = styles.slice(0, styleStart) + launchStyle + styles.slice(styleEnd);
 await writeFile(stylesPath, styles);
-console.log("Installed native plugins, configured the AI Book Reader launcher icon, and removed the Android system splash logo.");
+console.log("Installed native plugins, preserved the app launcher icon, and configured a plain white Android system splash with no logo.");

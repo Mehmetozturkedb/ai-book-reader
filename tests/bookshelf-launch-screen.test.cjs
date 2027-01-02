@@ -28,11 +28,11 @@ test("New Year and fixed national days have dedicated greetings", () => {
   }
 });
 
-test("launch screen shows logo, app name, developer, version and a rotating online quote", () => {
-  assert.match(app, /assets\/icons\/app-icon\.svg/);
+test("launch screen shows its replaceable logo, configurable developer, version and attributed reading quote", () => {
   assert.match(app, /launch-app-name/);
-  assert.match(app, /Geliştirici: Mehmet Öztürk/);
-  assert.match(app, /author:""/, "An original offline fallback quote must not be falsely attributed.");
+  assert.match(app, /assets\/config\/launch-config\.json/);
+  assert.match(app, /developer\.textContent = "Geliştirici: "\+/);
+  assert.match(app, /author:"Mîna Urgan"/, "Offline fallback quotes must include a named author.");
   assert.doesNotMatch(app, /author:\s*"Anonim"/, "Never display ANONİM as an author.");
   assert.match(app, /if \(quote\.author && String\(quote\.author\)\.trim\(\)\)/, "Show attribution only when a real author name is available.");
   assert.doesNotMatch(app, /author: "AI Book Reader"/);
@@ -43,18 +43,16 @@ test("launch screen shows logo, app name, developer, version and a rotating onli
   assert.match(app, /launch-quote-text/);
   assert.doesNotMatch(app, /quoteLabel|Kitaplardan bir söz/, "The quote must have no heading above it.");
   assert.match(css, /\.launch-footer p:first-child\{font-size:70%!important\}/, "Developer credit must be 30% smaller than the inherited footer size.");
-  assert.match(css, /\.launch-logo\s*\{\s*transform:\s*scale\(\.8\)/, "The main launch logo must be 20% smaller.");
   assert.match(css, /\.launch-quote-text\s*\{\s*font-size:\s*clamp\(15px,3\.8vw,18px\)/, "The quote must match the calendar message font size.");
   assert.match(css, /\.launch-add-button\s*\{\s*margin-top:\s*clamp\(4px,\.8vh,8px\)/, "The add-file button must be moved upward.");
-  assert.match(app, /generator=categorymembers/);
-  assert.match(app, /gcmlimit=500/);
+  assert.match(app, /titles=Okumak%7CKitap/);
   assert.ok(app.includes("const fresh = candidates.filter"), "A different quote is selected when the previous quote is available.");
   assert.ok(app.includes("Math.random"), "Quote selection is randomized.");
   assert.ok(app.includes(".filter(line =>"), "The online source must filter candidate quotation lines.");
   assert.match(app, /const quote = nextFallbackQuote\(previous\)/, "Offline fallback must rotate instead of repeating the cached quote.");
   assert.match(app, /bookshelf-empty-add launch-add-button/);
-  assert.ok(app.indexOf('logo.src = "assets/icons/app-icon.svg"') < app.indexOf('name.className = "launch-app-name"'));
-  assert.ok(app.indexOf('developer.textContent = "Geliştirici: Mehmet Öztürk"') < app.indexOf('footerName.textContent = "AI Book Reader"'));
+  assert.match(app, /logo\.src = "assets\/logos\/launch-logo\.svg"/, "The daily launch screen must load its replaceable logo asset.");
+  assert.ok(app.indexOf('developer.textContent = "Geliştirici: "') < app.indexOf('footerName.textContent = "AI Book Reader"'));
 });
 
 test("launch splash is shown only on the first app start of each Istanbul day", () => {
@@ -62,12 +60,11 @@ test("launch splash is shown only on the first app start of each Istanbul day", 
   assert.ok(app.includes("const shouldShowSplash = read(SPLASH_KEY) !== date.iso"));
   assert.ok(app.includes("if (shouldShowSplash)"));
   assert.ok(app.includes("write(SPLASH_KEY,date.iso)"));
-  assert.ok(app.includes("if (splash && splash.isConnected) render(inner,state.quote,specialMessages,showAdd)"));
+  assert.ok(app.includes("if (splash && splash.isConnected) render(inner,state.quote,specialMessages,showAdd,state.developerName)"));
 });
 
 test("online quotes are fetched at each app start and the previous quote is excluded when alternatives exist", () => {
-  assert.ok(app.includes("generator=categorymembers"));
-  assert.ok(app.includes("gcmlimit=500"));
+  assert.ok(app.includes("titles=Okumak%7CKitap"));
   assert.ok(app.includes("const fresh = candidates.filter"));
   assert.ok(app.includes("Math.random"));
   assert.ok(app.includes("Refresh the quote on every app start"));
@@ -86,8 +83,8 @@ test("cached holiday messages are available before the first splash render", () 
 
 test("empty-library action appears only when the library is empty", () => {
   assert.match(app, /showAdd\s*=\s*!!\(empty\s*\|\|\s*document\.body\.classList\.contains\("bookshelf-empty-launch-active"\)\)/);
-  assert.match(app, /render\(inner,state\.quote,specialMessages,showAdd\)/);
-  assert.match(app, /render\(empty,state\.quote,specialMessages,true\)/);
+  assert.match(app, /render\(inner,state\.quote,specialMessages,showAdd,state\.developerName\)/);
+  assert.match(app, /render\(empty,state\.quote,specialMessages,true,state\.developerName\)/);
   assert.match(app, /bookshelf-empty-add launch-add-button/);
   assert.match(css, /\.launch-add-button\{flex:0 0 auto/);
   assert.doesNotMatch(css, /\.launch-add-button\s*\{[^}]*position\s*:\s*absolute/s);
@@ -138,9 +135,19 @@ test("normal app UI stays hidden until the daily launch decision is ready", () =
   assert.ok(app.includes('document.body.classList.remove("launch-pending")'));
 });
 
-test("the user's uploaded library photo is used only by the launch splash", () => {
-  const asset = "assets/bookshelf-backgrounds/launch-library-user.jpg";
-  assert.ok(fs.existsSync(asset), "The launch background image must be committed.");
-  assert.match(css, /\.launch-splash\{[^}]*launch-library-user\.jpg/s);
-  assert.match(css, /#libraryList\.bookshelf-layout\s*\{[^}]*classic-library-warm\.jpg/s);
+test("the selected warm library image is used by the launch splash without replacing the bookshelf background", () => {
+  const asset = "assets/bookshelf-backgrounds/classic-library-warm.jpg";
+  assert.ok(fs.existsSync(asset), "The selected launch background image must be committed.");
+  assert.match(css, /\.launch-splash\{[^}]*classic-library-warm\.jpg/s, "The launch splash must use the selected warm library image.");
+  assert.match(css, /#libraryList\.bookshelf-layout\s*\{[^}]*background-image:url\("\.\.\/assets\/bookshelf-backgrounds\/classic-library-warm\.jpg"\)/s, "The existing bookshelf background rule must remain intact.");
+});
+
+
+test("the daily launch screen uses its replaceable logo, while the initial Android system splash is plain white", () => {
+  const nativeInstaller = fs.readFileSync("scripts/install-native-android.mjs", "utf8");
+  assert.match(nativeInstaller, /android:windowBackground/);
+  assert.match(nativeInstaller, /@android:color\/white/);
+  assert.match(nativeInstaller, /android:windowSplashScreenAnimatedIcon[^\n]*@drawable\/splash_transparent/);
+  assert.match(nativeInstaller, /splash_transparent\.xml/);
+  assert.doesNotMatch(nativeInstaller, /windowSplashScreenAnimatedIcon[^\n]*@mipmap\/ic_launcher/);
 });

@@ -5,25 +5,19 @@
   const OLD_QKEY = "aiBookReaderLaunchQuoteV2";
   const VERSION = "v0.1.0";
   const REQUEST_TIMEOUT = 4500;
+  // Offline fallback quotes are also attributed to named authors.
+  // Their attributions are listed on the corresponding Turkish Wikiquote pages.
   const fallbackQuotes = [
-    "Her kitap, insanın kendine doğru çıktığı başka bir yolculuktur.",
-    "Sayfalar çevrildikçe bazen dünya değil, insanın içi değişir.",
-    "Bir cümle, yıllardır susan bir düşünceye ses olabilir.",
-    "Kitapların kapısı sessiz açılır; ardında bambaşka dünyalar vardır.",
-    "Okumak, başkasının kelimeleriyle kendi düşüncelerini keşfetmektir.",
-    "Bir kitap bitince hikâye susar; insanda bıraktığı iz konuşmayı sürdürür.",
-    "Kimi yolculuklar bir adımla, kimileri tek bir sayfayla başlar.",
-    "İnsan bazen aradığı cevabı uzaklarda değil, bir kitabın satırlarında bulur.",
-    "Her yeni sayfa, zihne açılan küçük bir penceredir.",
-    "Kitaplar zamanı durdurmaz; ona başka anlamlar kazandırır.",
-    "Bir kitabın en güzel yanı, kapandıktan sonra bile düşüncede açık kalmasıdır.",
-    "Okumak, insanın kendi dünyasının sınırlarını sessizce genişletmesidir."
+    {text:"Kitap okuyamamak benim açımdan cezaların en büyüğüydü.",author:"Mîna Urgan",source:"Türkçe Vikisöz — Mîna Urgan"},
+    {text:"İki büyük mutluluk kaynağım vardır. Biri kitap okumak, öteki de deniz.",author:"Mîna Urgan",source:"Türkçe Vikisöz — Mîna Urgan"},
+    {text:"Kitap zekâların eşitliğidir.",author:"Jacques Rancière",source:"Türkçe Vikisöz — Jacques Rancière"},
+    {text:"Okumak yalnızlıktır. İki kişi bir arada olduğunda bile insan yalnız başına okur.",author:"Italo Calvino",source:"Türkçe Vikisöz — Italo Calvino"}
   ];
   function nextFallbackQuote(previous) {
     const oldText = previous && previous.text;
-    const choices = fallbackQuotes.filter(text => text !== oldText);
-    const text = choices[Math.floor(Math.random() * choices.length)] || fallbackQuotes[0];
-    return {text:text,author:"",source:"Uygulama için özgün söz"};
+    const choices = fallbackQuotes.filter(item => item.text !== oldText);
+    const quote = choices[Math.floor(Math.random() * choices.length)] || fallbackQuotes[0];
+    return {...quote};
   }
   const fixed = {
     "01-01":["Yılbaşı","Yeni yılınız kutlu olsun! Yeni yılın sağlık, huzur ve güzel başlangıçlar getirmesini dileriz."],
@@ -80,26 +74,39 @@
   async function fetchBookQuote() {
     const previous = read(QKEY) || read(OLD_QKEY);
     try {
-      // Read a broad pool of actual author pages from Turkish Wikiquote.
-      // Category membership makes the displayed page title a person/author,
-      // rather than attributing a topic page's quotations to the topic itself.
-      const url = "https://tr.wikiquote.org/w/api.php?action=query&generator=categorymembers&gcmtitle=Kategori:Yazarlar&gcmtype=page&gcmlimit=500&prop=extracts&explaintext=1&format=json&origin=*";
+      // Fetch topic pages, not author pages: their entries are specifically about
+      // reading/books and include the speaker after an em dash or as a nested bullet.
+      const url = "https://tr.wikiquote.org/w/api.php?action=query&prop=extracts&explaintext=1&titles=Okumak%7CKitap&format=json&origin=*";
       const data = await fetchJSON(url);
       const pages = data && data.query && data.query.pages ? Object.values(data.query.pages) : [];
       const candidates = [];
       for (const page of pages) {
-        const author = String(page.title || "").trim();
-        const extract = String(page.extract || "");
-        // Avoid category/topic labels and require a recognizable full name.
-        if (!author || author.includes(":") || author.split(/\\s+/).length < 2 || !extract) continue;
-        const lines = extract.split(/\\n+/)
-          .filter(line => /^\\s*\\*/.test(line))
-          .map(cleanQuoteLine)
-          .filter(line => line.length >= 30 && line.length <= 240 && !/^https?:/i.test(line));
-        for (const line of lines) {
-          const quoteText = line.replace(/^[\\\"“‘]|[\\\"”’]$/g,"").trim();
-          if (!quoteText || candidates.some(item => item.text === quoteText)) continue;
-          candidates.push({text:quoteText,author,source:"Türkçe Vikisöz"});
+        const lines = String(page.extract || "").split(/\n+/);
+        const candidateLines = lines.map((line,index) => ({line,index}));
+      const filteredCandidateLines = candidateLines.filter(line => /^\*/.test(line.line.trim()) && !/^\*\*/.test(line.line.trim()));
+        for (const candidate of filteredCandidateLines) {
+          const i = candidate.index;
+          const line = candidate.line.trim();
+          const raw = line.replace(/^\*+\s*/,"").trim();
+          let quoteText = "", author = "";
+          const dashMatch = raw.match(/^(.+?)\s+[—–]\s+([^—–]+)$/);
+          if (dashMatch) {
+            quoteText = cleanQuoteLine(dashMatch[1]);
+            author = cleanQuoteLine(dashMatch[2]);
+          } else {
+            const next = (lines[i + 1] || "").trim();
+            const authorMatch = next.match(/^\*\*\s*[—–]?\s*(.+?)\s*$/);
+            if (authorMatch) {
+              quoteText = cleanQuoteLine(raw);
+              author = cleanQuoteLine(authorMatch[1]);
+            }
+          }
+          if (!quoteText || quoteText.length < 25 || quoteText.length > 260) continue;
+          if (!author || author.length < 5 || author.length > 70 || !/[A-Za-zÇĞİÖŞÜçğıöşü]/.test(author)) continue;
+          if (/^(anonim|anonymous|bilinmiyor|unknown)$/i.test(author)) continue;
+          if (!candidates.some(item => item.text === quoteText && item.author === author)) {
+            candidates.push({text:quoteText,author,source:"Türkçe Vikisöz — "+page.title});
+          }
         }
       }
       const fresh = candidates.filter(item => !(previous && previous.text === item.text));
@@ -110,19 +117,21 @@
         return quote;
       }
     } catch (_) {}
-    // Never invent an author when the source is offline or has no verified quote.
+    // Never display an unattributed quote. Prefer a previously verified cached quote.
+    if (previous && previous.text && previous.author && String(previous.author).trim()) return previous;
     const quote = nextFallbackQuote(previous);
     write(QKEY,quote);
     return quote;
   }
-  function render(element,quote,specialMessages,showAdd) {
+  function render(element,quote,specialMessages,showAdd,developerName) {
     const progress = element.querySelector(".first-screen-import-progress");
     element.replaceChildren();
     element.classList.add("launch-content");
     const logo = document.createElement("img");
     logo.className = "launch-logo";
-    logo.src = "assets/icons/app-icon.svg";
+    logo.src = "assets/logos/launch-logo.svg";
     logo.alt = "AI Book Reader logosu";
+    logo.decoding = "async";
     element.appendChild(logo);
     const name = document.createElement("h1");
     name.className = "launch-app-name";
@@ -175,7 +184,7 @@
     const footer = document.createElement("footer");
     footer.className = "launch-footer";
     const developer = document.createElement("p");
-    developer.textContent = "Geliştirici: Mehmet Öztürk";
+    developer.textContent = "Geliştirici: "+(developerName || "Mehmet Öztürk");
     const footerName = document.createElement("strong");
     footerName.textContent = "AI Book Reader";
     const version = document.createElement("small");
@@ -218,6 +227,7 @@
     const cachedHolidays = read(HKEY);
     const state = {
       quote:nextFallbackQuote(read(QKEY) || read(OLD_QKEY)),
+      developerName:"Mehmet Öztürk",
       holidays:cachedHolidays && cachedHolidays.year === date.year && Array.isArray(cachedHolidays.items) ? cachedHolidays.items : []
     };
     const list = document.getElementById("libraryList");
@@ -226,10 +236,15 @@
       const specialMessages = messages(date,state.holidays);
       const empty = list && list.querySelector(".bookshelf-empty-state");
       const showAdd = !!(empty || document.body.classList.contains("bookshelf-empty-launch-active"));
-      if (splash && splash.isConnected) render(inner,state.quote,specialMessages,showAdd);
-      if (empty) render(empty,state.quote,specialMessages,true);
+      if (splash && splash.isConnected) render(inner,state.quote,specialMessages,showAdd,state.developerName);
+      if (empty) render(empty,state.quote,specialMessages,true,state.developerName);
     }
     paint();
+    // Developer credit is maintained in one small JSON file for easy future edits.
+    fetchJSON("assets/config/launch-config.json").then(config => {
+      const name = config && typeof config.developerName === "string" ? config.developerName.trim() : "";
+      if (name) { state.developerName = name; paint(); }
+    }).catch(() => {});
     const currentEmpty = list && list.querySelector(".bookshelf-empty-state");
     if (!currentEmpty && list) {
       observer = new MutationObserver(() => {
