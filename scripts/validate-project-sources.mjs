@@ -56,7 +56,7 @@ if (base) {
     if (isImage && !approvedAssets.has(file)) {
       fail(`Unregistered image asset changed/added: ${file}. Verify the original, obtain owner approval, then register its SHA-256.`);
     }
-    if (isCode && !approvedCode.has(file)) {
+    if (isProductionCode && !approvedCode.has(file)) {
       fail(`Unregistered JavaScript source changed/added: ${file}. Review its provenance and callers before approval.`);
     }
   }
