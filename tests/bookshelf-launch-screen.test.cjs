@@ -135,11 +135,11 @@ test("normal app UI stays hidden until the daily launch decision is ready", () =
   assert.ok(app.includes('document.body.classList.remove("launch-pending")'));
 });
 
-test("the user's uploaded library photo is used only by the launch splash", () => {
-  const asset = "assets/bookshelf-backgrounds/launch-library-user.jpg";
-  assert.ok(fs.existsSync(asset), "The launch background image must be committed.");
-  assert.match(css, /\.launch-splash\{[^}]*launch-library-user\.jpg/s);
-  assert.match(css, /#libraryList\.bookshelf-layout\s*\{[^}]*classic-library-warm\.jpg/s);
+test("the selected warm library image is used by the launch splash without replacing the bookshelf background", () => {
+  const asset = "assets/bookshelf-backgrounds/classic-library-warm.jpg";
+  assert.ok(fs.existsSync(asset), "The selected launch background image must be committed.");
+  assert.match(css, /\.launch-splash\{[^}]*classic-library-warm\.jpg/s, "The launch splash must use the selected warm library image.");
+  assert.doesNotMatch(css, /#libraryList\.bookshelf-layout\s*\{[^}]*classic-library-warm\.jpg/s, "The launch image must not replace the normal bookshelf background.");
 });
 
 
