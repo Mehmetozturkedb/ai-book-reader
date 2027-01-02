@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "policy": "Only assets and code paths listed here may be introduced or changed by a pull request. Visual assets additionally require a verified SHA-256 and provenance record.",
+  "approved_assets": [],
+  "approved_code": [
+    {
+      "path": "js/parser.js",
+      "purpose": "Book file parsing",
+      "status": "existing-baseline"
+    },
+    {
+      "path": "js/tts.js",
+      "purpose": "Text-to-speech engine",
+      "status": "existing-baseline"
+    }
+  ],
+  "review_required": [
+    {
+      "path": "assets/bookshelf-backgrounds/launch-library-user.jpg",
+      "reason": "PR history contains this path, but the exact uploaded original and its hash have not been verified."
+    },
+    {
+      "path": "assets/logos/launch-logo.svg",
+      "reason": "A generated SVG approximation is not proof of the user's supplied open-book image."
+    },
+    {
+      "path": "js/launch-screen.js",
+      "reason": "Launch implementation from an unmerged PR; reconcile against the current approved launch-screen decisions first."
+    },
+    {
+      "path": "css/launch-screen.css",
+      "reason": "Launch implementation from an unmerged PR; reconcile against the current approved launch-screen decisions first."
+    },
+    {
+      "path": "js/launch-assets.js",
+      "reason": "Unmerged asset-management experiment; do not reintroduce without review."
+    },
+    {
+      "path": "assets/config/launch-assets.json",
+      "reason": "Unmerged asset-management experiment; do not reintroduce without review."
+    }
+  ]
+}
