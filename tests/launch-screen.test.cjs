@@ -21,6 +21,21 @@ test("launch splash hides its logo while preserving the empty-bookshelf logo and
   assert.match(launch, /v"\+APP_VERSION/);
 });
 
+test("wooden book artwork is wired to web and native Android launcher icons", () => {
+  const manifest = JSON.parse(fs.readFileSync("manifest.json", "utf8"));
+  const androidInstaller = fs.readFileSync("scripts/install-native-android.mjs", "utf8");
+  const adaptive = fs.readFileSync("native/android/ai-book-reader-adaptive-icon.xml", "utf8");
+  const icon = Buffer.from(fs.readFileSync("native/android/icon-assets/app-icon.webp.base64", "utf8").trim(), "base64");
+  const foreground = Buffer.from(fs.readFileSync("native/android/icon-assets/app-icon-foreground.webp.base64", "utf8").trim(), "base64");
+  assert.equal(manifest.icons[0].src, "assets/icons/wooden-book-launcher.svg");
+  assert.match(fs.readFileSync(manifest.icons[0].src, "utf8"), /data:image\/webp;base64,/);
+  assert.equal(icon.toString("ascii", 0, 4), "RIFF");
+  assert.equal(foreground.toString("ascii", 0, 4), "RIFF");
+  assert.match(androidInstaller, /mipmap-nodpi/);
+  assert.match(androidInstaller, /drawable-nodpi/);
+  assert.match(adaptive, /@drawable\/ai_book_reader_icon/);
+});
+
 test("launch screen rotates sourced reading quotes and avoids immediate repetition", () => {
   assert.match(launch, /raw\.githubusercontent\.com/);
   assert.match(launch, /aiBookReaderLastLaunchQuote/);
