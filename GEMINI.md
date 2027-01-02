@@ -16,7 +16,7 @@
 
 1. **0 TL budget:** use only genuinely free/open-source options. No paid APIs, subscriptions, paid hosting, trials, credit-card-required services, or automatic paid fallbacks.
 2. Do not commit secrets, credentials, tokens, private user data, or generated credentials.
-3. Do not push directly to `main`. Work on a task-specific branch and open a PR.
+3. Do not push directly to `main`. Use the single active development branch; do not create a new branch or PR by default. Check the current branch and open PRs before starting. Isolate work only when necessary to avoid conflicting edits, and explain the reason.
 4. Do not merge PRs or change the default branch without the owner's explicit approval.
 5. Read a file and its callers/tests before changing it. Preserve unrelated work and existing user changes.
 6. Do not delete files, rewrite architecture, add dependencies, or expand task scope without explaining why and obtaining approval when the change is material.
@@ -45,13 +45,13 @@ Known relevant paths (verify current contents and branch before editing):
 - `index.html` — app shell and asset references.
 
 Before implementation:
-1. Inspect `main`, all relevant open PRs, their base/head branches, and diffs. Do not assume PRs are merged.
+1. Inspect `main`, the active development branch, all relevant open PRs, their base/head branches, file and commit diffs. Do not assume PRs are merged.
 2. Inspect the actual preview asset/reference and compare it against current rendered markup and styles.
 3. Write a short visual specification (layout, image/crop, text, button, spacing, colors, logo/no-logo) grounded only in that preview.
 4. Identify the smallest set of files needed.
 5. Implement only the approved launch-screen design; preserve other screens.
-6. Run relevant tests and build the APK from the exact tested commit.
-7. Report the commit SHA, changed files, test results, artifact link, and any remaining device checks.
+6. Run relevant tests and show the screen preview before any APK is produced. APK generation is a separate action and must not start until the owner explicitly approves the exact tested commit and build.
+7. Report the branch, exact commit SHA, changed files, test results, preview type, and any remaining device checks. Do not create or close PRs, merge, delete branches, or trigger an APK build without explicit owner approval.
 
 ## 5. Known GitHub workflow and PR context
 
