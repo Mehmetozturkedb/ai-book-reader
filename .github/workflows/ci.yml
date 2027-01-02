@@ -43,6 +43,9 @@ jobs:
             node --check "$file"
           done
 
+      - name: Run dependency-free unit tests
+        run: node --test tests/*.test.cjs
+
       - name: Validate web app manifest JSON
         run: node -e "JSON.parse(require('fs').readFileSync('manifest.json', 'utf8')); console.log('manifest.json is valid JSON')"
 
@@ -53,5 +56,76 @@ jobs:
           test -f index.html
           test -f js/parser.js
           test -f js/tts.js
+          test -f js/app.js
+          test -f js/launch-screen.js
+          test -f assets/bookshelf-backgrounds/launch-library-user.jpg
+          test -f assets/logos/launch-logo.svg
+          test -f assets/reading-quotes.json
           test -f css/style.css
           echo "Required project files are present."
+
+      - name: Verify local assets referenced by index.html
+        run: |
+          node <<'NODE'
+          const fs = require("node:fs");
+          const path = require("node:path");
+          const html = fs.readFileSync("index.html", "utf8");
+          const tags = html.match(/<(?:script|link)\b[^>]*>/gi) || [];
+          const missing = [];
+          for (const tag of tags) {
+            const match = tag.match(/\b(?:src|href)\s*=\s*["']([^"']+)["']/i);
+            if (!match) continue;
+            const asset = match[1];
+            if (/^(?:[a-z]+:)?\/\//i.test(asset) || asset.startsWith("data:")) continue;
+            const localPath = asset.split(/[?#]/)[0].replace(/^\//, "");
+            if (localPath && !fs.existsSync(path.resolve(localPath))) missing.push(asset);
+          }
+          if (missing.length) {
+            console.error("Missing local assets referenced by index.html:", missing.join(", "));
+            process.exit(1);
+          }
+          console.log("All local script, stylesheet, and manifest references exist.");
+          NODE
+
+  launch-preview:
+    name: Capture Android-sized launch screen previews
+    needs: validate
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install Chromium for screenshot capture
+        run: npx --yes playwright@1.52.0 install --with-deps chromium
+
+      - name: Capture launch screen at phone viewport sizes
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p artifacts
+          python3 -m http.server 4173 --bind 127.0.0.1 > /tmp/ai-book-reader-preview-server.log 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          for attempt in {1..20}; do
+            if curl --silent --fail http://127.0.0.1:4173/ > /dev/null; then
+              break
+            fi
+            sleep 1
+          done
+          curl --silent --fail http://127.0.0.1:4173/ > /dev/null
+          npx --yes playwright@1.52.0 screenshot --browser chromium --viewport-size="390,844" --wait-for-timeout=1800 "http://127.0.0.1:4173/?previewLaunch=1" artifacts/launch-preview-390x844.png
+          npx --yes playwright@1.52.0 screenshot --browser chromium --viewport-size="430,932" --wait-for-timeout=1800 "http://127.0.0.1:4173/?previewLaunch=1" artifacts/launch-preview-430x932.png
+
+      - name: Upload launch screen previews
+        uses: actions/upload-artifact@v4
+        with:
+          name: ai-book-reader-launch-preview
+          path: artifacts/launch-preview-*.png
+          if-no-files-found: error
+          retention-days: 7
