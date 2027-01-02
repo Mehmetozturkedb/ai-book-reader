@@ -10,7 +10,7 @@ const html = fs.readFileSync("index.html", "utf8");
 test("launch screen is loaded and appears independently of bookshelf contents", () => {
   assert.match(html, /js\/bookshelf-launch-screen\.js/);
   assert.match(app, /document\.body\.append\(splash\)/);
-  assert.match(app, /setTimeout\\(hideSplash,4200\\)/);
+  assert.match(app, /setTimeout\(hideSplash,4200\)/);
 });
 test("daily messages use Istanbul date and free Turkish holiday calendar", () => {
   assert.match(app, /timeZone:"Europe\/Istanbul"/);
@@ -24,7 +24,9 @@ test("New Year and fixed national days have dedicated greetings", () => {
 test("launch screen keeps only the daily significance message and Dosya ekle action", () => {
   assert.match(app, /aria-label","Günün anlam ve önemi"/);
   assert.match(app, /bookshelf-empty-add launch-add-button/);
-  assert.match(app, /function render\(el,msg,button,quote,showLogo=true\)/);\n  assert.match(app, /if\(showLogo\)/);\n  assert.match(app, /render\(inner,msg,showAdd,state\.quote,false\)/);
+  assert.match(app, /function render\(el,msg,button,quote,showLogo=true\)/);
+  assert.match(app, /if\(showLogo\)/);
+  assert.match(app, /render\(inner,msg,showAdd,state\.quote,false\)/);
   assert.doesNotMatch(app, /api\.astra-dev\.com\.tr\/api\/atasozu/);
   assert.match(css, /\.launch-special/);
 });
