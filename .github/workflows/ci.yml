@@ -90,7 +90,7 @@ jobs:
   launch-preview:
     name: Capture Android-sized launch screen previews
     needs: validate
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
       - name: Checkout
