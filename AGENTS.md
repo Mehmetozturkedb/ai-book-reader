@@ -44,11 +44,11 @@ This file applies equally to ChatGPT, Gemini, Claude, and any other assistant wo
 - Minimize requests for screenshots; use repository inspection and CI logs where possible.
 
 ## Required task workflow
-1. Fetch current `main`, branch list, open PRs, and the exact task branch. Check for stacked dependencies and concurrent edits.
+1. Fetch current `main`, branch list, all open PRs, their file/commit differences, and the active development branch. Check stacked dependencies, conflicting changes, and concurrent edits.
 2. Confirm objective, allowed files, acceptance criteria, and exclusions.
-3. Make the smallest safe change on a task branch.
+3. Make the smallest safe change on the single active development branch; coordinate file ownership so agents never edit the same file concurrently.
 4. Run relevant tests; record commands and truthful results.
-5. Open/update a PR with scope, risks, test results, and exact commit SHA.
+5. Do not open a new PR by default. Update the existing active PR only when one is already part of the approved workflow; otherwise keep work on the active branch and report its exact commit SHA. Any PR creation or closure must be justified and owner-approved.
 6. If switching agents, write a handoff before stopping.
 7. Wait for explicit owner approval before merge or release.
 
