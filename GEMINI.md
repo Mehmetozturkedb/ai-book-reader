@@ -102,3 +102,7 @@ For every implementation task, report:
 3. Inspect current branches, open PRs, recent commits, and the existing Gemini workflows.
 4. Resume only after the exact approved launch-screen preview is available.
 5. Do not merge anything to `main` without the owner's explicit approval.
+
+
+## 10. Source-of-truth and anti-regression gate
+Before touching any image or JavaScript source, read `PROJECT_SOURCE_OF_TRUTH.md` and `assets/source-registry.json`. Do not restore files from old PRs just because they exist there. New/changed image assets require exact original provenance, owner approval, and a matching SHA-256 registry entry. New/changed JavaScript files require source review and explicit registry approval. Keep launcher icons, splash artwork, bookshelf backgrounds, shelf-row artwork, book covers, and reader backgrounds as separate roles. Never bypass `scripts/validate-project-sources.mjs` or remove uncertain files without separate owner approval.
