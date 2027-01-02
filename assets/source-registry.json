@@ -17,6 +17,21 @@
       "path": "scripts/validate-project-sources.mjs",
       "purpose": "CI gate for registered assets and production source files",
       "status": "approved-control"
+    },
+    {
+      "path": "index.html",
+      "purpose": "Application entry point",
+      "status": "existing-baseline"
+    },
+    {
+      "path": "css/style.css",
+      "purpose": "Application base stylesheet",
+      "status": "existing-baseline"
+    },
+    {
+      "path": "manifest.json",
+      "purpose": "Web application manifest",
+      "status": "existing-baseline"
     }
   ],
   "review_required": [
