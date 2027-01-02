@@ -8,7 +8,10 @@ const css = fs.readFileSync("css/bookshelf-empty-state.css", "utf8");
 const quotes = JSON.parse(fs.readFileSync("assets/reading-quotes.json", "utf8"));
 const parser = fs.readFileSync("js/parser.js", "utf8");
 
-test("launch screen shows logo, developer and version without an app-name heading", () => {
+test("launch splash hides its logo while preserving the empty-bookshelf logo and footer", () => {
+  assert.match(launch, /render\(inner,msg,showAdd,state\.quote,false\)/);
+  assert.match(launch, /render\(empty,msg,true,state\.quote,true\)/);
+  assert.match(launch, /if\(showLogo\)/);
   assert.match(launch, /assets\/icons\/app-icon\.svg/);
   assert.doesNotMatch(launch, /node\("h1","launch-app-name","AI Book Reader"\)/);
   assert.match(launch, /Geliştirici: Mehmet Öztürk/);
