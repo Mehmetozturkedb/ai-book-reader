@@ -82,9 +82,10 @@
       const candidates = [];
       for (const page of pages) {
         const lines = String(page.extract || "").split(/\n+/);
-        for (let i = 0; i < lines.length; i++) {
-          const line = lines[i].trim();
-          if (!/^\*/.test(line) || /^\*\*/.test(line)) continue;
+        const candidateLines = lines.map((line,index) => ({line,index})).filter(item => /^\*/.test(item.line.trim()) && !/^\*\*/.test(item.line.trim()));
+        for (const candidate of candidateLines) {
+          const i = candidate.index;
+          const line = candidate.line.trim();
           const raw = line.replace(/^\*+\s*/,"").trim();
           let quoteText = "", author = "";
           const dashMatch = raw.match(/^(.+?)\s+[—–]\s+([^—–]+)$/);
