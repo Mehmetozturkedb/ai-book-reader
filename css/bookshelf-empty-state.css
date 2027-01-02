@@ -279,3 +279,18 @@ body.bookshelf-empty-launch-active #libraryList.bookshelf-layout{overflow-y:auto
 body.bookshelf-empty-launch-active .library-panel.moon-fullscreen-library #libraryList.bookshelf-layout {
   background: transparent !important;
 }
+
+
+/* Replaceable launch logo: update assets/logos/launch-logo.svg to change it everywhere on this screen. */
+.launch-logo {
+  display:block;
+  flex:0 0 auto;
+  width:clamp(64px,18vw,92px);
+  height:clamp(64px,18vw,92px);
+  object-fit:contain;
+  margin:0 auto 2px;
+}
+.launch-add-button {
+  position:relative;
+  top:-8px;
+}
