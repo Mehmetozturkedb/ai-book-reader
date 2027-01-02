@@ -29,3 +29,9 @@ This folder contains source templates copied into the Capacitor-generated Androi
 - Audio-focus interruptions (calls, other media), process-death recovery, and extended-duration stability still need dedicated testing.
 - No book file is uploaded. No paid API, subscription, hosted service, or paid trial is used.
 - The generated Android project is build output and is not committed.
+
+## Launcher icon
+
+- The wooden open-book artwork is packaged locally as a WebP asset; no network fetch or paid service is used at build time.
+- `scripts/install-native-android.mjs` decodes the checked-in Base64 WebP assets into Android's `mipmap-nodpi` and adaptive-icon foreground resources.
+- The adaptive foreground is scaled inward to respect Android's launcher safe area. The app icon is independent from the launch splash; the splash logo is intentionally omitted while the empty-bookshelf logo remains unchanged.

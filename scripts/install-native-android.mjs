@@ -88,22 +88,28 @@ if (!gradle.includes("androidx.media:media")) {
 await writeFile(gradlePath, gradle);
 
 const resRoot = path.join(app, "src", "main", "res");
-const drawableDir = path.join(resRoot, "drawable");
+const drawableDir = path.join(resRoot, "drawable-nodpi");
+const mipmapDir = path.join(resRoot, "mipmap-nodpi");
 const adaptiveDir = path.join(resRoot, "mipmap-anydpi-v26");
 const valuesDir = path.join(resRoot, "values");
 await mkdir(drawableDir, { recursive: true });
+await mkdir(mipmapDir, { recursive: true });
 await mkdir(adaptiveDir, { recursive: true });
 await mkdir(valuesDir, { recursive: true });
-await copyFile(path.join(root, "native", "android", "ai-book-reader-icon.xml"), path.join(drawableDir, "ai_book_reader_icon.xml"));
+const iconBase64 = (await readFile(path.join(root, "native", "android", "icon-assets", "app-icon.webp.base64"), "utf8")).trim();
+const foregroundBase64 = (await readFile(path.join(root, "native", "android", "icon-assets", "app-icon-foreground.webp.base64"), "utf8")).trim();
+await writeFile(path.join(mipmapDir, "ic_launcher.webp"), Buffer.from(iconBase64, "base64"));
+await writeFile(path.join(drawableDir, "ai_book_reader_icon.webp"), Buffer.from(foregroundBase64, "base64"));
 const adaptiveIcon = await readFile(path.join(root, "native", "android", "ai-book-reader-adaptive-icon.xml"), "utf8");
 await writeFile(path.join(adaptiveDir, "ic_launcher.xml"), adaptiveIcon);
 await writeFile(path.join(adaptiveDir, "ic_launcher_round.xml"), adaptiveIcon);
 const colorsPath = path.join(valuesDir, "colors.xml");
 let colors = "";
 try { colors = await readFile(colorsPath, "utf8"); } catch (_) { colors = '<?xml version="1.0" encoding="utf-8"?>\n<resources>\n</resources>\n'; }
+colors = colors.replace('<color name="ai_book_reader_icon_background">#EAF4FF</color>', '<color name="ai_book_reader_icon_background">#D8C9B5</color>');
 if (!colors.includes('name="ai_book_reader_icon_background"')) {
-  colors = colors.replace("</resources>", '    <color name="ai_book_reader_icon_background">#EAF4FF</color>\n</resources>');
+  colors = colors.replace("</resources>", '    <color name="ai_book_reader_icon_background">#D8C9B5</color>\n</resources>');
 }
 await writeFile(colorsPath, colors);
 
-console.log("Installed Native TTS, Chrome image-share plugins, the new AI Book Reader launcher icon, and transparent status-bar layout.");
+console.log("Installed Native TTS, Chrome image-share plugins, the new wooden-book AI Book Reader launcher icon, and transparent status-bar layout.");

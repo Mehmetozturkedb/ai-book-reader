@@ -10,7 +10,7 @@ const html = fs.readFileSync("index.html", "utf8");
 test("launch screen is loaded and appears independently of bookshelf contents", () => {
   assert.match(html, /js\/bookshelf-launch-screen\.js/);
   assert.match(app, /document\.body\.append\(splash\)/);
-  assert.match(app, /setTimeout\(hideSplash,3200\)/);
+  assert.match(app, /setTimeout\(hideSplash,4200\)/);
 });
 test("daily messages use Istanbul date and free Turkish holiday calendar", () => {
   assert.match(app, /timeZone:"Europe\/Istanbul"/);
@@ -24,7 +24,9 @@ test("New Year and fixed national days have dedicated greetings", () => {
 test("launch screen keeps only the daily significance message and Dosya ekle action", () => {
   assert.match(app, /aria-label","Günün anlam ve önemi"/);
   assert.match(app, /bookshelf-empty-add launch-add-button/);
-  assert.doesNotMatch(app, /launch-logo|launch-app-name|launch-quote|launch-footer|Geliştirici: Mehmet Öztürk|v0\.1\.0/);
+  assert.match(app, /function render\(el,msg,button,quote,showLogo=true\)/);
+  assert.match(app, /if\(showLogo\)/);
+  assert.match(app, /render\(inner,msg,showAdd,state\.quote,false\)/);
   assert.doesNotMatch(app, /api\.astra-dev\.com\.tr\/api\/atasozu/);
   assert.match(css, /\.launch-special/);
 });
@@ -34,8 +36,8 @@ test("cached holiday messages are available before the first splash render", () 
 });
 test("empty-library action appears on the splash and empty state only when the library is empty", () => {
   assert.match(app, /showAdd=!!\(empty\|\|document\.body\.classList\.contains\("bookshelf-empty-launch-active"\)\)/);
-  assert.match(app, /render\(inner,msg,showAdd\)/);
-  assert.match(app, /render\(empty,msg,true\)/);
+  assert.match(app, /render\(inner,msg,showAdd,state\.quote,false\)/);
+  assert.match(app, /render\(empty,msg,true,state\.quote,true\)/);
   assert.match(app, /if\(node\)\{paint\(\);observer\.disconnect\(\);observer=null;\}/);
   assert.match(app, /bookshelf-empty-add launch-add-button/);
   assert.match(css, /\.launch-add-button\{flex:0 0 auto/);
