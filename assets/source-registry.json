@@ -12,6 +12,11 @@
       "path": "js/tts.js",
       "purpose": "Text-to-speech engine",
       "status": "existing-baseline"
+    },
+    {
+      "path": "scripts/validate-project-sources.mjs",
+      "purpose": "CI gate for registered assets and production source files",
+      "status": "approved-control"
     }
   ],
   "review_required": [
@@ -38,6 +43,98 @@
     {
       "path": "assets/config/launch-assets.json",
       "reason": "Unmerged asset-management experiment; do not reintroduce without review."
+    },
+    {
+      "path": "assets/bookshelf/bookshelf-original.jpg",
+      "reason": "Historical bookshelf artwork; user approval and exact original hash not verified."
+    },
+    {
+      "path": "assets/icons/app-icon.svg",
+      "reason": "Historical app icon; verify separately from launch-screen artwork."
+    },
+    {
+      "path": "assets/shelf-row.webp",
+      "reason": "Historical shelf-row artwork; no current approval/hash verified."
+    },
+    {
+      "path": "assets/bookshelf-backgrounds/classic-library-warm.jpg",
+      "reason": "Historical bookshelf background; exact approved source and role not verified."
+    },
+    {
+      "path": "assets/icons/wooden-book-launcher.svg",
+      "reason": "Historical launcher artwork; verify exact approved original and keep separate from splash artwork."
+    },
+    {
+      "path": "native/android/icon-assets/app-icon-foreground.webp.base64",
+      "reason": "Encoded launcher artwork from historical PR; verify source and hash before use."
+    },
+    {
+      "path": "native/android/icon-assets/app-icon.webp.base64",
+      "reason": "Encoded launcher artwork from historical PR; verify source and hash before use."
+    },
+    {
+      "path": "js/app.js",
+      "reason": "Missing from the current integration branch despite index.html reference; candidate implementations exist across many historical PRs and must be reconciled, not copied blindly."
+    },
+    {
+      "path": "js/bookshelf-moon-redesign.js",
+      "reason": "Historical implementation in an unmerged PR; inspect provenance, callers, tests, and overlap before approval."
+    },
+    {
+      "path": "js/bookshelf-launch-screen.js",
+      "reason": "Historical implementation in an unmerged PR; inspect provenance, callers, tests, and overlap before approval."
+    },
+    {
+      "path": "js/launch-screen.js",
+      "reason": "Historical implementation in an unmerged PR; inspect provenance, callers, tests, and overlap before approval."
+    },
+    {
+      "path": "js/launch-assets.js",
+      "reason": "Historical implementation in an unmerged PR; inspect provenance, callers, tests, and overlap before approval."
+    },
+    {
+      "path": "js/bookshelf-ui.js",
+      "reason": "Historical implementation in an unmerged PR; inspect provenance, callers, tests, and overlap before approval."
+    },
+    {
+      "path": "js/library.js",
+      "reason": "Historical implementation in an unmerged PR; inspect provenance, callers, tests, and overlap before approval."
+    },
+    {
+      "path": "js/native-folder-import.js",
+      "reason": "Historical implementation in an unmerged PR; inspect provenance, callers, tests, and overlap before approval."
+    },
+    {
+      "path": "js/native-tts.js",
+      "reason": "Historical implementation in an unmerged PR; inspect provenance, callers, tests, and overlap before approval."
+    },
+    {
+      "path": "js/book-search.js",
+      "reason": "Historical implementation in an unmerged PR; inspect provenance, callers, tests, and overlap before approval."
+    },
+    {
+      "path": "js/bookmarks.js",
+      "reason": "Historical implementation in an unmerged PR; inspect provenance, callers, tests, and overlap before approval."
+    },
+    {
+      "path": "js/reader-paper.js",
+      "reason": "Historical implementation in an unmerged PR; inspect provenance, callers, tests, and overlap before approval."
+    },
+    {
+      "path": "js/bookshelf-rating-filter.js",
+      "reason": "Historical implementation in an unmerged PR; inspect provenance, callers, tests, and overlap before approval."
+    },
+    {
+      "path": "js/custom-fonts.js",
+      "reason": "Historical implementation in an unmerged PR; inspect provenance, callers, tests, and overlap before approval."
+    },
+    {
+      "path": "js/pwa-register.js",
+      "reason": "Historical implementation in an unmerged PR; inspect provenance, callers, tests, and overlap before approval."
+    },
+    {
+      "path": "js/pwa.js",
+      "reason": "Historical implementation in an unmerged PR; inspect provenance, callers, tests, and overlap before approval."
     }
   ]
 }
