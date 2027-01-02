@@ -67,7 +67,7 @@ Re-fetch their current state before acting. These PRs are stacked; do not retarg
 
 - The owner has previously used the GitHub Actions PR-comment command `/build-apk`.
 - Inspect `.github/workflows/android-apk-command.yml` and the current PR/branch before triggering a build.
-- Build from the exact PR head commit intended for testing.
+- Build, only after the owner's separate explicit approval, from the exact tested commit on the active development branch (or the exact PR head only when an existing approved PR is the agreed delivery path).
 - Verify the workflow run succeeded and the uploaded artifact exists and has not expired.
 - Clearly state that an APK built from a feature branch is not the same as a merged `main` build.
 - Do not merge after building unless the owner explicitly approves.
