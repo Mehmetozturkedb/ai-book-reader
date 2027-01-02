@@ -52,11 +52,13 @@ assert.match(app, /clothespinWood/, "The pin illustration must have a wooden fin
 assert.match(style, /book-card-clothespin-icon[\s\S]*?transform: rotate\(90deg\)/, "The wooden clothespin must be horizontal.");
 assert.match(style, /book-card-pinned-marker[\s\S]*?left: 50%/, "The clothespin must be centered on the book cover edge.");
 
-assert.doesNotMatch(launch, /launch-logo/, "The launch screen must not display an app logo.");
+assert.match(launch, /launch-logo/, "The launch screen must display the replaceable app logo.");
+assert.match(launch, /assets\/logos\/launch-logo\.svg/, "The launch logo must be loaded from its dedicated asset path.");
 assert.match(launch, /launch-app-name/, "The app name must appear below the logo.");
 assert.match(launch, /launch-quote/, "The launch screen must show a reading quote.");
 assert.match(launch, /launch-footer/, "The launch screen must show its footer.");
-assert.match(launch, /Geliştirici: Mehmet Öztürk/, "The developer credit must be visible.");
+assert.match(launch, /assets\/config\/launch-config\.json/, "The developer credit must be loaded from the external configuration file.");
+assert.match(launch, /Geliştirici: /, "The developer credit must be configurable.");
 assert.match(launch, /v0\.1\.0/, "The app version must be visible in the footer.");
 assert.match(launch, /Günün anlam ve önemi/, "The launch screen must retain the daily significance message.");
 assert.match(app, /addButton\.insertAdjacentElement\("afterend", panel\)/, "The import progress panel must sit directly below Dosya ekle.");
