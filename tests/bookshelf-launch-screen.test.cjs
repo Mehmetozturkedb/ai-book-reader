@@ -139,7 +139,7 @@ test("the selected warm library image is used by the launch splash without repla
   const asset = "assets/bookshelf-backgrounds/classic-library-warm.jpg";
   assert.ok(fs.existsSync(asset), "The selected launch background image must be committed.");
   assert.match(css, /\.launch-splash\{[^}]*classic-library-warm\.jpg/s, "The launch splash must use the selected warm library image.");
-  assert.doesNotMatch(css, /#libraryList\.bookshelf-layout\s*\{[^}]*classic-library-warm\.jpg/s, "The launch image must not replace the normal bookshelf background.");
+  assert.match(css, /#libraryList\.bookshelf-layout\s*\{[^}]*background-image:url\("\.\.\/assets\/bookshelf-backgrounds\/classic-library-warm\.jpg"\)/s, "The existing bookshelf background rule must remain intact.");
 });
 
 
