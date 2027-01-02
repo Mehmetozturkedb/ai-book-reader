@@ -45,22 +45,39 @@ if (base) {
   } catch (error) {
     fail(`Could not inspect source diff against ${base}: ${error.message}`);
   }
+  const isImagePath = (file) => {
+    const ext = path.extname(file).toLowerCase();
+    return [".png", ".jpg", ".jpeg", ".webp", ".gif", ".svg", ".avif"].includes(ext)
+      || (file.startsWith("native/android/icon-assets/") && ext === ".base64");
+  };
+  const isProductionCodePath = (file) => {
+    const ext = path.extname(file).toLowerCase();
+    return (["js/", "css/", "scripts/", "native/"].some((prefix) => file.startsWith(prefix))
+      && [".js", ".mjs", ".cjs", ".css", ".html", ".java", ".kt", ".gradle", ".kts", ".xml"].includes(ext))
+      || ["index.html", "manifest.json", "package.json", "service-worker.js", "capacitor.config.json"].includes(file);
+  };
   for (const line of changed.split(/\r?\n/).filter(Boolean)) {
     const fields = line.split("\t");
     const status = fields[0];
-    const file = fields.at(-1);
-    if (!file || status.startsWith("D")) continue;
-    const ext = path.extname(file).toLowerCase();
-    const isImage = [".png", ".jpg", ".jpeg", ".webp", ".gif", ".svg", ".avif"].includes(ext)
-      || (file.startsWith("native/android/icon-assets/") && ext === ".base64");
-    const isProductionCode = ["js/", "css/", "scripts/", "native/"].some((prefix) => file.startsWith(prefix))
-      && [".js", ".mjs", ".cjs", ".css", ".html", ".java", ".kt", ".gradle", ".kts", ".xml"].includes(ext)
-      || ["index.html", "manifest.json", "package.json", "service-worker.js", "capacitor.config.json"].includes(file);
-    if (isImage && !approvedAssets.has(file)) {
-      fail(`Unregistered image asset changed/added: ${file}. Verify the original, obtain owner approval, then register its SHA-256.`);
+    const removedPaths = status.startsWith("D") || status.startsWith("R")
+      ? [fields[1]].filter(Boolean) : [];
+    const changedPaths = status.startsWith("D") ? [] : [fields.at(-1)].filter(Boolean);
+
+    // A deletion or rename can silently remove an approved source just as easily
+    // as a normal edit can reintroduce an unapproved one. Keep both sides of
+    // renames visible to the owner instead of checking only the destination.
+    for (const file of removedPaths) {
+      if (isImagePath(file) || isProductionCodePath(file)) {
+        fail(`Protected source removal/rename requires explicit owner review: ${file} (status ${status}).`);
+      }
     }
-    if (isProductionCode && !approvedCode.has(file)) {
-      fail(`Unregistered production source/config changed/added: ${file}. Review its provenance and callers before approval.`);
+    for (const file of changedPaths) {
+      if (isImagePath(file) && !approvedAssets.has(file)) {
+        fail(`Unregistered image asset changed/added: ${file}. Verify the original, obtain owner approval, then register its SHA-256.`);
+      }
+      if (isProductionCodePath(file) && !approvedCode.has(file)) {
+        fail(`Unregistered production source/config changed/added: ${file}. Review its provenance and callers before approval.`);
+      }
     }
   }
 }
