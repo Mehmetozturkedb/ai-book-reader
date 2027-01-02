@@ -57,6 +57,10 @@ jobs:
           test -f js/parser.js
           test -f js/tts.js
           test -f js/app.js
+          test -f js/launch-screen.js
+          test -f assets/bookshelf-backgrounds/launch-library-user.jpg
+          test -f assets/logos/launch-logo.svg
+          test -f assets/reading-quotes.json
           test -f css/style.css
           echo "Required project files are present."
 

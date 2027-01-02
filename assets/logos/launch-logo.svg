@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" role="img" aria-labelledby="title">
+<title id="title">Açık kitap ve mavi ayraç</title>
+<defs>
+ <linearGradient id="cover" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#704329"/><stop offset="1" stop-color="#321b12"/></linearGradient>
+ <linearGradient id="paper" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff7e7"/><stop offset="1" stop-color="#dfcda9"/></linearGradient>
+</defs>
+<path d="M17 42Q49 25 78 48L80 129Q48 108 17 122Z" fill="url(#cover)" stroke="#24140e" stroke-width="4" stroke-linejoin="round"/>
+<path d="M143 42Q111 25 82 48L80 129Q112 108 143 122Z" fill="url(#cover)" stroke="#24140e" stroke-width="4" stroke-linejoin="round"/>
+<path d="M24 44Q51 31 75 51L77 118Q49 101 24 114Z" fill="url(#paper)" stroke="#b99a70" stroke-width="2"/>
+<path d="M136 44Q109 31 85 51L83 118Q111 101 136 114Z" fill="url(#paper)" stroke="#b99a70" stroke-width="2"/>
+<path d="M80 48V129" stroke="#8c6444" stroke-width="3"/>
+<path d="M116 32V81L125 72L134 81V36" fill="#347dbb" stroke="#205b8c" stroke-width="3" stroke-linejoin="round"/>
+<path d="M34 59Q51 52 66 62M34 72Q51 65 67 75M95 62Q110 53 126 58M94 75Q110 66 126 71" fill="none" stroke="#b79b75" stroke-width="2.4" stroke-linecap="round"/>
+</svg>
