@@ -119,8 +119,8 @@ jobs:
             sleep 1
           done
           curl --silent --fail http://127.0.0.1:4173/ > /dev/null
-          npx --yes playwright@1.52.0 screenshot --browser chromium --viewport-size="390,844" --wait-for-timeout=1800 --full-page "http://127.0.0.1:4173/?previewLaunch=1" artifacts/launch-preview-390x844.png
-          npx --yes playwright@1.52.0 screenshot --browser chromium --viewport-size="430,932" --wait-for-timeout=1800 --full-page "http://127.0.0.1:4173/?previewLaunch=1" artifacts/launch-preview-430x932.png
+          npx --yes playwright@1.52.0 screenshot --browser chromium --viewport-size="390,844" --wait-for-timeout=1800 "http://127.0.0.1:4173/?previewLaunch=1" artifacts/launch-preview-390x844.png
+          npx --yes playwright@1.52.0 screenshot --browser chromium --viewport-size="430,932" --wait-for-timeout=1800 "http://127.0.0.1:4173/?previewLaunch=1" artifacts/launch-preview-430x932.png
 
       - name: Upload launch screen previews
         uses: actions/upload-artifact@v4
