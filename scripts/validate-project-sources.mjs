@@ -70,4 +70,4 @@ if (errors.length) {
   for (const error of errors) console.error(`- ${error}`);
   process.exit(1);
 }
-console.log("Project source registry is valid; changed image and JavaScript paths are registered.");
+console.log("Project source registry is valid; changed image and production source paths are registered.");
