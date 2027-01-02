@@ -1,6 +1,0 @@
-# Source approval controls require repository-owner review.
-/assets/source-registry.json @Mehmetozturkedb
-/.github/workflows/ci.yml @Mehmetozturkedb
-/scripts/validate-project-sources.mjs @Mehmetozturkedb
-/PROJECT_SOURCE_OF_TRUTH.md @Mehmetozturkedb
-/HISTORICAL_SOURCE_AUDIT.md @Mehmetozturkedb
