@@ -82,8 +82,9 @@
       const candidates = [];
       for (const page of pages) {
         const lines = String(page.extract || "").split(/\n+/);
-        const candidateLines = lines.map((line,index) => ({line,index})).filter(item => /^\*/.test(item.line.trim()) && !/^\*\*/.test(item.line.trim()));
-        for (const candidate of candidateLines) {
+        const candidateLines = lines.map((line,index) => ({line,index}));
+      const filteredCandidateLines = candidateLines.filter(line => /^\*/.test(line.line.trim()) && !/^\*\*/.test(line.line.trim()));
+        for (const candidate of filteredCandidateLines) {
           const i = candidate.index;
           const line = candidate.line.trim();
           const raw = line.replace(/^\*+\s*/,"").trim();
