@@ -47,3 +47,10 @@ Bu dosya ChatGPT, Gemini ve Claude arasındaki görev devrini GitHub üzerinden 
 İlk incelemede index.html, manifest.json, css/style.css, js/parser.js, js/tts.js ve AI_INSTRUCTIONS.md bulundu. Mevcut depo içeriğinde js/ dizini yalnızca parser.js ve tts.js dosyalarını içermektedir; index.html ise js/app.js dosyasını referans vermesine rağmen bu dosya depoda mevcut değildir. Bu nedenle uygulamanın ana mantık dosyası eksiktir.
 
 Bu dosya iş akışını tanımlar; tek başına ajanlar arasında otomatik mesajlaşma veya otomatik görev çalıştırma sağlamaz.
+
+## Kaynak ve görsel bütünlüğü
+- Görsel veya JavaScript dosyasına dokunmadan önce `PROJECT_SOURCE_OF_TRUTH.md` ve `assets/source-registry.json` okunur.
+- Eski PR/branch içinde bulunması bir dosyayı onaylı yapmaz.
+- Yeni/değişen görsel için orijinal kaynak, rol, kullanıcı onayı ve SHA-256 gerekir; yeni/değişen JS için kaynak/çağıran/test incelemesi ve kayıt gerekir.
+- CI kaynak doğrulayıcısı atlanamaz. Kayıt dışı dosyalar geri getirilemez.
+- Şüpheli/eski dosyalar bu süreçte silinmez; silme için ayrıca kullanıcı onayı gerekir.
