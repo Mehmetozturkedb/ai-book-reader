@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "assets": {
+    "logo": {
+      "src": "assets/launch/logo-book.webp",
+      "alt": "AI Book Reader kitap ve mavi ayraç logosu",
+      "fit": "contain"
+    },
+    "addBookButton": {
+      "src": "assets/launch/button-add-book.webp",
+      "alt": "Kitap ekle",
+      "fit": "contain"
+    }
+  }
+}
