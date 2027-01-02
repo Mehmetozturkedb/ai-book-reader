@@ -87,3 +87,13 @@ Kullanıcıyla Türkçe konuşun. Teknik talimatları basit, sıralı ve uygulan
 
 ---
 Bu talimatlar, proje sahibinin ücretsiz çalışma şartı ve proje hedefleri doğrultusunda hazırlanmıştır. Çelişki durumunda güvenlik, mevcut veriyi koruma ve 0 TL kuralı önceliklidir.
+
+
+## 8. Kaynak doğruluğu ve eski dosyaların geri dönmesini engelleme
+- Her görsel/kod değişikliğinden önce `PROJECT_SOURCE_OF_TRUTH.md` ve `assets/source-registry.json` okunur.
+- Kayıt dışı görsel veya JavaScript dosyası eklenemez/değiştirilemez. Eski PR'da bulunması onay anlamına gelmez.
+- Görseller için orijinal yükleme, kullanım rolü ve SHA-256 doğrulanır; kayıt ekleme yalnızca kullanıcının açık onayıyla yapılır.
+- Launcher ikonu, açılış ekranı görseli, kitaplık arka planı, raf görseli, kitap kapağı ve okuyucu arka planı birbirinin yerine kullanılamaz.
+- Kod için kaynak PR/dal, çağıranlar, testler, bağımlılıklar ve mevcut eşdeğerler incelenir. Kayıt dışı eski kod doğrudan kopyalanmaz.
+- `scripts/validate-project-sources.mjs` CI kapısıdır. Kontrolü devre dışı bırakmak veya atlatmak yasaktır.
+- Kayıt dışı/eski dosyaları bu çalışma kapsamında silmeyin; silme ayrı kullanıcı onayı gerektirir.
