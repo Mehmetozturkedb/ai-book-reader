@@ -32,6 +32,12 @@
       "path": "manifest.json",
       "purpose": "Web application manifest",
       "status": "existing-baseline"
+    },
+    {
+      "path": "js/app.js",
+      "purpose": "Core application controller matched against the current index.html, parser.js and tts.js",
+      "status": "reviewed-core-baseline",
+      "source": "PR #6 feature/core-app-js"
     }
   ],
   "review_required": [
