@@ -52,8 +52,8 @@ if (base) {
     if (!file || status.startsWith("D")) continue;
     const ext = path.extname(file).toLowerCase();
     const isImage = [".png", ".jpg", ".jpeg", ".webp", ".gif", ".svg", ".avif"].includes(ext)
-      || (/^native\\/android\\/icon-assets\\//.test(file) && ext === ".base64");
-    const isProductionCode = /^(js|scripts|native)\\//.test(file)
+      || (file.startsWith("native/android/icon-assets/") && ext === ".base64");
+    const isProductionCode = ["js/", "scripts/", "native/"].some((prefix) => file.startsWith(prefix))
       && [".js", ".mjs", ".cjs", ".java", ".kt", ".gradle", ".kts"].includes(ext);
     if (isImage && !approvedAssets.has(file)) {
       fail(`Unregistered image asset changed/added: ${file}. Verify the original, obtain owner approval, then register its SHA-256.`);
